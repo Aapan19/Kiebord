@@ -14,16 +14,16 @@ class BornoSuggestionChoiceRepositoryTest {
     val tempFolder = TemporaryFolder()
 
     @Test
-    fun testInputLengthGreaterThanOneConstraint() {
+    fun testSingleCharacterInputCanBeRemembered() {
         val repo = BornoSuggestionChoiceRepository(tempFolder.root)
 
-        // Length 1 (e.g. "a", "k") should NOT be recorded
-        repo.recordChoice("a", "আমাদের")
-        assertNull(repo.getChoice("a"))
-        assertFalse(repo.hasChoice("a"))
-        assertFalse(repo.isChoiceWord("আমাদের"))
+        // Single-letter inputs such as "o" must remember the selected candidate.
+        repo.recordChoice("o", "ও")
+        assertEquals("ও", repo.getChoice("o"))
+        assertTrue(repo.hasChoice("o"))
+        assertTrue(repo.isChoiceWord("ও"))
 
-        // Length > 1 (e.g. "am") should be recorded
+        // Longer inputs must continue to work.
         repo.recordChoice("am", "আমাদের")
         assertEquals("আমাদের", repo.getChoice("am"))
         assertTrue(repo.hasChoice("am"))

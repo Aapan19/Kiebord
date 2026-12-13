@@ -303,8 +303,8 @@ object PredefinedLayouts {
 
     val BengaliBornoSymbols: KeyboardLayoutDef = KeyboardLayoutDef(
         id = "bn_borno_symbols",
-        name = "বর্ণ ফোনেটিক Symbols",
-        displayName = "বর্ণ ফোনেটিক",
+        name = "Borno+ Symbols",
+        displayName = "Borno+",
         language = "sym",
         rows = listOf(
             KeyRow(
@@ -366,8 +366,8 @@ object PredefinedLayouts {
 
     val BengaliBorno = KeyboardLayoutDef(
         id = "bn_borno",
-        name = "বর্ণ ফোনেটিক",
-        displayName = "বর্ণ ফোনেটিক",
+        name = "Borno+",
+        displayName = "Borno+",
         description = "(ami → আমি) with Enhanced Suggestions.",
         language = "bn",
         flag = LayoutFlags.NO_AUTO_CAPITALIZATION,
@@ -1188,7 +1188,7 @@ object PredefinedLayouts {
         customLayoutResolver?.invoke(id)?.let { return it }
         return when (id) {
             "bn_easy", "borno_easy" -> "বর্ণ ইজি"
-            "bn_borno" -> "বর্ণ ফোনেটিক"
+            "bn_borno" -> "Borno+"
             "bn_avro" -> "অভ্র"
             "bn_probhat" -> "প্রভাত"
             "bn_national" -> "জাতীয় (BSTI)"

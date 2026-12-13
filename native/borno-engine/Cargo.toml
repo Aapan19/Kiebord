@@ -1,6 +1,6 @@
 [package]
 name = "borno-engine"
-version = "0.3.6"
+version = "0.3.7"
 edition = "2021"
 authors = ["Kiebord Authors"]
 description = "High-performance hybrid spatial Borno Keyboard core and Borno phonetic engine in pure Rust"

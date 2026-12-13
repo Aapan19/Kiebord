@@ -194,7 +194,7 @@ class BornoSuggestionChoiceRepository internal constructor(private val baseDir: 
     }
 
     companion object {
-        const val MIN_RAW_LENGTH = 1
+        const val MIN_RAW_LENGTH = 0
 
         @Volatile
         private var instance: BornoSuggestionChoiceRepository? = null

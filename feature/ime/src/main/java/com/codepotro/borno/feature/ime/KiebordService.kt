@@ -4240,9 +4240,9 @@ class KiebordService : InputMethodService() {
                     if (list.size < 12 && list.none { it.text == alt }) {
                         val isLearned = userDictionaryRepo.isLearned(alt)
                         val isDirectComplexKarAlt = hasComplexKarLower && idx == 0
-                        val isDictWord = isLearned || isDirectComplexKarAlt || NativeEngine.isDictionaryWord(alt, "bn")
-                        if (isDictWord) {
-                            list.add(SuggestionCandidate(text = alt, isPrimary = false))
+                        // Keep whole-word phonetic alternatives even when absent from the dictionary.
+                        if (alt.isNotBlank()) {
+                            list.add(SuggestionCandidate(text = alt, isPrimary = false, isLearned = isLearned))
                         }
                     }
                 }

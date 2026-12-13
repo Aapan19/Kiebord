@@ -54,8 +54,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.codepotro.borno.kiebord.R
 
-private const val GITHUB_REPO_URL = "https://github.com/JayedAhsan/Kiebord"
-private const val GITHUB_ISSUES_URL = "https://github.com/JayedAhsan/Kiebord/issues"
+private const val GITHUB_REPO_URL = "https://github.com/Aapan19/Kiebord"
+private const val GITHUB_ISSUES_URL = "https://github.com/Aapan19/Kiebord/issues"
 private const val SUPPORT_URL = "https://jayed.me/support-kiebord"
 
 private data class OpenSourceLib(
@@ -288,7 +288,7 @@ fun AboutScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "Kiebord is the result of over 6 years of development on Borno Keyboard and heavily relies on its foundational source code and transliteration architecture, though Borno Keyboard itself is closed source. This codebase underwent an intensive AI-driven migration and heavy refactoring (transitioning from Java & C++ to modern Kotlin & Rust), with each change carefully reviewed and verified by me. Kiebord also proudly builds upon many remarkable open-source components. We gratefully acknowledge the following projects:",
+                        text = "KieBoard+ is the result of over 6 years of development on Borno Keyboard and heavily relies on its foundational source code and transliteration architecture, though Borno Keyboard itself is closed source. This codebase underwent an intensive AI-driven migration and heavy refactoring (transitioning from Java & C++ to modern Kotlin & Rust), with each change carefully reviewed and verified by me. KieBoard+ also proudly builds upon many remarkable open-source components. We gratefully acknowledge the following projects:",
                         fontSize = 12.sp,
                         color = colors.textSecondary,
                         lineHeight = 16.sp,
@@ -328,21 +328,21 @@ fun AboutScreen(
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = "Kiebord Logo",
+                contentDescription = "KieBoard+ Logo",
                 modifier = Modifier.size(84.dp)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Kiebord",
+                text = "KieBoard+",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
             )
 
             Text(
-                text = "Version 0.3.6",
+                text = "Version 1.0.2",
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.textSecondary,
@@ -352,7 +352,7 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "Kiebord (Borno Community Edition) is a FREE, Open Source IME for Android",
+                text = "KieBoard+ (Borno Community Edition) is a FREE, Open Source IME for Android",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.textSecondary,
@@ -368,7 +368,7 @@ fun AboutScreen(
         SettingsGroup {
             SettingsNavigationItem(
                 title = "Maintainer",
-                subtitle = "Jayed Ahsan Saad (Codepotro)",
+                subtitle = "Jayed Ahsan Saad & Shahjalal Aapan",
                 icon = Icons.Outlined.Person,
                 position = GroupPosition.TOP,
                 onClick = { openUrl(context, "https://jayed.me") }

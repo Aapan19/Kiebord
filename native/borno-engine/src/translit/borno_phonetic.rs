@@ -39,6 +39,11 @@ impl BornoPhonetic {
         if input.is_empty() {
             return String::new();
         }
+        // Preserve the original Borno interpretation; the shorter "আ" is
+        // offered separately by the Borno + suggestion engine.
+        if input == "aa" {
+            return "আআ".to_string();
+        }
 
         // Handle escape backslashes
         if let Some(pos) = input.find('\\') {
@@ -243,6 +248,16 @@ impl BornoPhonetic {
                 continue;
             }
 
+            // Treat m as a phola only immediately after a consonant. After a
+            // vowel it must remain the ordinary consonant ম (e.g. ami -> আমি).
+            if token == "m" && last_type == PrevTokenType::Consonant {
+                output.push_str(HOSHONTO);
+                output.push_str("ম");
+                last_type = PrevTokenType::Consonant;
+                i += 1;
+                continue;
+            }
+
             if let Some(val) = phola_map.get(token) {
                 if last_type == PrevTokenType::Consonant {
                     if token == "y" || token == "z" || token == "Z" {
@@ -285,6 +300,7 @@ impl BornoPhonetic {
                     else if token == "R" { output.push_str("ড়"); }
                     else if token == "y" || token == "Y" { output.push_str("য়"); }
                     else if token == "z" || token == "Z" { output.push_str("য"); }
+                    else if token == "m" { output.push_str("ম"); }
                 }
                 last_type = PrevTokenType::Consonant;
                 i += 1;
@@ -343,7 +359,7 @@ impl BornoPhonetic {
             match c {
                 'a' | 'A' | 'o' | 'O' | 'i' | 'I' | 'u' | 'U' | 'd' | 'D' | 'g' | 'G' | 'j' | 'J'
                 | 'n' | 'N' | 'r' | 'R' | 's' | 'S' | 't' | 'T' | 'y' | 'Y' | 'z' | 'Z' | 'h'
-                | 'H' | 'x' | 'X' => result.push(c),
+                | 'H' | 'C' | 'K' | 'x' | 'X' => result.push(c),
                 other => {
                     if other.is_ascii_uppercase() {
                         result.push(other.to_ascii_lowercase());
@@ -378,11 +394,49 @@ impl BornoPhonetic {
 
             for l in (1..=check_len).rev() {
                 if let Some(segment) = text.get(i..i + l) {
+                    // "ai" is an independent-vowel shortcut; inside a word,
+                    // preserve the ordinary a+i sequence (e.g. vaia -> ভাইয়া).
+                    if matches!(segment, "ai" | "ee" | "oo")
+                        && i > 0
+                        && text[..i].chars().last() != Some(' ')
+                    {
+                        continue;
+                    }
+                    // Preserve the legacy Borno spelling aa -> আআ at word start;
+                    // the single-আ shortcut remains available as a suggestion.
+                    if segment == "aa" && (i == 0 || text[..i].chars().last() == Some(' ')) {
+                        continue;
+                    }
+                    // ri is a dependent ঋ-sign after a consonant, but in
+                    // sequences such as toiri it must remain r + i.
+                    if segment == "ri"
+                        && i > 0
+                        && text[..i].chars().last().map_or(false, |c| "aeiouAEIOU".contains(c))
+                    {
+                        continue;
+                    }
                     if keys_set.contains(segment) {
                         // Lookahead collision resolver for 'r' followed by 'ri'
                         if l > 2 && segment.ends_with('r') && i + l + 2 <= len {
                             if let Some(next_two) = text.get(i + l..i + l + 2) {
                                 if next_two == "ri" {
+                                    if let Some(shorter) = segment.get(0..l - 1) {
+                                        if keys_set.contains(shorter) {
+                                            tokens.push(shorter);
+                                            i += l - 1;
+                                            matched = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Prefer the explicit ri vowel sign over a shorter
+                        // conjunct ending in r (kri -> কৃ, krri -> ক্রি).
+                        if l > 1 && segment.ends_with('r') && i + l < len {
+                            if let Some(next_one) = text.get(i + l..i + l + 1) {
+                                if next_one == "i" && keys_set.contains("ri") {
                                     if let Some(shorter) = segment.get(0..l - 1) {
                                         if keys_set.contains(shorter) {
                                             tokens.push(shorter);
@@ -592,35 +646,41 @@ impl BornoPhonetic {
     fn build_symbol_map() -> HashMap<&'static str, &'static str> {
         HashMap::from([
             ("ng", "ং"), ("TH", "ৎ"), ("X", "ৎ"), ("t``", "ৎ"),
-            ("xx", "ঁ"), ("::", "ঃ"), ("ff", "ঃ")
+            ("xx", "ঁ"), ("::", "ঃ"), ("ff", "ঃ"), ("hh", "ঃ"), ("~", "ঁ")
         ])
     }
 
     fn build_initial_map() -> HashMap<&'static str, &'static str> {
         HashMap::from([
-            ("a", "আ"), ("A", "আ"), ("i", "ই"), ("I", "ঈ"), ("u", "উ"), ("U", "ঊ"),
-            ("e", "এ"), ("E", "এ"), ("o", "অ"), ("O", "ও"), ("OI", "ঐ"), ("OU", "ঔ")
+            ("a", "আ"), ("A", "আ"), ("i", "ই"), ("I", "ঈ"), ("ee", "ঈ"),
+            ("u", "উ"), ("U", "ঊ"), ("oo", "উ"), ("e", "এ"), ("E", "এ"),
+            ("o", "অ"), ("O", "ও"), ("oi", "ঐ"), ("oI", "অই"), ("Oi", "ঐ"), ("OOi", "ওই"), ("OI", "ঐ"),
+            ("ou", "ঔ"), ("Ou", "ঔ"), ("OU", "ঔ"), ("ri", "ঋ"), ("rri", "ঋ"), ("ai", "এআই"), ("aI", "আই")
         ])
     }
 
     fn build_after_vowel_map() -> HashMap<&'static str, &'static str> {
         HashMap::from([
-            ("a", "আ"), ("A", "আ"), ("i", "ই"), ("I", "ঈ"), ("u", "উ"), ("U", "ঊ"),
-            ("e", "এ"), ("E", "এ"), ("o", "অ"), ("O", "ও"), ("OI", "ঐ"), ("OU", "ঔ")
+            ("a", "আ"), ("A", "আ"), ("aa", "আ"), ("i", "ই"), ("I", "ঈ"), ("ee", "ঈ"),
+            ("u", "উ"), ("U", "ঊ"), ("e", "এ"), ("E", "এ"),
+            ("o", "অ"), ("O", "ও"), ("oi", "ঐ"), ("Oi", "ঐ"), ("OI", "ঐ"),
+            ("ou", "ঔ"), ("Ou", "ঔ"), ("OU", "ঔ"), ("ri", "ঋ"), ("rri", "ঋ")
         ])
     }
 
     fn build_vowel_signs_map() -> HashMap<&'static str, &'static str> {
         HashMap::from([
-            ("a", "া"), ("A", "া"), ("i", "ি"), ("I", "ী"), ("u", "ু"), ("U", "ূ"),
-            ("e", "ে"), ("E", "ে"), ("o", ""),  ("O", "ো"), ("OI", "ৈ"), ("OU", "ৌ")
+            ("a", "া"), ("A", "া"), ("aa", "া"), ("i", "ি"), ("I", "ী"), ("ii", "ী"),
+            ("u", "ু"), ("U", "ূ"), ("uu", "ূ"), ("e", "ে"), ("E", "ে"),
+            ("o", ""), ("O", "ো"), ("oi", "ৈ"), ("Oi", "ৈ"), ("OI", "ৈ"),
+            ("ou", "ৌ"), ("Ou", "ৌ"), ("OU", "ৌ"), ("ri", "ৃ")
         ])
     }
 
     fn build_consonants_map() -> HashMap<&'static str, &'static str> {
         HashMap::from([
-            ("k", "ক"), ("kh", "খ"), ("g", "গ"), ("G", "গ"), ("gh", "ঘ"), ("Gh", "ঘ"),
-            ("Ng", "ঙ"), ("NG", "ঞ"), ("c", "চ"), ("ch", "ছ"), ("j", "জ"), ("J", "জ"),
+            ("k", "ক"), ("K", "ক"), ("kh", "খ"), ("g", "গ"), ("G", "গ"), ("gh", "ঘ"), ("Gh", "ঘ"),
+            ("Ng", "ঙ"), ("NG", "ঞ"), ("c", "চ"), ("ch", "ছ"), ("Ch", "ছ"), ("j", "জ"), ("J", "জ"),
             ("jh", "ঝ"), ("t", "ত"), ("th", "থ"), ("T", "ট"), ("Th", "ঠ"), ("d", "দ"),
             ("dh", "ধ"), ("D", "ড"), ("Dh", "ঢ"), ("n", "ন"), ("N", "ণ"), ("p", "প"),
             ("ph", "ফ"), ("f", "ফ"), ("b", "ব"), ("bh", "ভ"), ("v", "ভ"), ("m", "ম"),
@@ -634,7 +694,7 @@ impl BornoPhonetic {
         HashMap::from([
             ("kkhN", "ক্ষ্ণ"), ("kShN", "ক্ষ্ণ"), ("kkhm", "ক্ষ্ম"), ("kShm", "ক্ষ্ম"),
             ("kxN", "ক্ষ্ণ"), ("kxm", "ক্ষ্ম"), ("kkh", "ক্ষ"), ("kSh", "ক্ষ"),
-            ("ksh", "ক্শ"), ("kx", "ক্ষ"), ("kk", "ক্ক"), ("kT", "ক্ট"),
+            ("ksh", "ক্শ"), ("Ksh", "ক্ষ"), ("kx", "ক্ষ"), ("kk", "ক্ক"), ("kT", "ক্ট"),
             ("kt", "ক্ত"), ("km", "ক্ম"), ("kl", "ক্ল"), ("ks", "ক্স"),
             ("ghn", "ঘ্ন"), ("Ghn", "ঘ্ন"), ("gdh", "গ্ধ"), ("Gdh", "গ্ধ"),
             ("gN", "গ্ণ"), ("GN", "গ্ণ"), ("gn", "গ্ন"), ("Gn", "গ্ন"),
@@ -669,7 +729,7 @@ impl BornoPhonetic {
             ("mn", "ম্ন"), ("mp", "ম্প"), ("mv", "ম্ভ"), ("mm", "ম্ম"),
             ("ml", "ম্ল"), ("mb", "ম্ব"), ("mf", "ম্ফ"),
             ("Rg", "ড়্গ"),
-            ("oZ", "অ্য"),
+            ("oZ", "অ্য"), ("kO", "কও"),
             ("lbh", "ল্ভ"), ("ldh", "ল্ধ"), ("lkh", "ল্খ"), ("lgh", "ল্ঘ"),
             ("lph", "ল্ফ"), ("lk", "ল্ক"), ("lg", "ল্গ"), ("lT", "ল্ট"),
             ("lD", "ল্ড"), ("lp", "ল্প"), ("lv", "ল্ভ"), ("lm", "ল্ম"),
@@ -685,7 +745,18 @@ impl BornoPhonetic {
             ("SHTh", "ষ্ঠ"), ("SHph", "ষ্ফ"), ("SHk", "ষ্ক"), ("SHT", "ষ্ট"),
             ("SHN", "ষ্ণ"), ("SHp", "ষ্প"), ("SHf", "ষ্ফ"), ("SHm", "ষ্ম"),
             ("Sn", "শ্ন"), ("Sm", "শ্ম"), ("Sl", "শ্ল"),
-            ("hN", "হ্ণ"), ("hn", "হ্ন"), ("hm", "হ্ম"), ("hl", "হ্ল")
+            ("hN", "হ্ণ"), ("hn", "হ্ন"), ("hm", "হ্ম"), ("hl", "হ্ল"),
+            // Additional Borno + mappings requested by the user.
+            ("kr", "ক্র"), ("kri", "কৃ"), ("krri", "ক্রি"), ("ky", "ক্য"), ("kw", "ক্ব"), ("kn", "ক্ন"),
+            ("gd", "গ্দ"), ("gr", "গ্র"), ("jn", "জ্ঞ"), ("jbr", "জ্বর"),
+            ("Tt", "ট্ট"), ("ttr", "ত্ত্র"), ("Tr", "ট্র"), ("tr", "ত্র"),
+            ("tk", "ত্ক"), ("nD", "ন্ড"), ("rT", "র্ট"), ("rD", "র্ড"), ("rN", "র্ন"),
+            ("gG", "গ্গ"), ("dr", "দ্র"), ("dn", "দ্ন"), ("dhy", "ধ্য"),
+            ("nr", "ন্র"), ("rk", "র্ক"), ("rg", "র্গ"), ("rj", "র্জ"),
+            ("rt", "র্ত"), ("rd", "র্দ"), ("rm", "র্ম"), ("rn", "র্ণ"), ("rl", "র্ল"),
+            ("rksh", "র্ক্ষ"), ("spr", "স্প্র"), ("str", "স্ত্র"), ("sr", "স্র"),
+            ("shr", "শ্র"), ("shTh", "ষ্ঠ"), ("shN", "ষ্ণ"),
+            ("hr", "হ্র"), ("hy", "হ্য"), ("bhy", "ভ্য"), ("my", "ম্য"), ("mr", "ম্র")
         ])
     }
 
@@ -1046,13 +1117,27 @@ impl BornoPhonetic {
 
         let chars: Vec<char> = input.chars().collect();
         let len = chars.len();
+        // Hash-based deduplication avoids repeated linear scans as candidates grow.
+        let mut seen_results: HashSet<String> = results.iter().cloned().collect();
 
         let mut push_alt = |alt_input: &str| {
             let translit = Self::convert_mode(alt_input, is_avro);
-            if !translit.is_empty() && !results.contains(&translit) {
+            if !translit.is_empty() && seen_results.insert(translit.clone()) {
                 results.push(translit);
             }
         };
+
+        // Put doubled-consonant y-phala alternatives near the front of the strip.
+        // Examples: nobbo -> nobyo, ittadi -> ityadi.
+        let indexed_chars: Vec<(usize, char)> = input.char_indices().collect();
+        for pair in indexed_chars.windows(2) {
+            let (second_start, second) = pair[1];
+            if pair[0].1 == second && "bcdfgjklmnprst".contains(second) {
+                let mut variant = input.to_string();
+                variant.replace_range(second_start..second_start + second.len_utf8(), "y");
+                push_alt(&variant);
+            }
+        }
 
         for pat in ["ou", "Ou", "oU"] {
             if input.contains(pat) {
@@ -1304,6 +1389,108 @@ impl BornoPhonetic {
             }
         }
 
+
+        // Borno +: explore combinations of ambiguous phonetic choices across the
+        // complete input word. Keep the original canonical candidate first.
+        // This is deliberately bounded so suggestion generation stays fast.
+        let token_alternatives: &[(&str, &[&str])] = &[
+            // Three-way Borno + choices; TH remains the original spelling for ৎ.
+            ("t", &["T", "TH"]), ("T", &["t", "TH"]),
+            ("d", &["D"]), ("D", &["d"]),
+            ("th", &["Th"]), ("Th", &["th"]),
+            ("ch", &["c", "Ch"]), ("Ch", &["ch"]), ("c", &["ch"]),
+            ("j", &["z", "jh"]), ("z", &["j"]),
+            ("G", &["Gh"]), ("k", &["kh"]), ("ksh", &["Ksh"]), ("aa", &["a"]), ("a", &["o", "oZ"]),
+            ("ng", &["Ng"]), ("ny", &["NG", "noy", "nai"]),
+            ("Gg", &["gG"]), ("tt", &["TT", "tw"]), ("kt", &["kT"]),
+            ("nt", &["nT"]), ("nd", &["nD"]), ("pt", &["pT"]),
+            ("dv", &["dw"]), ("dr", &["Dr"]), ("rt", &["rT"]),
+            ("rd", &["rD"]), ("rn", &["rN"]), ("tk", &["Taka"]),
+            ("hr", &["hor"]), ("hm", &["hum"]), ("kw", &["kO"]),
+            ("ee", &["i"]), ("oo", &["U"]), ("ai", &["aI"]),
+            ("n", &["N"]), ("N", &["n"]),
+            ("g", &["G"]), ("G", &["Gh"]), ("gh", &["Gh"]),
+            ("s", &["S", "Sh"]), ("S", &["s"]),
+            ("hy", &["hoy"]), ("bhy", &["bhai"]), ("my", &["mai"]),
+            ("mr", &["mor"]), ("bd", &["bidi"]), ("bj", &["biji"]), ("hm", &["hum"]), ("hr", &["hor"]),
+            ("st", &["sT"]), ("sth", &["st"]), ("str", &["sTr"]),
+            ("sht", &["ShT"]), ("shTh", &["ShTh"]), ("shN", &["ShN"]),
+            ("tt", &["TT", "tw"]), ("sh", &["Sh", "s"]),
+            ("sh", &["Sh", "s"]), ("Sh", &["sh", "S"]),
+            ("r", &["R"]), ("R", &["r"]),
+            ("a", &["e"]), ("e", &["a"]),
+            ("o", &["O"]), ("O", &["o"]),
+            ("i", &["I"]), ("I", &["i"]),
+            ("u", &["U"]), ("U", &["u"]),
+            ("ph", &["f"]), ("f", &["ph"]),
+            ("oi", &["oI"]), ("Oi", &["OOi"]), ("ai", &["aI"]),
+        ];
+
+        let mut frontier = vec![input.to_string()];
+        let mut visited: HashSet<String> = HashSet::new();
+        visited.insert(input.to_string());
+
+        // Put important whole-word alternatives ahead of broad expansion.
+        for (from, replacements) in [
+            ("hy", &["hoy"][..]), ("bhy", &["bhai"][..]), ("my", &["mai"][..]),
+            ("mr", &["mor"][..]), ("bd", &["bidi"][..]), ("bj", &["biji"][..]),
+            ("ny", &["noy", "nai"][..]), ("kw", &["kO"][..]), ("st", &["sT"][..]),
+            ("sth", &["st"][..]), ("str", &["sTr"][..]), ("sht", &["ShT"][..]),
+            ("shTh", &["ShTh"][..]), ("shN", &["ShN"][..]), ("tt", &["TT", "tw"][..]),
+        ] {
+            if input.contains(from) {
+                for replacement in replacements {
+                    push_alt(&input.replacen(from, replacement, 1));
+                }
+            }
+        }
+
+        for _ in 0..2 {
+            // Avoid cloning the frontier on each pass while typing.
+            let current_len = frontier.len();
+            for candidate_index in 0..current_len {
+                let candidate = frontier[candidate_index].clone();
+                for (from, replacements) in token_alternatives {
+                    for (start, _) in candidate.match_indices(from) {
+                        for replacement in *replacements {
+                            if frontier.len() >= 96 { break; }
+                            let mut variant = candidate.clone();
+                            variant.replace_range(start..start + from.len(), replacement);
+                            if visited.insert(variant.clone()) {
+                                frontier.push(variant);
+                            }
+                        }
+                    }
+                    if frontier.len() >= 96 { break; }
+                }
+                if frontier.len() >= 96 { break; }
+
+                // A doubled consonant can also represent a y-phala spelling:
+                // nobbo -> nobyo (নব্ব / নব্য), ittadi -> ityadi (ইত্তাদি / ইত্যাদি).
+                let chars: Vec<(usize, char)> = candidate.char_indices().collect();
+                for pair in chars.windows(2) {
+                    if frontier.len() >= 96 { break; }
+                    let (_start, first) = pair[0];
+                    let (second_start, second) = pair[1];
+                    if first == second && "bcdfgjklmnprst".contains(first) {
+                        let mut variant = candidate.clone();
+                        variant.replace_range(second_start..second_start + second.len_utf8(), "y");
+                        if visited.insert(variant.clone()) {
+                            frontier.push(variant);
+                        }
+                    }
+                }
+            }
+            if frontier.len() >= 96 { break; }
+        }
+
+        let mut appended_candidates = 0usize;
+        for variant in frontier.into_iter().skip(1) {
+            if appended_candidates >= 32 { break; }
+            push_alt(&variant);
+            appended_candidates += 1;
+        }
+
         results
     }
 }
@@ -1524,6 +1711,58 @@ mod tests {
 
         let proyojon_sugs = BornoPhonetic::suggest_transliterations("proyojon");
         assert!(proyojon_sugs.contains(&"প্রয়োজন".to_string()), "Expected 'প্রয়োজন' in suggestions for 'proyojon': {:?}", proyojon_sugs);
+
+        let nobbo_sugs = BornoPhonetic::suggest_transliterations("nobbo");
+        assert!(nobbo_sugs.contains(&"নব্ব".to_string()), "Missing canonical নব্ব: {:?}", nobbo_sugs);
+        assert!(nobbo_sugs.contains(&"নব্য".to_string()), "Missing y-phala alternative নব্য: {:?}", nobbo_sugs);
+
+        let ittadi_sugs = BornoPhonetic::suggest_transliterations("ittadi");
+        assert!(ittadi_sugs.contains(&"ইত্তাদি".to_string()), "Missing canonical ইত্তাদি: {:?}", ittadi_sugs);
+        assert!(ittadi_sugs.contains(&"ইত্যাদি".to_string()), "Missing y-phala alternative ইত্যাদি: {:?}", ittadi_sugs);
+
+        let j_sugs = BornoPhonetic::suggest_transliterations("j");
+        assert!(j_sugs.contains(&"য".to_string()), "Missing য: {:?}", j_sugs);
+        assert!(j_sugs.contains(&"জ".to_string()), "Missing জ: {:?}", j_sugs);
+        assert!(j_sugs.contains(&"ঝ".to_string()), "Missing ঝ: {:?}", j_sugs);
+
+        let s_sugs = BornoPhonetic::suggest_transliterations("s");
+        assert!(s_sugs.contains(&"স".to_string()), "Missing স: {:?}", s_sugs);
+        assert!(s_sugs.contains(&"শ".to_string()), "Missing শ: {:?}", s_sugs);
+        assert!(s_sugs.contains(&"ষ".to_string()), "Missing ষ: {:?}", s_sugs);
+
+        let t_sugs = BornoPhonetic::suggest_transliterations("t");
+        assert!(t_sugs.contains(&"ত".to_string()), "Missing ত: {:?}", t_sugs);
+        assert!(t_sugs.contains(&"ট".to_string()), "Missing ট: {:?}", t_sugs);
+        assert!(t_sugs.contains(&"ৎ".to_string()), "Missing ৎ: {:?}", t_sugs);
+
+        let upper_t_sugs = BornoPhonetic::suggest_transliterations("T");
+        assert!(upper_t_sugs.contains(&"ট".to_string()), "Missing ট: {:?}", upper_t_sugs);
+        assert!(upper_t_sugs.contains(&"ত".to_string()), "Missing ত: {:?}", upper_t_sugs);
+        assert!(upper_t_sugs.contains(&"ৎ".to_string()), "Missing ৎ: {:?}", upper_t_sugs);
+
+        let hy_sugs = BornoPhonetic::suggest_transliterations("hy");
+        assert!(hy_sugs.contains(&"হ্য".to_string()), "Missing হ্য: {:?}", hy_sugs);
+        assert!(hy_sugs.contains(&"হয়".to_string()), "Missing হয়: {:?}", hy_sugs);
+
+        let ng_sugs = BornoPhonetic::suggest_transliterations("ng");
+        assert!(ng_sugs.contains(&"ং".to_string()), "Missing ং: {:?}", ng_sugs);
+        assert!(ng_sugs.contains(&"ঙ".to_string()), "Missing ঙ: {:?}", ng_sugs);
+
+        let ny_sugs = BornoPhonetic::suggest_transliterations("ny");
+        assert!(ny_sugs.contains(&"ঞ".to_string()), "Missing ঞ: {:?}", ny_sugs);
+
+        assert_eq!(BornoPhonetic::convert("kO"), "কও");
+
+        let kw_sugs = BornoPhonetic::suggest_transliterations("kw");
+        assert!(kw_sugs.contains(&"ক্ব".to_string()), "Missing ক্ব: {:?}", kw_sugs);
+        assert!(kw_sugs.contains(&"কও".to_string()), "Missing কও: {:?}", kw_sugs);
+
+        let o_sugs = BornoPhonetic::suggest_transliterations("o");
+        assert!(o_sugs.contains(&"অ".to_string()), "Missing অ: {:?}", o_sugs);
+        assert!(o_sugs.contains(&"ও".to_string()), "Missing ও: {:?}", o_sugs);
+
+        let oi_sugs = BornoPhonetic::suggest_transliterations("oi");
+        assert!(oi_sugs.contains(&"ঐ".to_string()), "Missing ঐ: {:?}", oi_sugs);
 
         // Direct Bengali diacritics / characters within transliteration input: ৎ, ঁ, ঃ
         assert_eq!(BornoPhonetic::convert("caঁd"), "চাঁদ");
