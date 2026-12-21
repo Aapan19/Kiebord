@@ -33,6 +33,10 @@ import androidx.compose.ui.unit.sp
 import com.codepotro.borno.feature.ime.clipboard.BornoClipboardBackupHelper
 import com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManager
 import com.codepotro.borno.data.dictionary.PersonalDictionaryRepository
+import com.codepotro.borno.data.dictionary.BornoSuggestionChoiceRepository
+import com.codepotro.borno.data.dictionary.LearnedWordsAutoBackup
+import com.codepotro.borno.data.dictionary.LearnedWordsBackup
+import com.codepotro.borno.data.dictionary.UserDictionaryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -244,6 +248,70 @@ fun BackupRestoreScreen(
         }
     }
 
+    var autoBackupOn by remember { mutableStateOf(LearnedWordsAutoBackup.folder(context) != null) }
+
+    val exportLearnedLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val message = try {
+                val backup = LearnedWordsBackup.capture(
+                    BornoSuggestionChoiceRepository.getInstance(context),
+                    UserDictionaryRepository.getInstance(context)
+                )
+                context.contentResolver.openOutputStream(uri, "wt")!!.use {
+                    it.write(backup.encode().toByteArray(Charsets.UTF_8))
+                }
+                "Saved ${backup.itemCount} learned words"
+            } catch (e: Exception) {
+                "Backup failed: ${e.localizedMessage ?: "Write error"}"
+            }
+            withContext(Dispatchers.Main) { Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    val importLearnedLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val backup = try {
+                context.contentResolver.openInputStream(uri)?.use {
+                    LearnedWordsBackup.decode(it.readBytes().toString(Charsets.UTF_8))
+                }
+            } catch (_: Exception) {
+                null
+            }
+            if (backup != null) {
+                LearnedWordsBackup.restore(
+                    backup,
+                    BornoSuggestionChoiceRepository.getInstance(context),
+                    UserDictionaryRepository.getInstance(context)
+                )
+            }
+            withContext(Dispatchers.Main) {
+                if (backup == null) {
+                    pendingError = "This is not a Kiebord learned words backup file."
+                } else {
+                    Toast.makeText(context, "Restored ${backup.itemCount} learned words", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    val autoBackupFolderLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            autoBackupOn = LearnedWordsAutoBackup.enable(context, uri)
+            if (!autoBackupOn) {
+                pendingError = "Auto backup could not be turned on. Please choose another folder."
+            }
+        }
+    }
+
     if (pendingError != null) {
         AlertDialog(
             onDismissRequest = { pendingError = null },
@@ -279,6 +347,44 @@ fun BackupRestoreScreen(
             .padding(horizontal = 20.dp, vertical = 8.dp)
     ) {
         Spacer(modifier = Modifier.height(4.dp))
+
+        SettingsCategoryHeader(title = "Learned Words")
+
+        SettingsGroup {
+            SettingsNavigationItem(
+                title = "Back Up Learned Words",
+                subtitle = "Save your chosen suggestions and learned words to a file",
+                icon = Icons.Outlined.FileUpload,
+                position = GroupPosition.TOP,
+                onClick = { exportLearnedLauncher.launch(LearnedWordsBackup.FILE_NAME) }
+            )
+
+            SettingsNavigationItem(
+                title = "Restore Learned Words",
+                subtitle = "Import from a .bornolearn backup file",
+                icon = Icons.Outlined.Restore,
+                position = GroupPosition.MIDDLE,
+                onClick = { importLearnedLauncher.launch(arrayOf("*/*")) }
+            )
+
+            SettingsNavigationItem(
+                title = if (autoBackupOn) "Auto Backup: On" else "Auto Backup: Off",
+                subtitle = if (autoBackupOn) "Tap to turn off"
+                    else "Choose a folder; the file stays there if the app is uninstalled",
+                icon = Icons.Outlined.FileUpload,
+                position = GroupPosition.BOTTOM,
+                onClick = {
+                    if (autoBackupOn) {
+                        LearnedWordsAutoBackup.disable(context)
+                        autoBackupOn = false
+                    } else {
+                        autoBackupFolderLauncher.launch(null)
+                    }
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         SettingsCategoryHeader(title = "Borno Keyboard")
 

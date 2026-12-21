@@ -130,6 +130,21 @@ class BornoSuggestionChoiceRepository internal constructor(private val baseDir: 
         return true
     }
 
+    /** All remembered "typed spelling -> chosen word" pairs. */
+    fun snapshot(): Map<String, String> = choices.toSortedMap()
+
+    /** Adds backed-up choices. A choice already made on this device is kept. */
+    fun merge(backup: Map<String, String>): Int {
+        var added = 0
+        backup.forEach { (raw, word) ->
+            if (!choices.containsKey(raw.trim()) && word.isNotBlank()) {
+                recordChoice(raw, word)
+                added++
+            }
+        }
+        return added
+    }
+
     /**
      * Clears all remembered choices.
      */
