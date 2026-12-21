@@ -17,6 +17,13 @@ class KiebordPreferencesTest {
     }
 
     @Test
+    fun testMultilingualTypingDefaultsToOff() {
+        val prefs = KiebordPreferences()
+        assertEquals(false, prefs.multilingualTyping)
+        assertEquals(true, prefs.copy(multilingualTyping = true).multilingualTyping)
+    }
+
+    @Test
     fun testEmojiSuggestionsDefaultAndMutation() {
         val prefs = KiebordPreferences()
         assertEquals(true, prefs.emojiSuggestions)

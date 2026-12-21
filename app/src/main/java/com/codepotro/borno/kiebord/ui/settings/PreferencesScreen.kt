@@ -44,6 +44,7 @@ import kotlin.math.roundToInt
 @Composable
 fun PreferencesScreen(
     preferences: KiebordPreferences,
+    onUpdateMultilingualTyping: (Boolean) -> Unit = {},
     onUpdateVibrate: (Boolean) -> Unit,
     onUpdateVibrationType: (String) -> Unit = {},
     onUpdateVibrationStrength: (Int) -> Unit,
@@ -79,6 +80,18 @@ fun PreferencesScreen(
             .verticalScroll(scrollState)
             .padding(bottom = 32.dp)
     ) {
+        SettingsCategoryHeader(title = "Multilingual Typing")
+
+        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+            SettingsToggleItem(
+                title = "Multilingual Typing (বর্ণ ফোনেটিক)",
+                subtitle = "Pick the English or Bangla suggestion to keep typing in that language",
+                checked = preferences.multilingualTyping,
+                position = GroupPosition.ALONE,
+                onCheckedChange = onUpdateMultilingualTyping
+            )
+        }
+
         SettingsCategoryHeader(title = "Haptic & Acoustic Feedback")
 
         SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {

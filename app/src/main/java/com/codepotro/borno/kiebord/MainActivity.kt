@@ -608,6 +608,9 @@ fun KiebordSettingsApp(
                     is SettingsScreen.Preferences -> {
                         PreferencesScreen(
                             preferences = preferences,
+                            onUpdateMultilingualTyping = { enabled ->
+                                scope.launch { preferencesRepo.updateMultilingualTyping(enabled) }
+                            },
                             onUpdateVibrate = { enabled ->
                                 scope.launch { preferencesRepo.updateVibrateOnKeypress(enabled) }
                             },

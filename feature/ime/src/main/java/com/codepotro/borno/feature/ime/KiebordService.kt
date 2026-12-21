@@ -61,6 +61,7 @@ import com.codepotro.borno.feature.ime.ui.hardware.HardwareKeyboardBar
 import com.codepotro.borno.feature.ime.lifecycle.KeyboardViewLifecycleOwner
 import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
 import com.codepotro.borno.feature.ime.translit.BornoTransliterationManager
+import com.codepotro.borno.feature.ime.translit.MultilingualState
 import com.codepotro.borno.feature.ime.translit.GenericTransliterationManager
 import com.codepotro.borno.feature.ime.translit.TransliterationManager
 import com.codepotro.borno.feature.ime.ui.emoji.EmojiFontManager
@@ -259,6 +260,18 @@ class KiebordService : InputMethodService() {
         }
     }
 
+    private val multilingualState = MultilingualState()
+
+    /** The বর্ণ ফোনেটিক layout, where English/Bangla mixing (Multilingual Typing) works. */
+    private fun isBornoFamilyLayout(id: String): Boolean =
+        id == KiebordPreferences.LAYOUT_BN_BORNO
+
+    private fun isMultilingualActive(): Boolean =
+        preferencesState.multilingualTyping && isBornoFamilyLayout(activeLayout.id)
+
+    private fun isTypingEnglishInBorno(): Boolean =
+        isMultilingualActive() && multilingualState.isEnglish
+
     private fun getTransliterationManager(): TransliterationManager {
         if (isM17nLayout() && !NativeEngine.isM17nLayoutReady(activeLayout.id)) {
             ensureLayoutProcessorInitialized(activeLayout)
@@ -272,6 +285,7 @@ class KiebordService : InputMethodService() {
             (transliterationManager as? GenericTransliterationManager)?.isAutoCorrectEnabled = preferencesState.phoneticAutoCorrect
         }
         (transliterationManager as? GenericTransliterationManager)?.let { mgr ->
+            mgr.keepRawProvider = { isTypingEnglishInBorno() }
             mgr.suggestionChoiceProvider = { raw ->
                 if (::bornoSuggestionChoiceRepo.isInitialized &&
                     preferencesState.bornoRememberSuggestionChoice &&
@@ -2582,7 +2596,7 @@ class KiebordService : InputMethodService() {
                             !isPunctuationChar(textBefore[textBefore.length - 2])
                         ) {
                             ic.deleteSurroundingText(1, 0)
-                            val puncToInsert = if (isBanglaLayout(activeLayout)) "। " else ". "
+                            val puncToInsert = if (isBanglaLayout(activeLayout) && !isTypingEnglishInBorno()) "। " else ". "
                             ic.commitText(puncToInsert, 1)
                             if (shouldAutoCapitalize() && shiftState == ShiftState.UNSHIFTED) {
                                 shiftState = ShiftState.ONE_SHOT
@@ -3066,7 +3080,9 @@ class KiebordService : InputMethodService() {
         return true
     }
 
-    private fun commitCharacterWithPunctuationHandling(ic: InputConnection, text: String) {
+    private fun commitCharacterWithPunctuationHandling(ic: InputConnection, typed: String) {
+        // While typing English in বর্ণ ফোনেটিক, the Bangla full stop becomes "."
+        val text = if (typed == "।" && isTypingEnglishInBorno()) "." else typed
         val inUrlOrCode = isUrlOrCodeField()
         val isAutoPunc = isAutoSpacePunctuation(text)
 
@@ -3945,12 +3961,19 @@ class KiebordService : InputMethodService() {
             return
         }
 
-        if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && candidateText.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
+        if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled &&
+            !(isBornoFamilyLayout(activeLayout.id) && candidate.isEnglishCandidate) &&
+            candidateText.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+        ) {
             val prevWord = getPrecedingWord(excludeComposing = true)
             userDictionaryRepo.recordWord(candidateText, prevWord)
         }
         val translitMgr = getTransliterationManager()
+        if (isMultilingualActive() && translitMgr.isComposing) {
+            multilingualState.onSuggestionPicked(candidateText, candidate.isEnglishCandidate)
+        }
         if (canLearnFromCurrentEditor() &&
+            !candidate.isEnglishCandidate &&
             preferencesState.bornoRememberSuggestionChoice &&
             activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
             translitMgr.isComposing
@@ -4079,7 +4102,7 @@ class KiebordService : InputMethodService() {
         val isEnglish = isEnglishLayout()
         return candidates.filter { cand ->
             val text = cand.text
-            if (cand.isLearned) {
+            if (cand.isLearned || cand.isEnglishCandidate) {
                 true
             } else if (cand.rawInput != null && cand.text == cand.rawInput) {
                 true
@@ -4247,12 +4270,50 @@ class KiebordService : InputMethodService() {
             val translitMgr = getTransliterationManager()
             if (translitMgr.isComposing) {
                 val raw = translitMgr.currentRawInput
-                val translit = translitMgr.currentTransliteration
+                val typingEnglish = isTypingEnglishInBorno()
+                val translit = if (typingEnglish) {
+                    (translitMgr as? GenericTransliterationManager)?.transliterationFor(raw).orEmpty()
+                } else translitMgr.currentTransliteration
                 val primaryWord = if (translit.isNotEmpty() && !containsLatinText(translit)) {
                     translit
                 } else ""
 
                 val list = mutableListOf<SuggestionCandidate>()
+
+                // Multilingual Typing: the English and Bangla spellings are offered together.
+                val isBornoLayout = isBornoFamilyLayout(activeLayout.id) && preferencesState.multilingualTyping
+                val isBornoRememberedChoice = preferencesState.bornoRememberSuggestionChoice &&
+                        activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
+                        bornoSuggestionChoiceRepo.hasChoice(raw)
+
+                // Keep the raw English spelling pinned at the far left, but never
+                // make it the default candidate or learn it as a Bengali word.
+                // Multilingual typing needs it: picking it is how English is chosen.
+                if (isBornoLayout && raw.isNotBlank() &&
+                    (preferencesState.bengaliShowRawInputCandidate || preferencesState.multilingualTyping)
+                ) {
+                    list.add(
+                        SuggestionCandidate(
+                            text = raw,
+                            isPrimary = typingEnglish,
+                            rawInput = raw,
+                            isEnglishCandidate = isBornoLayout
+                        )
+                    )
+                }
+
+                // The live transliteration is the default Bengali candidate. It stays
+                // highlighted even though the raw English spelling is shown before it.
+                if (isBornoLayout && primaryWord.isNotEmpty()) {
+                    list.add(
+                        SuggestionCandidate(
+                            text = primaryWord,
+                            isPrimary = !typingEnglish,
+                            rawInput = raw,
+                            isLearned = isBornoRememberedChoice
+                        )
+                    )
+                }
 
                 val personalShortcuts = if (raw.isNotBlank()) {
                     personalDictionaryRepo.getShortcutMatches(raw, "bn")
@@ -4261,29 +4322,22 @@ class KiebordService : InputMethodService() {
                 if (personalShortcuts.isNotEmpty()) {
                     for (entry in personalShortcuts) {
                         if (list.none { it.text == entry.word }) {
-                            list.add(SuggestionCandidate(text = entry.word, isPrimary = list.isEmpty(), rawInput = raw, isLearned = true))
+                            list.add(SuggestionCandidate(text = entry.word, isPrimary = list.none { it.isPrimary }, rawInput = raw, isLearned = true))
                         }
                     }
-                    if (list.none { it.text == raw }) {
+                    if (!isBornoLayout && list.none { it.text == raw }) {
                         list.add(SuggestionCandidate(text = raw, isPrimary = false, rawInput = raw))
                     }
-                } else {
-                    if (preferencesState.bengaliShowRawInputCandidate && raw.isNotBlank()) {
-                        list.add(SuggestionCandidate(text = raw, isPrimary = false, rawInput = raw))
-                    }
+                } else if (!isBornoLayout && preferencesState.bengaliShowRawInputCandidate && raw.isNotBlank()) {
+                    list.add(SuggestionCandidate(text = raw, isPrimary = false, rawInput = raw))
                 }
 
-                val isBornoRememberedChoice = preferencesState.bornoRememberSuggestionChoice &&
-                        activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
-                        bornoSuggestionChoiceRepo.hasChoice(raw)
-
-                if (primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
+                if (!isBornoLayout && primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
                     list.add(
                         SuggestionCandidate(
                             text = primaryWord,
                             isPrimary = list.none { it.isPrimary },
-                            rawInput = raw,
-                            isLearned = isBornoRememberedChoice
+                            rawInput = raw
                         )
                     )
                 }
@@ -4304,7 +4358,7 @@ class KiebordService : InputMethodService() {
                 }
 
                 // 2b. If phonetic auto-correct modified the word, offer literal uncorrected transliteration as alternative candidate
-                if (preferencesState.phoneticAutoCorrect && (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO || activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO)) {
+                if (preferencesState.phoneticAutoCorrect && (isBornoFamilyLayout(activeLayout.id) || activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO)) {
                     val literalTranslit = if (NativeEngine.isAvailable()) {
                         NativeEngine.transliterate(activeLayout.id, raw)
                     } else raw
@@ -4313,7 +4367,7 @@ class KiebordService : InputMethodService() {
                     }
                 }
 
-                val phoneticAlts = if (raw.isNotBlank() && activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO) {
+                val phoneticAlts = if (raw.isNotBlank() && isBornoFamilyLayout(activeLayout.id)) {
                     NativeEngine.queryTransliterationAlternatives(activeLayout.id, raw)
                         .filter { it.isNotEmpty() && it != primaryWord && !containsLatinText(it) }
                 } else emptyList()
@@ -4364,7 +4418,7 @@ class KiebordService : InputMethodService() {
 
                 // 5. Dictionary completions from bn.dict matching primary transliteration prefix
                 if (primaryWord.isNotEmpty() && list.size < 12) {
-                    val dictMatches = if (preferencesState.bengaliSmartPhonetic && activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO) {
+                    val dictMatches = if (preferencesState.bengaliSmartPhonetic && isBornoFamilyLayout(activeLayout.id)) {
                         NativeEngine.querySuggestions(primaryWord, activeLayout.id, 12)
                     } else {
                         NativeEngine.querySuggestions(primaryWord, "bn_exact", 12)
