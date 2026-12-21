@@ -73,8 +73,8 @@ class KiebordPreferencesTest {
     @Test
     fun testAutoDeleteRecentClipsDefaultsAndMutation() {
         val prefs = KiebordPreferences()
-        assertEquals(false, prefs.autoDeleteRecentClips)
-        assertEquals(24, prefs.autoDeleteRecentClipsDurationHours)
+        assertEquals(true, prefs.autoDeleteRecentClips)
+        assertEquals(48, prefs.autoDeleteRecentClipsDurationHours)
 
         val updated = prefs.copy(autoDeleteRecentClips = true, autoDeleteRecentClipsDurationHours = 12)
         assertEquals(true, updated.autoDeleteRecentClips)

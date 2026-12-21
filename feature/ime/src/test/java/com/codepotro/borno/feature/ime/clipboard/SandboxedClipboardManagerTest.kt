@@ -191,7 +191,7 @@ class SandboxedClipboardManagerTest {
     }
 
     @Test
-    fun testUnpinnedClipsLimitIsEnforced() {
+    fun testUnpinnedTextClipsHaveNoLimit() {
         val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
 
         for (i in 1..55) {
@@ -199,9 +199,94 @@ class SandboxedClipboardManagerTest {
         }
 
         val unpinned = manager.clips.filter { !it.isPinned }
-        assertEquals(50, unpinned.size)
+        assertEquals(55, unpinned.size)
         assertEquals("Clip number 55", unpinned[0].text)
-        assertEquals("Clip number 6", unpinned.last().text)
+        assertEquals("Clip number 1", unpinned.last().text)
+    }
+
+    private fun storeFakeImage(manager: SandboxedClipboardManager, name: String) {
+        manager.imageDir.mkdirs()
+        java.io.File(manager.imageDir, name).writeBytes(byteArrayOf(1, 2, 3))
+    }
+
+    @Test
+    fun testUnpinnedScreenshotsAreLimitedToThirtyAndPinnedOnesAreKept() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+
+        storeFakeImage(manager, "pinned.png")
+        val pinned = manager.addImage("pinned.png", timestamp = 1_000L, notifyQuickPaste = false)!!
+        manager.togglePin(pinned)
+
+        for (i in 1..35) {
+            storeFakeImage(manager, "shot$i.png")
+            manager.addImage("shot$i.png", timestamp = 2_000L + i, notifyQuickPaste = false)
+        }
+
+        val images = manager.clips.filter { it.isImage }
+        assertEquals(31, images.size)
+        assertEquals(30, images.count { !it.isPinned })
+        assertTrue(images.any { it.isPinned })
+        assertFalse(java.io.File(manager.imageDir, "shot1.png").exists())
+        assertTrue(java.io.File(manager.imageDir, "shot35.png").exists())
+        assertTrue(java.io.File(manager.imageDir, "pinned.png").exists())
+    }
+
+    @Test
+    fun testScreenshotsAndTextAreMixedNewestFirstAndSurviveRestart() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+        manager.addClip("old text", notifyQuickPaste = false, timestamp = 1_000L)
+        storeFakeImage(manager, "a.png")
+        manager.addImage("a.png", timestamp = 3_000L, notifyQuickPaste = false)
+        manager.addClip("middle text", notifyQuickPaste = false, timestamp = 2_000L)
+        kotlinx.coroutines.runBlocking { manager.saveClipsToDiskAwait() }
+
+        val reloaded = SandboxedClipboardManager(filesDir = tempFolder.root)
+        assertEquals(3, reloaded.clips.size)
+        assertEquals(1, reloaded.clips.count { it.isImage })
+        assertEquals("image/png", reloaded.imageMime(reloaded.clips.first { it.isImage }))
+    }
+
+    @Test
+    fun testDeletingAScreenshotRemovesItsFile() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+        storeFakeImage(manager, "x.png")
+        val entry = manager.addImage("x.png", notifyQuickPaste = false)!!
+
+        manager.deleteClip(entry)
+
+        assertFalse(java.io.File(manager.imageDir, "x.png").exists())
+        assertTrue(manager.clips.isEmpty())
+    }
+
+    @Test
+    fun testTwoQuickBackspacesDismissTheScreenshotPopup() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+        storeFakeImage(manager, "p.png")
+        manager.addImage("p.png")
+        assertNotNull(manager.quickPasteClip)
+
+        manager.onDeleteKey(now = 10_000L)
+        assertNotNull(manager.quickPasteClip)
+        manager.onDeleteKey(now = 10_400L)
+        assertNull(manager.quickPasteClip)
+    }
+
+    @Test
+    fun testSlowBackspacesKeepThePopup() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+        storeFakeImage(manager, "q.png")
+        manager.addImage("q.png")
+
+        manager.onDeleteKey(now = 10_000L)
+        manager.onDeleteKey(now = 12_000L)
+        assertNotNull(manager.quickPasteClip)
+    }
+
+    @Test
+    fun testScreenshotNamesAreRecognised() {
+        assertTrue(ScreenshotWatcher.looksLikeScreenshot("Screenshot_20261217-101500.png", "Pictures/Screenshots/"))
+        assertTrue(ScreenshotWatcher.looksLikeScreenshot("IMG_1.png", "DCIM/Screenshots/"))
+        assertFalse(ScreenshotWatcher.looksLikeScreenshot("IMG_20261217.jpg", "DCIM/Camera/"))
     }
 
     @Test
