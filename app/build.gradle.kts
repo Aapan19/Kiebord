@@ -31,6 +31,17 @@ android {
         }
     }
 
+    // One smaller APK per phone type instead of a single huge APK with every CPU type inside.
+    // Almost all current phones (including Redmi Note 12) need arm64-v8a.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

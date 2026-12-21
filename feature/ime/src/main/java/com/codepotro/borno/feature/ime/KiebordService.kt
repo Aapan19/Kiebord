@@ -313,6 +313,50 @@ class KiebordService : InputMethodService() {
     private var selectionAnchor: Int? = null
     private var selectionCursor: Int? = null
     private var inputSessionId by mutableIntStateOf(0)
+    private var translatorResetTick by mutableIntStateOf(0)
+    private var translatorSandbox by androidx.compose.runtime.mutableStateOf<com.codepotro.borno.feature.ime.translate.TranslatorSandboxConnection?>(null)
+    private var translationWritten = false
+
+    /** While the translator is open the keyboard types into a private box instead of the app's field. */
+    override fun getCurrentInputConnection(): android.view.inputmethod.InputConnection? =
+        translatorSandbox ?: super.getCurrentInputConnection()
+
+    private fun setTranslatorActive(active: Boolean) {
+        if (active) {
+            if (translatorSandbox != null) return
+            val info = currentEditorInfoState ?: currentInputEditorInfo
+            if (InputModeResolver.isPasswordField(info)) return
+            finishComposing()
+            getTransliterationManager().reset()
+            clearComposingState()
+            translationWritten = false
+            translatorSandbox = com.codepotro.borno.feature.ime.translate.TranslatorSandboxConnection()
+        } else {
+            closeTranslatorSandbox()
+        }
+    }
+
+    private fun closeTranslatorSandbox() {
+        if (translatorSandbox == null) return
+        translatorSandbox = null
+        getTransliterationManager().reset()
+        clearComposingState()
+        // Keep the translation in the app's field as normal text.
+        super.getCurrentInputConnection()?.finishComposingText()
+        translationWritten = false
+    }
+
+    /** Puts the newest translation into the app's field, replacing the previous one. */
+    private fun writeTranslationToRealField(translated: String) {
+        val real = super.getCurrentInputConnection() ?: return
+        if (translatorSandbox == null) return
+        if (translated.isEmpty() && !translationWritten) return
+        real.beginBatchEdit()
+        real.setComposingText(translated, 1)
+        real.endBatchEdit()
+        translationWritten = translated.isNotEmpty()
+    }
+
     private var resetPanelsOnNextShow = false
     private var lastDeletedBatchState by mutableStateOf<String?>(null)
     private var isBornoEasyKarMode by mutableStateOf(false)
@@ -940,6 +984,19 @@ class KiebordService : InputMethodService() {
                         updateSuggestions()
                     },
                     onOpenClipboardSettings = ::openClipboardSettings,
+                    translatorInputText = { translatorSandbox?.shownText.orEmpty() },
+                    translatorInputCursor = { translatorSandbox?.shownCursor ?: 0 },
+                    onTranslatorCursorMove = { pos ->
+                        getTransliterationManager().reset()
+                        clearComposingState()
+                        translatorSandbox?.moveCursor(pos)
+                    },
+                    isTranslatorBlocked = { InputModeResolver.isPasswordField(currentEditorInfoState) },
+                    onTranslated = ::writeTranslationToRealField,
+                    onTranslatorActiveChange = ::setTranslatorActive,
+                    onTranslatorSourceLanguage = ::switchLayoutForLanguage,
+                    onOpenTranslatorSettings = ::openTranslatorSettings,
+                    translatorResetTick = translatorResetTick,
                     lastDeletedBatch = lastDeletedBatchState,
                     onGestureCommit = ::handleGestureCommit,
                     onGestureLivePredict = ::predictLiveGestureCandidate,
@@ -1149,6 +1206,8 @@ class KiebordService : InputMethodService() {
         finishComposing()
         lastDeletedBatchState = null
         resetPanelsOnNextShow = true
+        translatorResetTick++
+        closeTranslatorSandbox()
         super.onWindowHidden()
         lifecycleOwner.onStop()
     }
@@ -1291,6 +1350,7 @@ class KiebordService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (translatorSandbox != null && !restarting) { translatorResetTick++; closeTranslatorSandbox() }
         isImeWindowVisible = true
         if (!::voiceInputManager.isInitialized || !voiceInputManager.isListening) {
             voiceSessionTracker.reset()
@@ -1331,6 +1391,7 @@ class KiebordService : InputMethodService() {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         lastKnownSelStart = newSelStart
         lastKnownSelEnd = newSelEnd
+        if (translatorSandbox != null) return
         if ((::voiceInputManager.isInitialized && voiceInputManager.isListening) || isApplyingVoiceEdit) {
             return
         }
@@ -1680,6 +1741,30 @@ class KiebordService : InputMethodService() {
         }
     }
 
+    /** Which translator language a keyboard layout types in, e.g. "bn_borno" -> "bn". Null if unknown. */
+    private fun layoutLanguageCode(layoutId: String): String? {
+        val langField = runCatching { layoutRepo.getLayout(layoutId).language }.getOrDefault("").lowercase()
+        return com.codepotro.borno.feature.ime.translate.TranslatorLanguage.values().firstOrNull {
+            layoutId.lowercase().startsWith(it.code + "_") || langField == it.code ||
+                langField.startsWith(it.code + "-") || langField.startsWith(it.code + "_") ||
+                langField == it.englishName.lowercase()
+        }?.code
+    }
+
+    /**
+     * Used by the translator: moves to an enabled layout that types in [code]. If several are enabled, the one
+     * used most recently for that language wins. Does nothing when no such layout is enabled.
+     */
+    private fun switchLayoutForLanguage(code: String) {
+        val available = layoutRepo.getAvailableLayouts().map { it.id }.toSet()
+        val enabled = preferencesState.enabledLayoutIds.toList().filter { it in available || it == KiebordPreferences.LAYOUT_AR_ARABIC }
+        val candidates = enabled.filter { layoutLanguageCode(it) == code }
+        if (candidates.isEmpty()) return
+        if (primaryAlphaLayout.id in candidates) return
+        val last = runCatching { preferencesRepo.getRuntimePreferences().getString("last_layout_for_lang_$code", null) }.getOrNull()
+        switchToLayout(if (last != null && last in candidates) last else candidates.first())
+    }
+
     fun switchToLayout(layoutId: String) {
         finishComposing()
         returnNumberLayout = null
@@ -1699,6 +1784,7 @@ class KiebordService : InputMethodService() {
             preferencesRepo.getRuntimePreferences()
                 .edit()
                 .putString("last_active_layout_id", layoutId)
+                .apply { layoutLanguageCode(layoutId)?.let { putString("last_layout_for_lang_$it", layoutId) } }
                 .apply()
         } catch (_: Exception) {}
         serviceScope.launch {
@@ -1731,6 +1817,16 @@ class KiebordService : InputMethodService() {
             val intent = Intent(this, getMainActivityClass()).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 putExtra("navigate_to", "themes")
+            }
+            startActivity(intent)
+        } catch (_: Exception) {}
+    }
+
+    fun openTranslatorSettings() {
+        try {
+            val intent = Intent(this, getMainActivityClass()).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("navigate_to", "translator")
             }
             startActivity(intent)
         } catch (_: Exception) {}

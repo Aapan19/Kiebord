@@ -27,3 +27,10 @@
 -keep class com.codepotro.borno.theme.** { *; }
 -keep class com.codepotro.borno.data.layout.** { *; }
 
+
+# ML Kit Translate (offline) uses reflection and component discovery; keep it intact.
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_translate.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_language_id_common.** { *; }
+-dontwarn com.google.mlkit.**

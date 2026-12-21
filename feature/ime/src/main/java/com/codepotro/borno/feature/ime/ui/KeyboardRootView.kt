@@ -229,6 +229,15 @@ fun KeyboardRootView(
     onSetMapping: (String) -> Unit = {},
     clipboardManager: SandboxedClipboardManager? = null,
     onPasteClip: (String) -> Unit = {},
+    translatorInputText: () -> String = { "" },
+    translatorInputCursor: () -> Int = { 0 },
+    onTranslatorCursorMove: (Int) -> Unit = {},
+    isTranslatorBlocked: () -> Boolean = { false },
+    onTranslated: (String) -> Unit = {},
+    onTranslatorActiveChange: (Boolean) -> Unit = {},
+    onTranslatorSourceLanguage: (String) -> Unit = {},
+    onOpenTranslatorSettings: () -> Unit = {},
+    translatorResetTick: Int = 0,
     onOpenClipboardSettings: () -> Unit = {},
     lastDeletedBatch: String? = null,
     onGestureCommit: (List<Offset>, List<KeyCentroid>, Float) -> Unit = { _, _, _ -> },
@@ -1036,6 +1045,11 @@ fun KeyboardRootView(
     }
     val activeRootHeight = if (isResizerOpen) maxOf(committedTotalHeight, resizerEnvelopeHeight) else committedTotalHeight
 
+    var isTranslatorOpen by remember { mutableStateOf(false) }
+    // The keyboard was hidden or reopened: the translator bar must not stay open.
+    androidx.compose.runtime.LaunchedEffect(translatorResetTick) { isTranslatorOpen = false }
+    androidx.compose.runtime.LaunchedEffect(isTranslatorOpen) { onTranslatorActiveChange(isTranslatorOpen) }
+
     val handleToolbarAction: (ToolbarAction) -> Unit = { action ->
         when (action) {
             ToolbarAction.TEXT_EDIT -> {
@@ -1184,6 +1198,11 @@ fun KeyboardRootView(
                 showEmojiRow = !showEmojiRow
                 onEmojiRowToggle?.invoke(showEmojiRow)
             }
+            ToolbarAction.TRANSLATE -> {
+                isToolsDrawerOpen = false
+                isToolbarOptionsVisible = false
+                isTranslatorOpen = !isTranslatorOpen
+            }
             ToolbarAction.SHARE_BORNO -> Unit
         }
     }
@@ -1202,6 +1221,7 @@ fun KeyboardRootView(
             ToolbarAction.CLIPBOARD -> isClipboardOpen
             ToolbarAction.TEXT_EDIT -> isTextEditOpen
             ToolbarAction.NUMBER_PAD -> isNumberPadActive
+            ToolbarAction.TRANSLATE -> isTranslatorOpen
             else -> false
         }
     }
@@ -1367,6 +1387,20 @@ fun KeyboardRootView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = topBarStartInset, end = topBarEndInset)
+                )
+            }
+
+            if (isTranslatorOpen) {
+                com.codepotro.borno.feature.ime.ui.translate.TranslatorBar(
+                    inputText = translatorInputText,
+                    inputCursor = translatorInputCursor,
+                    onCursorMove = onTranslatorCursorMove,
+                    isPasswordField = isTranslatorBlocked,
+                    onTranslated = onTranslated,
+                    onOpenSettings = onOpenTranslatorSettings,
+                    onClose = { isTranslatorOpen = false },
+                    onSourceLanguage = onTranslatorSourceLanguage,
+                    modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
                 )
             }
 
