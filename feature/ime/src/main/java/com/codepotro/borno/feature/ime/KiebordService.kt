@@ -64,6 +64,7 @@ import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
 import com.codepotro.borno.feature.ime.translit.BornoTransliterationManager
 import com.codepotro.borno.feature.ime.translit.MultilingualState
 import com.codepotro.borno.feature.ime.translit.BornoLexicon
+import com.codepotro.borno.feature.ime.translit.BornoSmartMatch
 import com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrect
 import com.codepotro.borno.feature.ime.translit.GenericTransliterationManager
 import com.codepotro.borno.feature.ime.translit.TransliterationManager
@@ -4612,8 +4613,14 @@ class KiebordService : InputMethodService() {
                 // Prefer curated whole-word Borno+ pronunciation mappings over the
                 // engine's single live transliteration when a key has an explicit
                 // candidate order (e.g. release, ekoi, tintai, ri).
+                val rememberedChoice = if (
+                    isBornoPlus && preferencesState.bornoRememberSuggestionChoice
+                ) bornoSuggestionChoiceRepo.getChoice(raw) else null
                 val primaryWord = if (isBornoPlus) {
-                    val resolved = BornoLexicon.primary(raw)?.takeIf { !containsLatinText(it) }
+                    // A choice the user made before is what the text box already shows, so it must
+                    // also be the highlighted suggestion.
+                    val resolved = rememberedChoice?.takeIf { it.isNotEmpty() && !containsLatinText(it) }
+                        ?: BornoLexicon.primary(raw)?.takeIf { !containsLatinText(it) }
                         ?: translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
                     // A lowercase word-initial "ri" is normally রি in Bangla words.
                     // Keep the engine's ঋ-form as a later alternative instead of
@@ -4628,9 +4635,6 @@ class KiebordService : InputMethodService() {
                 }
 
                 val list = mutableListOf<SuggestionCandidate>()
-                val rememberedChoice = if (
-                    isBornoPlus && preferencesState.bornoRememberSuggestionChoice
-                ) bornoSuggestionChoiceRepo.getChoice(raw) else null
                 val isBornoRememberedChoice = !rememberedChoice.isNullOrEmpty()
 
                 // Keep the raw English spelling pinned at the far left, but never
@@ -4689,6 +4693,16 @@ class KiebordService : InputMethodService() {
                                 isLearned = word == rememberedChoice || userDictionaryRepo.isLearned(word)
                             )
                         )
+                    }
+                }
+
+                // Verified spelling alternatives (and acronyms) for words that have no word-list entry.
+                if (isBornoPlus && !typingEnglish && dictionaryMatches.isEmpty() && NativeEngine.isAvailable()) {
+                    val engineBase = (translitMgr as? GenericTransliterationManager)?.engineTransliterationFor(raw).orEmpty()
+                    for (word in BornoSmartMatch.resolve(raw, engineBase).extras) {
+                        if (list.none { it.text == word }) {
+                            list.add(SuggestionCandidate(text = word, isPrimary = false, rawInput = raw))
+                        }
                     }
                 }
 

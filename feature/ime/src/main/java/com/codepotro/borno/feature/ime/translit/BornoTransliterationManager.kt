@@ -64,6 +64,17 @@ open class GenericTransliterationManager(
             BornoLexicon.primary(raw)?.let { return it }
         }
         if (!NativeEngine.isAvailable()) return raw
+        val engine = engineTransliterationFor(raw)
+        // Borno+ only: for spellings without a word-list entry, prefer a verified real word
+        // (e.g. ekhonoi -> এখনই, BNP -> বিএনপি). Unverified guesses are never promoted.
+        if (layoutId == "bn_borno") {
+            BornoSmartMatch.resolve(raw, engine).primary?.let { return it }
+        }
+        return engine
+    }
+
+    /** The engine's own result for [raw], before any Borno+ word-list or smart-match help. */
+    fun engineTransliterationFor(raw: String): String {
         val target = if (isAutoCorrectEnabled && (layoutId == "bn_borno" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro")) {
             PhoneticAutoCorrect.lookup(raw) ?: raw
         } else {
