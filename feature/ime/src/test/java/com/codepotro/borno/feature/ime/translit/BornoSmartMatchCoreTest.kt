@@ -127,4 +127,14 @@ class BornoSmartMatchCoreTest {
         assertNull(r.primary)
         assertTrue("আরও" in r.extras)
     }
+
+    @Test
+    fun doubledLongVowelsAreReadAsSingleLetters() {
+        assertEquals("gan", BornoSmartMatchCore.collapseLongVowels("gaan"))
+        assertEquals("pani", BornoSmartMatchCore.collapseLongVowels("paani"))
+        assertEquals("pulish", BornoSmartMatchCore.collapseLongVowels("puliish"))
+        assertEquals("dudh", BornoSmartMatchCore.collapseLongVowels("duudh"))
+        assertNull(BornoSmartMatchCore.collapseLongVowels("ami"))
+        assertNull(BornoSmartMatchCore.collapseLongVowels("feeling"))
+    }
 }

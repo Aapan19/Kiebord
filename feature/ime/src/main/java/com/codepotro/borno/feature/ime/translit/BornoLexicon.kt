@@ -157,6 +157,15 @@ object BornoLexicon {
                     }
                 }
             }
+            // Spellings such as korbo also get করবো (the বো/লো ending many people write). It is only
+            // ever an extra candidate behind the existing ones, so it is loaded after all other parts.
+            context.assets.open("dictionaries/borno_verb_o.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.forEach { line ->
+                    parseMappingLine(line)?.let { (raw, word) ->
+                        loadedIndex.addBanglishMapping(raw, word)
+                    }
+                }
+            }
             context.assets.open("dictionaries/borno_english.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.forEach { line ->
                     parseMappingLine(line)?.let { (raw, word) ->
