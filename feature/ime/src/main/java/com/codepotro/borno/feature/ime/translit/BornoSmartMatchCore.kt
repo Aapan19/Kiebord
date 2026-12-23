@@ -63,6 +63,21 @@ object BornoSmartMatchCore {
         // capital/small letter confusions (ghotikay -> ঘটিকায়)
         add(Rule("ত", "ট", 2, "T")); add(Rule("ট", "ত", 2, "T")); add(Rule("থ", "ঠ", 2, "T")); add(Rule("ঠ", "থ", 2, "T"))
         add(Rule("দ", "ড", 2, "D")); add(Rule("ড", "দ", 2, "D")); add(Rule("ধ", "ঢ", 2, "D")); add(Rule("ঢ", "ধ", 2, "D"))
+        // a hasanta the engine put in is often not wanted (আপ্নি -> আপনি)
+        add(Rule("্", "", 1))
+        // chh typed as ছহ, kh/gh/th/dh/bh/ph/jh/ch with an extra হ
+        for (c in listOf("ছ", "খ", "ঘ", "থ", "ধ", "ভ", "ফ", "ঝ", "ঠ", "ঢ", "চ")) add(Rule(c + "হ", c, 1))
+        // s / sh typed where ছ was meant (নেছারাবাদ) and cch (আচ্ছাদন, ইচ্ছা)
+        add(Rule("স", "ছ", 2, "S")); add(Rule("শ", "ছ", 2, "S"))
+        add(Rule("ছ", "চ্ছ", 1))
+        // oo / u typed for ু
+        add(Rule("ও", "ু", 1, "O"))
+        // a typed for the "অ্যা" sound (ব্যাংকক, ব্যাট)
+        add(Rule("া", "্যা", 2))
+        // word-end clusters (ঘনত্ব, সত্ত্ব)
+        add(Rule("ত", "ত্ব", 1)); add(Rule("ত", "ত্ত", 2))
+        // a ^ typed for chandrabindu
+        add(Rule("^", "ঁ", 1))
     }
 
     /** য় ড় ঢ় may be one letter or letter + nukta; word lists use the one-letter form. */
@@ -73,6 +88,36 @@ object BornoSmartMatchCore {
     /** The same letters written as letter + nukta, because some word-list rows use that form. */
     fun splitNukta(w: String): String =
         w.replace("\u09DF", "\u09AF\u09BC").replace("\u09DC", "\u09A1\u09BC").replace("\u09DD", "\u09A2\u09BC")
+
+
+    private fun isCons(c: Char): Boolean =
+        c in '\u0995'..'\u09B9' || c == '\u09DC' || c == '\u09DD' || c == '\u09DF'
+
+    /** Changes that depend on where in the word a letter is: (word, cost). */
+    private fun positional(word: String, raw: String, noCapitalGuess: Boolean): List<Pair<String, Int>> {
+        val out = ArrayList<Pair<String, Int>>()
+        val n = word.length
+        for (i in 0 until n) {
+            val c = word[i]
+            // o typed for the ো sound (তমার -> তোমার): after a consonant that has no vowel sign yet
+            if (isCons(c) && 'O' !in raw && (i + 1 == n || isCons(word[i + 1]))) {
+                out.add(word.substring(0, i + 1) + "ো" + word.substring(i + 1) to 1)
+            }
+            // reph: র before a consonant (শারশা -> শার্শা)
+            if (c == 'র' && i + 1 < n && isCons(word[i + 1])) {
+                out.add(word.substring(0, i + 1) + "্" + word.substring(i + 1) to 1)
+            }
+            // chandrabindu after a letter or vowel sign (খুটিনাটি -> খুঁটিনাটি)
+            if (c != 'ঁ' && c != '্' && (i + 1 == n || word[i + 1] != 'ঁ')) {
+                out.add(word.substring(0, i + 1) + "ঁ" + word.substring(i + 1) to 2)
+            }
+            // doubled consonant (সত্য ... ), only the very common ones
+            if (c in "কতনমলচজটডদপবসশ" && (i + 1 >= n || word[i + 1] != '্') && (i == 0 || word[i - 1] != '্')) {
+                out.add(word.substring(0, i + 1) + "্" + c + word.substring(i + 1) to 2)
+            }
+        }
+        return out
+    }
 
     private const val MAX_COST = 3
     private const val MAX_FRONTIER = 600
@@ -89,6 +134,19 @@ object BornoSmartMatchCore {
             if (word.length > s.length + 1 && word.endsWith(s) && isKnown(word.dropLast(s.length))) return true
         }
         return false
+    }
+
+    /**
+     * আর + ও, প্রাসঙ্গিক + ই: a word with ও / ই joined on. Offered only as an extra, never promoted,
+     * because the same change turns many ordinary unknown words into other words.
+     */
+    fun joinedEnding(base: String, isKnown: (String) -> Boolean): List<String> {
+        if (base.length < 2) return emptyList()
+        val out = ArrayList<String>()
+        for (c in listOf(base + "ও", base + "ই", if (base.endsWith("ি")) base.dropLast(1) + "ই" else null)) {
+            if (c != null && isKnown(c)) out.add(normalizeNukta(c))
+        }
+        return out
     }
 
     /** Spelling alternatives of [base] that are real words, best (fewest changes) first. */
@@ -124,6 +182,16 @@ object BornoSmartMatchCore {
                         }
                         from = word.indexOf(rule.from, from + 1)
                     }
+                }
+                for ((candidate, gc) in positional(word, raw, true)) {
+                    val c = cost + gc
+                    if (c > MAX_COST || !seen.add(candidate)) continue
+                    if (isKnown(candidate)) {
+                        found.add(candidate to c * 2)
+                    } else if (c <= 1 && isKnownWithSuffix(candidate, isKnown)) {
+                        found.add(candidate to c * 2 + 3)
+                    }
+                    if (next.size < MAX_FRONTIER) next.add(candidate to c)
                 }
                 if (seen.size > 4000) break
             }
@@ -176,12 +244,14 @@ object BornoSmartMatchCore {
         val abhroKnown = abhro != null && isKnownWithSuffix(abhro, normalized)
         // a single letter (ঐ, ও) is a complete answer, not a misspelling
         val baseKnown = base.length <= 1 || isKnownWithSuffix(base, normalized)
+        val joined = if (raw.length >= 3) joinedEnding(base, normalized) else emptyList()
         if (baseKnown) {
             val extras = ArrayList<String>()
             if (abhro != null && abhroKnown) {
                 if (avroFirstWhenBothKnown) return Result(abhro, listOfNotNull(base, acr?.first))
                 extras.add(abhro)
             }
+            extras.addAll(joined)
             acr?.let { extras.add(it.first) }
             return if (extras.isEmpty()) EMPTY else Result(null, extras)
         }
@@ -200,6 +270,7 @@ object BornoSmartMatchCore {
         // (dekhia -> দেখিয়া, never দেখিআ), so that one fix is safe without a word-list check
         if (primary == null) glideFix(base)?.let { primary = it }
         if (primary == null && abhro != null && avroWhenUnverified) primary = abhro
+        extras.addAll(joined)
         if (acr != null && primary != acr.first) extras.add(0, acr.first)
         if (primary == null && extras.isEmpty()) return EMPTY
         // the engine's own spelling stays visible right after a promoted word

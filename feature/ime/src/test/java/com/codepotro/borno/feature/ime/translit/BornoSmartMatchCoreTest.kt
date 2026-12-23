@@ -110,4 +110,21 @@ class BornoSmartMatchCoreTest {
         assertEquals("কাজল", r.primary)
         assertEquals("কাজোল", r.extras.first())
     }
+
+    @Test
+    fun pronunciationStyleSpellingsFindTheListedWord() {
+        val v = setOf("তোমার", "আপনি", "করেছে", "আচ্ছাদন", "শার্শা", "খুঁটিনাটি", "আরও", "আর", "ঘনত্ব")
+        val k: (String) -> Boolean = { BornoSmartMatchCore.normalizeNukta(it) in v }
+        fun top(raw: String, base: String) = BornoSmartMatchCore.resolve(raw, base, k).primary
+        assertEquals("তোমার", top("tomar", "তমার"))
+        assertEquals("আপনি", top("apni", "আপ্নি"))
+        assertEquals("করেছে", top("korechhe", "করেছহে"))
+        assertEquals("আচ্ছাদন", top("achhadon", "আছাদন"))
+        assertEquals("শার্শা", top("sharsha", "শারশা"))
+        assertEquals("খুঁটিনাটি", top("khuTinaTi", "খুটিনাটি"))
+        // an ending ও / ই is only ever offered as an extra
+        val r = BornoSmartMatchCore.resolve("aro", "আর", k)
+        assertNull(r.primary)
+        assertTrue("আরও" in r.extras)
+    }
 }

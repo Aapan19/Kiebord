@@ -65,6 +65,7 @@ import com.codepotro.borno.feature.ime.translit.BornoTransliterationManager
 import com.codepotro.borno.feature.ime.translit.MultilingualState
 import com.codepotro.borno.feature.ime.translit.BornoLexicon
 import com.codepotro.borno.feature.ime.translit.BornoSmartMatch
+import com.codepotro.borno.feature.ime.translit.BornoSmartMatchCore
 import com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrect
 import com.codepotro.borno.feature.ime.translit.GenericTransliterationManager
 import com.codepotro.borno.feature.ime.translit.TransliterationManager
@@ -4492,12 +4493,17 @@ class KiebordService : InputMethodService() {
         if (preferencesState.phoneticAutoCorrect) {
             PhoneticAutoCorrect.lookupBornoAlias(raw)?.let { rest.add(it) }
         }
-        for (word in BornoLexicon.lookup(raw)) if (!containsLatinText(word)) rest.add(word)
+        val listed = BornoLexicon.lookup(raw)
+        for (word in listed) if (!containsLatinText(word)) rest.add(word)
         if (NativeEngine.isAvailable()) {
             val manager = getTransliterationManager() as? GenericTransliterationManager
             val base = manager?.engineTransliterationFor(raw).orEmpty()
-            val abhro = NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, raw)
-            val smart = BornoSmartMatch.resolve(raw, base, abhro)
+            // The spelling checks only run for spellings the word lists do not have.
+            val smart = if (listed.isEmpty()) {
+                BornoSmartMatch.resolve(raw, base, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, raw))
+            } else {
+                BornoSmartMatchCore.Result(null, emptyList())
+            }
             smart.primary?.let { rest.add(it) }
             if (base.isNotEmpty() && !containsLatinText(base)) rest.add(base)
             for (word in smart.extras) if (!containsLatinText(word)) rest.add(word)
