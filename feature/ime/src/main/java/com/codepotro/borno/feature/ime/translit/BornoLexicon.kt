@@ -100,6 +100,8 @@ internal class BornoLexiconIndex {
         return banglishMatches + englishMatch
     }
 
+    fun containsWord(word: String): Boolean = wordPool.containsKey(word)
+
     fun banglishKeyCount(): Int = banglish.size
     fun englishKeyCount(): Int = englishPronunciations.size
 }
@@ -193,6 +195,10 @@ object BornoLexicon {
 
     fun lookup(raw: String): List<String> =
         index?.lookup(raw).orEmpty()
+
+    /** True when [word] is a Bengali word of the Borno+ word lists. */
+    fun containsWord(word: String): Boolean =
+        index?.containsWord(word) == true
 
     internal fun parseMappingLine(line: String): Pair<String, String>? {
         val trimmed = line.trim()

@@ -28,6 +28,8 @@ open class GenericTransliterationManager(
     var isAutoCorrectEnabled: Boolean = true
 ) : TransliterationManager {
     var suggestionChoiceProvider: ((raw: String) -> String?)? = null
+    /** Borno+ only: the first word of the keyboard's candidate order for [raw]. */
+    var bornoPrimaryProvider: ((raw: String) -> String?)? = null
     /** When this returns true the typed English letters are kept as they are. */
     var keepRawProvider: (() -> Boolean)? = null
     protected val buffer = StringBuilder()
@@ -49,6 +51,9 @@ open class GenericTransliterationManager(
     /** The Bengali result for [raw], even while raw English is being kept. */
     fun transliterationFor(raw: String): String {
         if (raw.isEmpty()) return ""
+        if (layoutId == "bn_borno") {
+            bornoPrimaryProvider?.invoke(raw)?.takeIf { it.isNotEmpty() }?.let { return it }
+        }
         val customChoice = suggestionChoiceProvider?.invoke(raw)
         if (!customChoice.isNullOrEmpty()) {
             return customChoice
@@ -64,6 +69,17 @@ open class GenericTransliterationManager(
             BornoLexicon.primary(raw)?.let { return it }
         }
         if (!NativeEngine.isAvailable()) return raw
+        val engine = engineTransliterationFor(raw)
+        // Borno+ only: for spellings without a word-list entry, prefer a verified real word
+        // (e.g. ekhonoi -> এখনই, BNP -> বিএনপি). Unverified guesses are never promoted.
+        if (layoutId == "bn_borno") {
+            BornoSmartMatch.resolve(raw, engine).primary?.let { return it }
+        }
+        return engine
+    }
+
+    /** The engine's own result for [raw], before any Borno+ word-list or smart-match help. */
+    fun engineTransliterationFor(raw: String): String {
         val target = if (isAutoCorrectEnabled && (layoutId == "bn_borno" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro")) {
             PhoneticAutoCorrect.lookup(raw) ?: raw
         } else {

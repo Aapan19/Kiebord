@@ -159,7 +159,8 @@ object EmojiSearchCatalog {
         candidateList: MutableList<SuggestionCandidate>,
         rawPrefix: String,
         isScrollable: Boolean,
-        emojiSuggestionsEnabled: Boolean = true
+        emojiSuggestionsEnabled: Boolean = true,
+        rightAfterMain: Boolean = false
     ) {
         val trimmed = rawPrefix.trim()
         if (!emojiSuggestionsEnabled || trimmed.length < 2 || candidateList.isEmpty()) return
@@ -167,7 +168,11 @@ object EmojiSearchCatalog {
         if (exactEmojis.isEmpty()) return
 
         val wordsCount = candidateList.size
-        val targetPos = if (isScrollable || exactEmojis.size >= 2) {
+        val targetPos = if (rightAfterMain) {
+            // straight after the highlighted main word
+            val mainIndex = candidateList.indexOfFirst { it.isPrimary }
+            minOf(if (mainIndex >= 0) mainIndex + 1 else 1, wordsCount)
+        } else if (isScrollable || exactEmojis.size >= 2) {
             minOf(2, wordsCount)
         } else {
             minOf(3, wordsCount)

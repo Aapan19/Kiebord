@@ -64,6 +64,7 @@ import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
 import com.codepotro.borno.feature.ime.translit.BornoTransliterationManager
 import com.codepotro.borno.feature.ime.translit.MultilingualState
 import com.codepotro.borno.feature.ime.translit.BornoLexicon
+import com.codepotro.borno.feature.ime.translit.BornoSmartMatch
 import com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrect
 import com.codepotro.borno.feature.ime.translit.GenericTransliterationManager
 import com.codepotro.borno.feature.ime.translit.TransliterationManager
@@ -290,6 +291,11 @@ class KiebordService : InputMethodService() {
         }
         (transliterationManager as? GenericTransliterationManager)?.let { mgr ->
             mgr.keepRawProvider = { isTypingEnglishInBorno() }
+            mgr.bornoPrimaryProvider = { raw ->
+                if (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO && ::userDictionaryRepo.isInitialized &&
+                    ::personalDictionaryRepo.isInitialized && ::bornoSuggestionChoiceRepo.isInitialized
+                ) bornoPlusOrderedWords(raw).firstOrNull() else null
+            }
             mgr.suggestionChoiceProvider = { raw ->
                 if (::bornoSuggestionChoiceRepo.isInitialized && ::phoneticSuggestionChoiceRepo.isInitialized &&
                     preferencesState.bornoRememberSuggestionChoice
@@ -2698,7 +2704,10 @@ class KiebordService : InputMethodService() {
                 val translitMgr = getTransliterationManager()
                 if (translitMgr.isComposing) {
                     val raw = translitMgr.currentRawInput
-                    val shortcutMatch = if (raw.isNotBlank()) {
+                    // Borno+ already put the personal dictionary in its candidate order, so the text box
+                    // and the committed word are the same.
+                    val skipShortcut = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO && !isTypingEnglishInBorno()
+                    val shortcutMatch = if (raw.isNotBlank() && !skipShortcut) {
                         personalDictionaryRepo.getShortcutMatches(raw, "bn").firstOrNull()?.word
                     } else null
                     val committed = shortcutMatch ?: translitMgr.currentTransliteration
@@ -4466,6 +4475,48 @@ class KiebordService : InputMethodService() {
         })
     }
 
+    /**
+     * Borno+ Bengali candidates for [raw], best first:
+     * the choice remembered for this spelling, words the user has learned, the personal dictionary,
+     * the Borno+ word lists (Bangla spellings, then English pronunciation), the Abhro form,
+     * then pronunciation-style spellings checked against real words, then the engine's own result.
+     * The first entry is what the text box shows, what is highlighted and what space commits.
+     */
+    private fun bornoPlusOrderedWords(raw: String): List<String> {
+        if (raw.isBlank()) return emptyList()
+        val remembered = if (preferencesState.bornoRememberSuggestionChoice && ::bornoSuggestionChoiceRepo.isInitialized) {
+            bornoSuggestionChoiceRepo.getChoice(raw)?.takeIf { it.isNotEmpty() && !containsLatinText(it) }
+        } else null
+        val rest = LinkedHashSet<String>()
+        for (entry in personalDictionaryRepo.getShortcutMatches(raw, "bn")) rest.add(entry.word)
+        if (preferencesState.phoneticAutoCorrect) {
+            PhoneticAutoCorrect.lookupBornoAlias(raw)?.let { rest.add(it) }
+        }
+        for (word in BornoLexicon.lookup(raw)) if (!containsLatinText(word)) rest.add(word)
+        if (NativeEngine.isAvailable()) {
+            val manager = getTransliterationManager() as? GenericTransliterationManager
+            val base = manager?.engineTransliterationFor(raw).orEmpty()
+            val abhro = NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, raw)
+            val smart = BornoSmartMatch.resolve(raw, base, abhro)
+            smart.primary?.let { rest.add(it) }
+            if (base.isNotEmpty() && !containsLatinText(base)) rest.add(base)
+            for (word in smart.extras) if (!containsLatinText(word)) rest.add(word)
+        }
+        // ri at the start of a word is রি first; the ঋ form stays a later alternative.
+        if (raw.startsWith("ri")) {
+            val fixed = LinkedHashSet<String>()
+            for (word in rest) fixed.add(if (word.startsWith("ঋ")) "রি" + word.drop(1) else word)
+            for (word in rest) fixed.add(word)
+            rest.clear(); rest.addAll(fixed)
+        }
+        val out = LinkedHashSet<String>()
+        remembered?.let { out.add(it) }
+        // words the user has used before come ahead of the rest, in the order they were found
+        for (word in rest) if (userDictionaryRepo.isLearned(word)) out.add(word)
+        out.addAll(rest)
+        return out.toList()
+    }
+
     /** Suggestions for Avro and the original বর্ণ ফোনেটিক. Same behaviour as the upstream project (JayedAhsan/Kiebord). */
     private fun buildOriginalPhoneticSuggestions(raw: String, translit: String): List<SuggestionCandidate> {
         val isPhonetic = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC
@@ -4612,25 +4663,26 @@ class KiebordService : InputMethodService() {
                 // Prefer curated whole-word Borno+ pronunciation mappings over the
                 // engine's single live transliteration when a key has an explicit
                 // candidate order (e.g. release, ekoi, tintai, ri).
-                val primaryWord = if (isBornoPlus) {
-                    val resolved = BornoLexicon.primary(raw)?.takeIf { !containsLatinText(it) }
+                val rememberedChoice = if (
+                    isBornoPlus && preferencesState.bornoRememberSuggestionChoice
+                ) bornoSuggestionChoiceRepo.getChoice(raw) else null
+                // Borno+ order (typing Bengali): the choice remembered for this spelling, learned words,
+                // the personal dictionary, the word lists, the Abhro form, then pronunciation-style
+                // spellings. One list decides the highlighted word, the text box and the space commit.
+                val useOrder = isBornoPlus && !typingEnglish
+                val ordered = if (useOrder) bornoPlusOrderedWords(raw) else emptyList()
+                val primaryWord = if (useOrder) {
+                    ordered.firstOrNull() ?: translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
+                } else if (isBornoPlus) {
+                    val resolved = rememberedChoice?.takeIf { it.isNotEmpty() && !containsLatinText(it) }
+                        ?: BornoLexicon.primary(raw)?.takeIf { !containsLatinText(it) }
                         ?: translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
-                    // A lowercase word-initial "ri" is normally রি in Bangla words.
-                    // Keep the engine's ঋ-form as a later alternative instead of
-                    // allowing it to become the default for every ri-prefixed word.
-                    if (!typingEnglish && raw.startsWith("ri") && resolved.startsWith("ঋ")) {
-                        "রি" + resolved.drop(1)
-                    } else {
-                        resolved
-                    }
+                    resolved
                 } else {
                     translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
                 }
 
                 val list = mutableListOf<SuggestionCandidate>()
-                val rememberedChoice = if (
-                    isBornoPlus && preferencesState.bornoRememberSuggestionChoice
-                ) bornoSuggestionChoiceRepo.getChoice(raw) else null
                 val isBornoRememberedChoice = !rememberedChoice.isNullOrEmpty()
 
                 // Keep the raw English spelling pinned at the far left, but never
@@ -4662,33 +4714,49 @@ class KiebordService : InputMethodService() {
                     )
                 }
 
-                // Keep curated aliases and all supplied dictionary alternatives after
-                // the default Bengali word, without moving the English spelling away.
-                val curatedAlias = if (isBornoPlus && preferencesState.phoneticAutoCorrect) {
-                    PhoneticAutoCorrect.lookupBornoAlias(raw)
-                } else null
-                if (!curatedAlias.isNullOrEmpty() && list.none { it.text == curatedAlias }) {
-                    list.add(
-                        SuggestionCandidate(
-                            text = curatedAlias,
-                            isPrimary = false,
-                            rawInput = raw,
-                            isLearned = false
-                        )
-                    )
-                }
-
-                val dictionaryMatches = if (isBornoPlus) BornoLexicon.lookup(raw) else emptyList()
-                for (word in dictionaryMatches) {
-                    if (list.none { it.text == word }) {
+                if (useOrder) {
+                    val personalWords = personalDictionaryRepo.getShortcutMatches(raw, "bn").map { it.word }.toSet()
+                    for (word in ordered.drop(1)) {
+                        if (list.none { it.text == word }) {
+                            list.add(
+                                SuggestionCandidate(
+                                    text = word,
+                                    isPrimary = false,
+                                    rawInput = raw,
+                                    isLearned = word == rememberedChoice || word in personalWords || userDictionaryRepo.isLearned(word)
+                                )
+                            )
+                        }
+                    }
+                } else {
+                    // Keep curated aliases and all supplied dictionary alternatives after
+                    // the default Bengali word, without moving the English spelling away.
+                    val curatedAlias = if (isBornoPlus && preferencesState.phoneticAutoCorrect) {
+                        PhoneticAutoCorrect.lookupBornoAlias(raw)
+                    } else null
+                    if (!curatedAlias.isNullOrEmpty() && list.none { it.text == curatedAlias }) {
                         list.add(
                             SuggestionCandidate(
-                                text = word,
+                                text = curatedAlias,
                                 isPrimary = false,
                                 rawInput = raw,
-                                isLearned = word == rememberedChoice || userDictionaryRepo.isLearned(word)
+                                isLearned = false
                             )
                         )
+                    }
+
+                    val dictionaryMatches = if (isBornoPlus) BornoLexicon.lookup(raw) else emptyList()
+                    for (word in dictionaryMatches) {
+                        if (list.none { it.text == word }) {
+                            list.add(
+                                SuggestionCandidate(
+                                    text = word,
+                                    isPrimary = false,
+                                    rawInput = raw,
+                                    isLearned = word == rememberedChoice || userDictionaryRepo.isLearned(word)
+                                )
+                            )
+                        }
                     }
                 }
 
@@ -4700,11 +4768,13 @@ class KiebordService : InputMethodService() {
                     list.add(SuggestionCandidate(text = translit, isPrimary = false, rawInput = raw))
                 }
 
-                val personalShortcuts = if (raw.isNotBlank()) {
+                val personalShortcuts = if (raw.isNotBlank() && !useOrder) {
                     personalDictionaryRepo.getShortcutMatches(raw, "bn")
                 } else emptyList()
 
-                if (personalShortcuts.isNotEmpty()) {
+                if (useOrder) {
+                    // already placed by bornoPlusOrderedWords
+                } else if (personalShortcuts.isNotEmpty()) {
                     for (entry in personalShortcuts) {
                         if (list.none { it.text == entry.word }) {
                             list.add(SuggestionCandidate(text = entry.word, isPrimary = list.none { it.isPrimary }, rawInput = raw, isLearned = true))
@@ -4834,7 +4904,7 @@ class KiebordService : InputMethodService() {
                     }
                 }
 
-                insertEmojiSuggestions(list, raw)
+                insertEmojiSuggestions(list, raw, rightAfterMain = isBornoPlus)
                 activeSuggestions = filterAndMarkCandidates(list.take(if (isBornoPlus) 16 else 12))
                 return
             } else if (composingBuffer.isEmpty()) {
@@ -4972,14 +5042,16 @@ class KiebordService : InputMethodService() {
 
     private fun insertEmojiSuggestions(
         candidateList: MutableList<SuggestionCandidate>,
-        rawPrefix: String
+        rawPrefix: String,
+        rightAfterMain: Boolean = false
     ) {
         val isScrollable = preferencesState.suggestionBarMode == KiebordPreferences.SUGGESTION_BAR_MODE_SCROLLABLE
         EmojiSearchCatalog.insertEmojiSuggestions(
             candidateList = candidateList,
             rawPrefix = rawPrefix,
             isScrollable = isScrollable,
-            emojiSuggestionsEnabled = preferencesState.emojiSuggestions
+            emojiSuggestionsEnabled = preferencesState.emojiSuggestions,
+            rightAfterMain = rightAfterMain
         )
     }
 
