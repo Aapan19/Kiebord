@@ -824,9 +824,9 @@ fun KeycapView(
                     Text(
                         text = spaceLabel,
                         color = foregroundColor,
-                        fontSize = (15.5f * fontScaleFactor).coerceAtLeast(8f).sp,
-                        fontWeight = FontWeight.Medium,
-                        fontFamily = KiebordTheme.fontFamily,
+                        fontSize = ((if (SpacebarFont.isSwadhin(spaceLabel)) 17f else 15.5f) * fontScaleFactor).coerceAtLeast(8f).sp,
+                        fontWeight = if (SpacebarFont.isSwadhin(spaceLabel)) FontWeight.Normal else FontWeight.Medium,
+                        fontFamily = SpacebarFont.forLabel(spaceLabel, KiebordTheme.fontFamily),
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
