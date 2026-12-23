@@ -127,10 +127,19 @@ object BornoSmartMatchCore {
         "গুলোকে", "গুলোর", "গুলো", "গুলি", "দের", "েরা", "ের", "কে", "রা", "টা", "টি", "তে", "য়", "ে", "ও", "ই", "র"
     )
 
+    /** Written-style (সাধু) verb endings: দেখ + িয়া, উঠ + িলেন. The stem itself must be a listed word. */
+    private val VERB_ENDINGS = listOf(
+        "িয়া", "িয়াছে", "িয়াছেন", "িয়াছিল", "িয়াছিলেন", "িলেন", "িলাম", "িলে", "িল", "িব", "িবে", "িবেন", "িতে",
+        "িতেছে", "িতেছেন", "িতেছি", "িতেছিল", "িতেছিলেন", "িতাম", "িত", "িতেন", "িও"
+    )
+
     /** A stem plus a normal ending counts as a word, so inflected forms can be recognised. */
     fun isKnownWithSuffix(word: String, isKnown: (String) -> Boolean): Boolean {
         if (isKnown(word)) return true
         for (s in SUFFIXES) {
+            if (word.length > s.length + 1 && word.endsWith(s) && isKnown(word.dropLast(s.length))) return true
+        }
+        for (s in VERB_ENDINGS) {
             if (word.length > s.length + 1 && word.endsWith(s) && isKnown(word.dropLast(s.length))) return true
         }
         return false
