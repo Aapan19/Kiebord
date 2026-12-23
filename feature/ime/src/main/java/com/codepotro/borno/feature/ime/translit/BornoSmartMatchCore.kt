@@ -136,27 +136,70 @@ object BornoSmartMatchCore {
         return found.sortedBy { it.second }.map { normalizeNukta(it.first) }.distinct().take(MAX_RESULTS)
     }
 
+    /** দেখিআ -> দেখিয়া, কেএ -> কেয়ে: null when there is nothing to fix. */
+    fun glideFix(word: String): String? {
+        var out = word
+        for (k in listOf("ি", "ী", "ু", "ূ", "ো", "ে")) {
+            out = out.replace(k + "আ", k + "য়া").replace(k + "এ", k + "য়ে")
+        }
+        return if (out == word) null else normalizeNukta(out)
+    }
+
+    /** The Abhro (Avro) engine's result is usable only when it is plain Bengali text. */
+    private fun usableAbhro(avro: String?, base: String): String? {
+        if (avro.isNullOrEmpty() || avro == base) return null
+        if (avro.any { it in 'A'..'Z' || it in 'a'..'z' || it == '^' || it == ':' }) return null
+        return avro
+    }
+
     /**
-     * [raw] is the typed Latin text, [base] the engine's own Bengali result for it.
-     * Returns what to promote (primary) and extra candidates to append after it.
+     * [raw] is the typed Latin text, [base] the Borno+ engine's own Bengali result for it and
+     * [avro] the Abhro form of the same text. Returns what to promote (primary) and extra
+     * candidates to append after it.
+     *
+     * Order of preference once the word lists have nothing: Abhro form when it is a real word,
+     * then verified pronunciation-style spellings, then (only when nothing could be verified and
+     * the engine result is not a real word either) the plain Abhro form.
      */
-    fun resolve(raw: String, base: String, isKnown: (String) -> Boolean): Result {
+    fun resolve(
+        raw: String,
+        base: String,
+        isKnown: (String) -> Boolean,
+        avro: String? = null,
+        avroFirstWhenBothKnown: Boolean = false,
+        avroWhenUnverified: Boolean = false
+    ): Result {
         if (raw.length < 2 || base.isEmpty()) return EMPTY
         val acr = acronym(raw)
         val normalized: (String) -> Boolean = { isKnown(normalizeNukta(it)) }
+        val abhro = usableAbhro(avro, base)
+        val abhroKnown = abhro != null && isKnownWithSuffix(abhro, normalized)
         // a single letter (ঐ, ও) is a complete answer, not a misspelling
         val baseKnown = base.length <= 1 || isKnownWithSuffix(base, normalized)
         if (baseKnown) {
-            return if (acr == null) EMPTY else Result(null, listOf(acr.first))
+            val extras = ArrayList<String>()
+            if (abhro != null && abhroKnown) {
+                if (avroFirstWhenBothKnown) return Result(abhro, listOfNotNull(base, acr?.first))
+                extras.add(abhro)
+            }
+            acr?.let { extras.add(it.first) }
+            return if (extras.isEmpty()) EMPTY else Result(null, extras)
         }
         val extras = ArrayList<String>()
         var primary: String? = null
         if (acr != null && acr.second) primary = acr.first
+        if (abhro != null && abhroKnown) {
+            if (primary == null) primary = abhro else extras.add(abhro)
+        }
         if (raw.length >= 3) {
             for (v in validatedVariants(base, raw, normalized)) {
                 if (primary == null) primary = v else if (v != primary) extras.add(v)
             }
         }
+        // nothing verified: a vowel straight after a vowel sign always needs য় between them
+        // (dekhia -> দেখিয়া, never দেখিআ), so that one fix is safe without a word-list check
+        if (primary == null) glideFix(base)?.let { primary = it }
+        if (primary == null && abhro != null && avroWhenUnverified) primary = abhro
         if (acr != null && primary != acr.first) extras.add(0, acr.first)
         if (primary == null && extras.isEmpty()) return EMPTY
         // the engine's own spelling stays visible right after a promoted word

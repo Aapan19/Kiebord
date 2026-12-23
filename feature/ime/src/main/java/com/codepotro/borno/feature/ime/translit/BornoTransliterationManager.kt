@@ -28,6 +28,8 @@ open class GenericTransliterationManager(
     var isAutoCorrectEnabled: Boolean = true
 ) : TransliterationManager {
     var suggestionChoiceProvider: ((raw: String) -> String?)? = null
+    /** Borno+ only: the first word of the keyboard's candidate order for [raw]. */
+    var bornoPrimaryProvider: ((raw: String) -> String?)? = null
     /** When this returns true the typed English letters are kept as they are. */
     var keepRawProvider: (() -> Boolean)? = null
     protected val buffer = StringBuilder()
@@ -49,6 +51,9 @@ open class GenericTransliterationManager(
     /** The Bengali result for [raw], even while raw English is being kept. */
     fun transliterationFor(raw: String): String {
         if (raw.isEmpty()) return ""
+        if (layoutId == "bn_borno") {
+            bornoPrimaryProvider?.invoke(raw)?.takeIf { it.isNotEmpty() }?.let { return it }
+        }
         val customChoice = suggestionChoiceProvider?.invoke(raw)
         if (!customChoice.isNullOrEmpty()) {
             return customChoice

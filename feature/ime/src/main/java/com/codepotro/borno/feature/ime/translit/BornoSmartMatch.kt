@@ -23,11 +23,11 @@ object BornoSmartMatch {
     }
 
     @Synchronized
-    fun resolve(raw: String, base: String): BornoSmartMatchCore.Result {
-        val key = "$raw\u0000$base"
+    fun resolve(raw: String, base: String, avro: String? = null): BornoSmartMatchCore.Result {
+        val key = "$raw\u0000$base\u0000${avro.orEmpty()}"
         cache[key]?.let { return it }
         val result = try {
-            BornoSmartMatchCore.resolve(raw, base, ::isKnown)
+            BornoSmartMatchCore.resolve(raw, base, ::isKnown, avro)
         } catch (_: Throwable) {
             BornoSmartMatchCore.Result(null, emptyList())
         }

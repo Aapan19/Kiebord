@@ -82,4 +82,32 @@ class BornoSmartMatchCoreTest {
         assertEquals("\u09DC", BornoSmartMatchCore.normalizeNukta("\u09A1\u09BC"))
         assertEquals("\u09DF", BornoSmartMatchCore.normalizeNukta("\u09AF\u09BC"))
     }
+
+    @Test
+    fun aVowelRightAfterAVowelSignGetsAGlideEvenWhenNoWordIsKnown() {
+        val none: (String) -> Boolean = { false }
+        val r = BornoSmartMatchCore.resolve("dekhia", "দেখিআ", none)
+        assertEquals(BornoSmartMatchCore.normalizeNukta("দেখিয়া"), BornoSmartMatchCore.normalizeNukta(r.primary!!))
+        assertEquals("দেখিআ", r.extras.first())
+        // a word that is not touched stays as it is
+        assertNull(BornoSmartMatchCore.resolve("kutta", "কুত্তা", none).primary)
+    }
+
+    @Test
+    fun aRealAbhroFormJoinsAfterTheEnginesRealWordAndNeverReplacesIt() {
+        val r = BornoSmartMatchCore.resolve("ami", "আমি", known, avro = "আমী")
+        assertNull(r.primary)
+        val known2: (String) -> Boolean = { it == "আমি" || it == "আমী" }
+        val r2 = BornoSmartMatchCore.resolve("ami", "আমি", known2, avro = "আমী")
+        assertNull(r2.primary)
+        assertEquals(listOf("আমী"), r2.extras)
+    }
+
+    @Test
+    fun abhroFormIsUsedWhenItIsTheOnlyVerifiedWord() {
+        val known3: (String) -> Boolean = { it == "কাজল" }
+        val r = BornoSmartMatchCore.resolve("kajol", "কাজোল", known3, avro = "কাজল")
+        assertEquals("কাজল", r.primary)
+        assertEquals("কাজোল", r.extras.first())
+    }
 }
