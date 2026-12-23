@@ -328,6 +328,12 @@ class UserDictionaryRepository internal constructor(private val baseDir: File) {
         return gCount >= threshold
     }
 
+    /** How many times the word was typed or swiped; used to put the most used learned word first. */
+    fun usageCount(word: String): Int {
+        val clean = word.trim()
+        return maxOf(wordFrequencies[clean] ?: 0, gestureWords[clean] ?: 0)
+    }
+
     /**
      * Unlearns and deletes a word from frequencies, gesture history, and bigram models.
      */

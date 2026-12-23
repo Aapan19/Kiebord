@@ -117,6 +117,15 @@ class UserDictionaryRepositoryTest {
     }
 
     @Test
+    fun testUsageCountReflectsHowOftenAWordWasUsed() {
+        val repo = UserDictionaryRepository(tempFolder.root)
+        repeat(7) { repo.recordWord("alpha") }
+        repeat(4) { repo.recordWord("bravo") }
+        assertTrue(repo.usageCount("alpha") > repo.usageCount("bravo"))
+        assertEquals(0, repo.usageCount("missing"))
+    }
+
+    @Test
     fun testIsLearnedAndUnlearnWord() {
         val repo = UserDictionaryRepository(tempFolder.root)
 
