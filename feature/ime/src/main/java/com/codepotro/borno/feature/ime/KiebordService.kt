@@ -4517,8 +4517,10 @@ class KiebordService : InputMethodService() {
         }
         val out = LinkedHashSet<String>()
         remembered?.let { out.add(it) }
-        // words the user has used before come ahead of the rest, in the order they were found
-        for (word in rest) if (userDictionaryRepo.isLearned(word)) out.add(word)
+        // words the user has used before come ahead of the rest, the most used one first
+        rest.filter { userDictionaryRepo.isLearned(it) }
+            .sortedByDescending { userDictionaryRepo.usageCount(it) }
+            .forEach { out.add(it) }
         out.addAll(rest)
         return out.toList()
     }
