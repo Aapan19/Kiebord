@@ -4498,6 +4498,20 @@ class KiebordService : InputMethodService() {
         if (NativeEngine.isAvailable()) {
             val manager = getTransliterationManager() as? GenericTransliterationManager
             val base = manager?.engineTransliterationFor(raw).orEmpty()
+            // gaan, paani, raat: a doubled long vowel is read as a single letter, ahead of the engine's own try.
+            val collapsed = if (listed.isEmpty()) BornoSmartMatchCore.collapseLongVowels(raw) else null
+            if (collapsed != null) {
+                val fromList = BornoLexicon.lookup(collapsed).filter { !containsLatinText(it) }
+                if (fromList.isNotEmpty()) {
+                    rest.addAll(fromList)
+                } else {
+                    val altBase = manager?.engineTransliterationFor(collapsed).orEmpty()
+                    val altSmart = BornoSmartMatch.resolve(collapsed, altBase, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, collapsed))
+                    altSmart.primary?.let { rest.add(it) }
+                    if (altBase.isNotEmpty() && !containsLatinText(altBase)) rest.add(altBase)
+                    for (word in altSmart.extras) if (!containsLatinText(word)) rest.add(word)
+                }
+            }
             // The spelling checks only run for spellings the word lists do not have.
             val smart = if (listed.isEmpty()) {
                 BornoSmartMatch.resolve(raw, base, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, raw))

@@ -81,6 +81,16 @@ object BornoSmartMatchCore {
     }
 
     /** য় ড় ঢ় may be one letter or letter + nukta; word lists use the one-letter form. */
+    /**
+     * Typing aa, ii or uu for a long vowel (gaan, paani, puliish). Borno+ gives the doubled
+     * letter no meaning, so the word is read again with a single letter. Null when nothing changes.
+     */
+    fun collapseLongVowels(raw: String): String? {
+        if (!(raw.contains("aa") || raw.contains("ii") || raw.contains("uu"))) return null
+        val out = raw.replace("aa", "a").replace("ii", "i").replace("uu", "u")
+        return out.takeIf { it != raw && it.isNotEmpty() }
+    }
+
     fun normalizeNukta(w: String): String =
         if (w.indexOf('\u09BC') < 0) w
         else w.replace("\u09AF\u09BC", "\u09DF").replace("\u09A1\u09BC", "\u09DC").replace("\u09A2\u09BC", "\u09DD")
