@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/swadhin-rename
       - feature/borno-plus-step6
       - feature/borno-plus-step5
       - feature/borno-plus-step3

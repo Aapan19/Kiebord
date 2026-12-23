@@ -73,7 +73,7 @@ fun OnboardingLayoutSelectionStep(
             ),
             LayoutOption(
                 id = KiebordPreferences.LAYOUT_BN_BORNO,
-                title = "Borno+",
+                title = "স্বাধীন",
                 subtitle = "Smart transliteration: type 'ami' -> 'আমি'"
             ),
             LayoutOption(

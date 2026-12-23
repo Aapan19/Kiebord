@@ -78,6 +78,8 @@ object BornoSmartMatchCore {
         add(Rule("ত", "ত্ব", 1)); add(Rule("ত", "ত্ত", 2))
         // a ^ typed for chandrabindu
         add(Rule("^", "ঁ", 1))
+        // gyani / gnani typed for জ্ঞানী: গ্য and গ্ন are read as জ্ঞ (only when the engine's spelling is not a word)
+        add(Rule("গ্য", "জ্ঞ", 2)); add(Rule("গ্ন", "জ্ঞ", 2))
     }
 
     /** য় ড় ঢ় may be one letter or letter + nukta; word lists use the one-letter form. */

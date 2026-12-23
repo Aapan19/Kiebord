@@ -158,8 +158,8 @@ fun KeyboardLayoutsScreen(
         listOf(
             LayoutCardData(
                 id = KiebordPreferences.LAYOUT_BN_BORNO,
-                name = "Borno+",
-                description = PredefinedLayouts.BengaliBorno.description ?: "Experimental (phonetic)",
+                name = "স্বাধীন",
+                description = PredefinedLayouts.BengaliBorno.description ?: "Smart Bengali Phonetic Layout",
                 layoutDef = PredefinedLayouts.BengaliBorno
             ),
             LayoutCardData(

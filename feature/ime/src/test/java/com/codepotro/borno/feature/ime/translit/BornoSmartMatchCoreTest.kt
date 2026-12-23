@@ -137,4 +137,13 @@ class BornoSmartMatchCoreTest {
         assertNull(BornoSmartMatchCore.collapseLongVowels("ami"))
         assertNull(BornoSmartMatchCore.collapseLongVowels("feeling"))
     }
+
+    @Test
+    fun gyaniAndGnaniGiveJnani() {
+        val known: (String) -> Boolean = { it == "জ্ঞানী" || it == "জ্ঞান" || it == "গ্যাস" }
+        assertEquals("জ্ঞানী", BornoSmartMatchCore.resolve("gyani", "গ্যানি", known).primary)
+        assertEquals("জ্ঞানী", BornoSmartMatchCore.resolve("gnani", "গ্নানি", known).primary)
+        // a real গ্য word is never changed
+        assertNull(BornoSmartMatchCore.resolve("gyas", "গ্যাস", known).primary)
+    }
 }
