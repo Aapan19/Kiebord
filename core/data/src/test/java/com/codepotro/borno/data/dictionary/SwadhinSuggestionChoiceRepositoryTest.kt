@@ -8,14 +8,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-class BornoSuggestionChoiceRepositoryTest {
+class SwadhinSuggestionChoiceRepositoryTest {
 
     @get:Rule
     val tempFolder = TemporaryFolder()
 
     @Test
     fun testSingleCharacterInputCanBeRemembered() {
-        val repo = BornoSuggestionChoiceRepository(tempFolder.root)
+        val repo = SwadhinSuggestionChoiceRepository(tempFolder.root)
 
         // Single-letter inputs such as "o" must remember the selected candidate.
         repo.recordChoice("o", "ও")
@@ -32,7 +32,7 @@ class BornoSuggestionChoiceRepositoryTest {
 
     @Test
     fun testOverwriteChoice() {
-        val repo = BornoSuggestionChoiceRepository(tempFolder.root)
+        val repo = SwadhinSuggestionChoiceRepository(tempFolder.root)
 
         repo.recordChoice("am", "আমাদের")
         assertEquals("আমাদের", repo.getChoice("am"))
@@ -46,7 +46,7 @@ class BornoSuggestionChoiceRepositoryTest {
 
     @Test
     fun testUnlearnWordRemovesMapping() {
-        val repo = BornoSuggestionChoiceRepository(tempFolder.root)
+        val repo = SwadhinSuggestionChoiceRepository(tempFolder.root)
 
         repo.recordChoice("am", "আমাদের")
         repo.recordChoice("amd", "আমাদের")
@@ -64,7 +64,7 @@ class BornoSuggestionChoiceRepositoryTest {
 
     @Test
     fun testUnlearnChoiceRemovesSingleMapping() {
-        val repo = BornoSuggestionChoiceRepository(tempFolder.root)
+        val repo = SwadhinSuggestionChoiceRepository(tempFolder.root)
 
         repo.recordChoice("am", "আমাদের")
         repo.recordChoice("amd", "আমাদের")
@@ -79,13 +79,13 @@ class BornoSuggestionChoiceRepositoryTest {
     @Test
     fun testDiskPersistence() {
         val dir = tempFolder.root
-        val repo1 = BornoSuggestionChoiceRepository(dir)
+        val repo1 = SwadhinSuggestionChoiceRepository(dir)
         repo1.recordChoice("am", "আমাদের")
         repo1.recordChoice("tumi", "তুমি")
         repo1.saveToDiskNow()
 
         // Create new instance from same directory to verify persistence
-        val repo2 = BornoSuggestionChoiceRepository(dir)
+        val repo2 = SwadhinSuggestionChoiceRepository(dir)
         assertEquals("আমাদের", repo2.getChoice("am"))
         assertEquals("তুমি", repo2.getChoice("tumi"))
         assertTrue(repo2.isChoiceWord("আমাদের"))
@@ -94,7 +94,7 @@ class BornoSuggestionChoiceRepositoryTest {
 
     @Test
     fun testClearAll() {
-        val repo = BornoSuggestionChoiceRepository(tempFolder.root)
+        val repo = SwadhinSuggestionChoiceRepository(tempFolder.root)
         repo.recordChoice("am", "আমাদের")
         repo.recordChoice("tumi", "তুমি")
 
@@ -103,5 +103,20 @@ class BornoSuggestionChoiceRepositoryTest {
         assertNull(repo.getChoice("tumi"))
         assertFalse(repo.isChoiceWord("আমাদের"))
     }
-}
 
+    @Test
+    fun testChoicesSavedUnderTheOldBornoFileNameAreKept() {
+        // the same file name the app wrote before the rename
+        val old = java.io.File(tempFolder.root, SwadhinSuggestionChoiceRepository.LEGACY_FILE_NAME)
+        val first = SwadhinSuggestionChoiceRepository(tempFolder.root)
+        first.recordChoice("bat", "বাঁট")
+        // wait for the async save, then pretend the file still has the old name
+        val saved = java.io.File(tempFolder.root, "swadhin_suggestion_choices.json")
+        for (i in 0 until 50) { if (saved.exists()) break; Thread.sleep(100) }
+        assertTrue(saved.exists())
+        saved.copyTo(old)
+        saved.delete()
+        val second = SwadhinSuggestionChoiceRepository(tempFolder.root)
+        assertEquals("বাঁট", second.getChoice("bat"))
+    }
+}

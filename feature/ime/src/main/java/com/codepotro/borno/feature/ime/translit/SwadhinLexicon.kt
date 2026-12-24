@@ -5,12 +5,12 @@ import java.io.IOException
 import java.util.Locale
 
 /**
- * Fast whole-word dictionary for the Borno+ layout.
+ * Fast whole-word dictionary for the Swadhin layout.
  *
  * Banglish variants are case-sensitive because capital letters can distinguish
  * phonetic spellings. English pronunciation entries are matched case-insensitively.
  */
-internal class BornoLexiconIndex {
+internal class SwadhinLexiconIndex {
     // Most spellings map to one word. Store that word directly and allocate a
     // list only for the relatively few spellings that genuinely have collisions.
     private val banglish = HashMap<String, Any>(360_000)
@@ -81,7 +81,7 @@ internal class BornoLexiconIndex {
     /**
      * Banglish word variants come first; English pronunciation is appended only
      * for longer words. Very short inputs stay with phonetic typing because
-     * entries such as "a" and "i" collide with core Borno+ vowel keys.
+     * entries such as "a" and "i" collide with core Swadhin vowel keys.
      */
     fun lookup(raw: String): List<String> {
         if (raw.isBlank()) return emptyList()
@@ -106,9 +106,9 @@ internal class BornoLexiconIndex {
     fun englishKeyCount(): Int = englishPronunciations.size
 }
 
-object BornoLexicon {
+object SwadhinLexicon {
     private const val VARIANT_PART_COUNT = 12
-    @Volatile private var index: BornoLexiconIndex? = null
+    @Volatile private var index: SwadhinLexiconIndex? = null
 
     val isLoaded: Boolean
         get() = index != null
@@ -120,11 +120,11 @@ object BornoLexicon {
     @Synchronized
     fun initialize(context: Context): Boolean {
         if (index != null) return true
-        val loadedIndex = BornoLexiconIndex()
+        val loadedIndex = SwadhinLexiconIndex()
         return try {
             // Geographic spellings are loaded first so their standard local names
             // take priority over generic phonetic approximations (e.g. tangail -> টাঙ্গাইল).
-            context.assets.open("dictionaries/borno_geography.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+            context.assets.open("dictionaries/swadhin_geography.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.forEach { line ->
                     parseMappingLine(line)?.let { (raw, word) ->
                         loadedIndex.addBanglishMapping(raw, word)
@@ -134,10 +134,10 @@ object BornoLexicon {
             // Expanded user-supplied vocabulary is loaded before generic phonetic variants
             // so curated Bengali words remain the primary candidate when spellings overlap.
             for (name in listOf(
-                "dictionaries/borno_user_00.tsv",
-                "dictionaries/borno_user_01.tsv",
-                "dictionaries/borno_user_02.tsv",
-                "dictionaries/borno_extra_common.tsv"
+                "dictionaries/swadhin_user_00.tsv",
+                "dictionaries/swadhin_user_01.tsv",
+                "dictionaries/swadhin_user_02.tsv",
+                "dictionaries/swadhin_extra_common.tsv"
             )) {
                 context.assets.open(name).bufferedReader(Charsets.UTF_8).useLines { lines ->
                     lines.forEach { line ->
@@ -148,7 +148,7 @@ object BornoLexicon {
                 }
             }
             for (part in 0 until VARIANT_PART_COUNT) {
-                val assetName = "dictionaries/borno_variants_${part.toString().padStart(2, '0')}.tsv"
+                val assetName = "dictionaries/swadhin_variants_${part.toString().padStart(2, '0')}.tsv"
                 context.assets.open(assetName).bufferedReader(Charsets.UTF_8).useLines { lines ->
                     lines.forEach { line ->
                         parseMappingLine(line)?.let { (raw, word) ->
@@ -159,14 +159,14 @@ object BornoLexicon {
             }
             // Spellings such as korbo also get করবো (the বো/লো ending many people write). It is only
             // ever an extra candidate behind the existing ones, so it is loaded after all other parts.
-            context.assets.open("dictionaries/borno_verb_o.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+            context.assets.open("dictionaries/swadhin_verb_o.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.forEach { line ->
                     parseMappingLine(line)?.let { (raw, word) ->
                         loadedIndex.addBanglishMapping(raw, word)
                     }
                 }
             }
-            context.assets.open("dictionaries/borno_english.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+            context.assets.open("dictionaries/swadhin_english.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.forEach { line ->
                     parseMappingLine(line)?.let { (raw, word) ->
                         loadedIndex.addEnglishPronunciation(raw, word)
@@ -174,7 +174,7 @@ object BornoLexicon {
                 }
             }
             // Explicit pronunciation overrides are applied last so broad/generated
-            // dictionary rows cannot replace the intended Borno+ candidate order.
+            // dictionary rows cannot replace the intended Swadhin candidate order.
             val curatedCandidates = mapOf(
                 "release" to listOf("রিলিজ"),
                 "ri" to listOf("রি", "ঋ", "রী"),
@@ -205,7 +205,7 @@ object BornoLexicon {
     fun lookup(raw: String): List<String> =
         index?.lookup(raw).orEmpty()
 
-    /** True when [word] is a Bengali word of the Borno+ word lists. */
+    /** True when [word] is a Bengali word of the Swadhin word lists. */
     fun containsWord(word: String): Boolean =
         index?.containsWord(word) == true
 

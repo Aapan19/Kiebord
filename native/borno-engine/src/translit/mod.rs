@@ -1,4 +1,4 @@
-pub mod borno_phonetic;
+pub mod swadhin_phonetic;
 pub mod borno_phonetic_original;
 pub mod traits;
 

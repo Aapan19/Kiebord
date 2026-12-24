@@ -26,10 +26,10 @@ class SymbolModeUtilsTest {
             )
         )
         assertEquals(
-            "bn_borno",
+            "bn_swadhin",
             SpacebarLayoutSwipeHelper.resolveActiveAlphaLayoutId(
-                layout = PredefinedLayouts.BengaliBornoSymbols,
-                primaryAlphaLayout = PredefinedLayouts.BengaliBorno
+                layout = PredefinedLayouts.BengaliSwadhinSymbols,
+                primaryAlphaLayout = PredefinedLayouts.BengaliSwadhin
             )
         )
         assertEquals(
@@ -50,21 +50,21 @@ class SymbolModeUtilsTest {
 
     @Test
     fun resolveEffectiveLayoutList_excludesSymbolIdsAndResolvesBothDirections() {
-        val enabled = listOf("en_qwerty", "bn_borno")
+        val enabled = listOf("en_qwerty", "bn_swadhin")
         val alphaId = SpacebarLayoutSwipeHelper.resolveActiveAlphaLayoutId(
             layout = PredefinedLayouts.Symbols,
             primaryAlphaLayout = PredefinedLayouts.EnglishQwerty
         )
         val effective = SpacebarLayoutSwipeHelper.resolveEffectiveLayoutList(enabled, alphaId)
-        assertEquals(listOf("en_qwerty", "bn_borno"), effective)
+        assertEquals(listOf("en_qwerty", "bn_swadhin"), effective)
         assertEquals(0, SpacebarLayoutSwipeHelper.resolveCurrentIndex(effective, alphaId))
 
         assertEquals(
-            "bn_borno",
+            "bn_swadhin",
             SpacebarLayoutSwipeHelper.resolveSwipeTargetLayoutId(effective, alphaId, 80f, 56f)
         )
         assertEquals(
-            "bn_borno",
+            "bn_swadhin",
             SpacebarLayoutSwipeHelper.resolveSwipeTargetLayoutId(effective, alphaId, -80f, 56f)
         )
         assertNull(
@@ -74,13 +74,13 @@ class SymbolModeUtilsTest {
 
     @Test
     fun resolveSwipeTargetLayoutId_cyclesCorrectlyWithThreeLayoutsInSymbols() {
-        val enabled = listOf("en_qwerty", "bn_borno", "bn_avro")
+        val enabled = listOf("en_qwerty", "bn_swadhin", "bn_avro")
         val alphaId = SpacebarLayoutSwipeHelper.resolveActiveAlphaLayoutId(
-            layout = PredefinedLayouts.BengaliBornoSymbols,
-            primaryAlphaLayout = PredefinedLayouts.BengaliBorno
+            layout = PredefinedLayouts.BengaliSwadhinSymbols,
+            primaryAlphaLayout = PredefinedLayouts.BengaliSwadhin
         )
         val effective = SpacebarLayoutSwipeHelper.resolveEffectiveLayoutList(enabled, alphaId)
-        assertEquals(listOf("en_qwerty", "bn_borno", "bn_avro"), effective)
+        assertEquals(listOf("en_qwerty", "bn_swadhin", "bn_avro"), effective)
         assertEquals(1, SpacebarLayoutSwipeHelper.resolveCurrentIndex(effective, alphaId))
 
         assertEquals(

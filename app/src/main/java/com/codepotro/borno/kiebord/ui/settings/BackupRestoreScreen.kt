@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.codepotro.borno.feature.ime.clipboard.BornoClipboardBackupHelper
 import com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManager
 import com.codepotro.borno.data.dictionary.PersonalDictionaryRepository
-import com.codepotro.borno.data.dictionary.BornoSuggestionChoiceRepository
+import com.codepotro.borno.data.dictionary.SwadhinSuggestionChoiceRepository
 import com.codepotro.borno.data.dictionary.LearnedWordsAutoBackup
 import com.codepotro.borno.data.dictionary.LearnedWordsBackup
 import com.codepotro.borno.data.dictionary.UserDictionaryRepository
@@ -257,9 +257,9 @@ fun BackupRestoreScreen(
         scope.launch(Dispatchers.IO) {
             val message = try {
                 val backup = LearnedWordsBackup.capture(
-                    BornoSuggestionChoiceRepository.getInstance(context),
+                    SwadhinSuggestionChoiceRepository.getInstance(context),
                     UserDictionaryRepository.getInstance(context),
-                    BornoSuggestionChoiceRepository.getPhoneticInstance(context)
+                    SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
                 )
                 context.contentResolver.openOutputStream(uri, "wt")!!.use {
                     it.write(backup.encode().toByteArray(Charsets.UTF_8))
@@ -287,9 +287,9 @@ fun BackupRestoreScreen(
             if (backup != null) {
                 LearnedWordsBackup.restore(
                     backup,
-                    BornoSuggestionChoiceRepository.getInstance(context),
+                    SwadhinSuggestionChoiceRepository.getInstance(context),
                     UserDictionaryRepository.getInstance(context),
-                    BornoSuggestionChoiceRepository.getPhoneticInstance(context)
+                    SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
                 )
             }
             withContext(Dispatchers.Main) {

@@ -49,9 +49,9 @@ data class LearnedWordsBackup(
         }
 
         suspend fun capture(
-            choiceRepo: BornoSuggestionChoiceRepository,
+            choiceRepo: SwadhinSuggestionChoiceRepository,
             usageRepo: UserDictionaryRepository,
-            phoneticChoiceRepo: BornoSuggestionChoiceRepository? = null
+            phoneticChoiceRepo: SwadhinSuggestionChoiceRepository? = null
         ): LearnedWordsBackup {
             usageRepo.awaitLoaded()
             return LearnedWordsBackup(
@@ -63,9 +63,9 @@ data class LearnedWordsBackup(
 
         suspend fun restore(
             backup: LearnedWordsBackup,
-            choiceRepo: BornoSuggestionChoiceRepository,
+            choiceRepo: SwadhinSuggestionChoiceRepository,
             usageRepo: UserDictionaryRepository,
-            phoneticChoiceRepo: BornoSuggestionChoiceRepository? = null
+            phoneticChoiceRepo: SwadhinSuggestionChoiceRepository? = null
         ) {
             usageRepo.awaitLoaded()
             choiceRepo.merge(backup.choices)

@@ -14,16 +14,16 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 @Serializable
-internal data class BornoSuggestionChoicesPayload(
+internal data class SwadhinSuggestionChoicesPayload(
     val version: Int = 1,
     val choices: Map<String, String> = emptyMap()
 )
 
 /**
  * Repository that stores chosen suggestions for phonetic input sequences
- * in the Borno Phonetic layout.
+ * in the Swadhin layout (a second instance serves the original বর্ণ ফোনেটিক).
  */
-class BornoSuggestionChoiceRepository internal constructor(
+class SwadhinSuggestionChoiceRepository internal constructor(
     private val baseDir: File,
     private val fileName: String = DEFAULT_FILE_NAME
 ) {
@@ -55,7 +55,17 @@ class BornoSuggestionChoiceRepository internal constructor(
     }
 
     init {
+        copyLegacyFileIfNeeded()
         loadFromDisk()
+    }
+
+    /** Choices saved before the rename live in borno_suggestion_choices.json; copy them over once. */
+    private fun copyLegacyFileIfNeeded() {
+        if (fileName != DEFAULT_FILE_NAME) return
+        try {
+            val old = File(baseDir, LEGACY_FILE_NAME)
+            if (!storageFile.exists() && old.isFile) old.copyTo(storageFile, overwrite = false)
+        } catch (_: Throwable) {}
     }
 
     /**
@@ -179,8 +189,8 @@ class BornoSuggestionChoiceRepository internal constructor(
 
     private fun saveToDisk() {
         try {
-            val payload = BornoSuggestionChoicesPayload(choices = HashMap(choices))
-            val jsonString = json.encodeToString(BornoSuggestionChoicesPayload.serializer(), payload)
+            val payload = SwadhinSuggestionChoicesPayload(choices = HashMap(choices))
+            val jsonString = json.encodeToString(SwadhinSuggestionChoicesPayload.serializer(), payload)
 
             val tempFile = File(baseDir, "$fileName.tmp")
             tempFile.writeText(jsonString)
@@ -202,7 +212,7 @@ class BornoSuggestionChoiceRepository internal constructor(
             val content = storageFile.readText()
             if (content.isBlank()) return
 
-            val payload = json.decodeFromString(BornoSuggestionChoicesPayload.serializer(), content)
+            val payload = json.decodeFromString(SwadhinSuggestionChoicesPayload.serializer(), content)
             for ((raw, word) in payload.choices) {
                 if (raw.length > MIN_RAW_LENGTH && word.isNotEmpty()) {
                     choices[raw] = word
@@ -214,25 +224,26 @@ class BornoSuggestionChoiceRepository internal constructor(
 
     companion object {
         const val MIN_RAW_LENGTH = 0
-        private const val DEFAULT_FILE_NAME = "borno_suggestion_choices.json"
+        private const val DEFAULT_FILE_NAME = "swadhin_suggestion_choices.json"
+        internal const val LEGACY_FILE_NAME = "borno_suggestion_choices.json"
         private const val PHONETIC_FILE_NAME = "borno_phonetic_suggestion_choices.json"
 
         @Volatile
-        private var phoneticInstance: BornoSuggestionChoiceRepository? = null
+        private var phoneticInstance: SwadhinSuggestionChoiceRepository? = null
 
-        /** Separate store for the original বর্ণ ফোনেটিক layout, so Borno+ choices never mix with it. */
-        fun getPhoneticInstance(context: Context): BornoSuggestionChoiceRepository {
+        /** Separate store for the original বর্ণ ফোনেটিক layout, so Swadhin choices never mix with it. */
+        fun getPhoneticInstance(context: Context): SwadhinSuggestionChoiceRepository {
             return phoneticInstance ?: synchronized(this) {
-                phoneticInstance ?: BornoSuggestionChoiceRepository(context.applicationContext, PHONETIC_FILE_NAME).also { phoneticInstance = it }
+                phoneticInstance ?: SwadhinSuggestionChoiceRepository(context.applicationContext, PHONETIC_FILE_NAME).also { phoneticInstance = it }
             }
         }
 
         @Volatile
-        private var instance: BornoSuggestionChoiceRepository? = null
+        private var instance: SwadhinSuggestionChoiceRepository? = null
 
-        fun getInstance(context: Context): BornoSuggestionChoiceRepository {
+        fun getInstance(context: Context): SwadhinSuggestionChoiceRepository {
             return instance ?: synchronized(this) {
-                instance ?: BornoSuggestionChoiceRepository(context.applicationContext).also { instance = it }
+                instance ?: SwadhinSuggestionChoiceRepository(context.applicationContext).also { instance = it }
             }
         }
     }

@@ -1,14 +1,14 @@
 package com.codepotro.borno.feature.ime.translit
 
 /**
- * Borno+ only. Pure logic (no Android) that helps words the Borno+ word lists do not contain.
+ * Swadhin only. Pure logic (no Android) that helps words the Swadhin word lists do not contain.
  *
  * It never touches a word that is already known: callers only use it when the spelling has no
  * word-list entry, and [resolve] does nothing when the engine's own result is already a real word.
  * Otherwise it tries a small, bounded set of spelling alternatives of the engine result and keeps
  * only those that are real Bengali words ([isKnown]); an unverified guess is never promoted.
  */
-object BornoSmartMatchCore {
+object SwadhinSmartMatchCore {
     class Result(val primary: String?, val extras: List<String>)
 
     private val EMPTY = Result(null, emptyList())
@@ -84,7 +84,7 @@ object BornoSmartMatchCore {
 
     /** য় ড় ঢ় may be one letter or letter + nukta; word lists use the one-letter form. */
     /**
-     * Typing aa, ii or uu for a long vowel (gaan, paani, puliish). Borno+ gives the doubled
+     * Typing aa, ii or uu for a long vowel (gaan, paani, puliish). Swadhin gives the doubled
      * letter no meaning, so the word is read again with a single letter. Null when nothing changes.
      */
     fun collapseLongVowels(raw: String): String? {
@@ -242,7 +242,7 @@ object BornoSmartMatchCore {
     }
 
     /**
-     * [raw] is the typed Latin text, [base] the Borno+ engine's own Bengali result for it and
+     * [raw] is the typed Latin text, [base] the Swadhin engine's own Bengali result for it and
      * [avro] the Abhro form of the same text. Returns what to promote (primary) and extra
      * candidates to append after it.
      *

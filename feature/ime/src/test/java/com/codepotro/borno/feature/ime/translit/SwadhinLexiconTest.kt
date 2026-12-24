@@ -4,10 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class BornoLexiconTest {
+class SwadhinLexiconTest {
     @Test
     fun banglishVariantsKeepAllTargetsInSourcePriorityOrder() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("mata", "মাটা")
         index.addBanglishMapping("mata", "মাতা")
         index.addBanglishMapping("mata", "মাটা")
@@ -18,7 +18,7 @@ class BornoLexiconTest {
 
     @Test
     fun banglishLookupPreservesCaseSensitiveSpellings() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("maTi", "মাটি")
         index.addBanglishMapping("mati", "মাতি")
 
@@ -29,7 +29,7 @@ class BornoLexiconTest {
 
     @Test
     fun sentenceCapitalizationOnlyChangesTheFirstBanglishCharacter() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("mata", "মাটা")
         index.addBanglishMapping("maTi", "মাটি")
 
@@ -39,7 +39,7 @@ class BornoLexiconTest {
 
     @Test
     fun englishPronunciationLookupIgnoresEnglishLetterCase() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addEnglishPronunciation("about", "অ্যাবাউট")
 
         assertEquals(listOf("অ্যাবাউট"), index.lookup("about"))
@@ -49,7 +49,7 @@ class BornoLexiconTest {
 
     @Test
     fun banglishResultsArePrioritizedBeforeEnglishPronunciation() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("computer", "কম্পিউটার")
         index.addEnglishPronunciation("computer", "কম্পিউটার উচ্চারণ")
 
@@ -58,7 +58,7 @@ class BornoLexiconTest {
 
     @Test
     fun shortEnglishWordsDoNotOverrideCorePhoneticKeys() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addEnglishPronunciation("a", "এ")
 
         assertNull(index.primary("a"))
@@ -68,7 +68,7 @@ class BornoLexiconTest {
 
     @Test
     fun curatedCommonAndAcademicWordsResolveToBangla() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("obhikorsho", "অভিকর্ষ")
         index.addBanglishMapping("chanchalyokor", "চাঞ্চল্যকর")
         index.addBanglishMapping("madhyakarshon", "মাধ্যাকর্ষণ")
@@ -86,7 +86,7 @@ class BornoLexiconTest {
 
     @Test
     fun expandedUserVocabularyAndCommonWordsResolveToBangla() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("mohakorsho", "মহাকর্ষ")
         index.addBanglishMapping("khetrofol", "ক্ষেত্রফল")
         index.addBanglishMapping("toronggo", "তরঙ্গ")
@@ -124,7 +124,7 @@ class BornoLexiconTest {
 
     @Test
     fun tukitakiAndItsCommonVariantResolveToBangla() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("tukitaki", "টুকিটাকি")
         index.addBanglishMapping("tukitakee", "টুকিটাকি")
 
@@ -135,7 +135,7 @@ class BornoLexiconTest {
 
     @Test
     fun geographicNamesKeepTheirStandardBanglaFormsAheadOfGenericPhonetics() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("tangail", "টাঙ্গাইল")
         index.addBanglishMapping("chittagong", "চট্টগ্রাম")
         index.addBanglishMapping("coxsbazar", "কক্সবাজার")
@@ -158,7 +158,7 @@ class BornoLexiconTest {
 
     @Test
     fun curatedPronunciationOverridesKeepAllExpectedCandidatesInOrder() {
-        val index = BornoLexiconIndex()
+        val index = SwadhinLexiconIndex()
         index.addBanglishMapping("ri", "রি")
         index.addBanglishMapping("ri", "ঋল")
         index.setBanglishCandidates("ri", listOf("রি", "ঋ", "রী"))
@@ -176,8 +176,8 @@ class BornoLexiconTest {
 
     @Test
     fun mappingParserSkipsCommentsAndMalformedRows() {
-        assertNull(BornoLexicon.parseMappingLine("# comment"))
-        assertNull(BornoLexicon.parseMappingLine("malformed"))
-        assertEquals("ma" to "মা", BornoLexicon.parseMappingLine("ma\tমা"))
+        assertNull(SwadhinLexicon.parseMappingLine("# comment"))
+        assertNull(SwadhinLexicon.parseMappingLine("malformed"))
+        assertEquals("ma" to "মা", SwadhinLexicon.parseMappingLine("ma\tমা"))
     }
 }

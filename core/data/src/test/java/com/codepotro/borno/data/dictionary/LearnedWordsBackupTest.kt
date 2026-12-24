@@ -14,12 +14,12 @@ class LearnedWordsBackupTest {
 
     @Test
     fun choicesSurviveBackupAndRestore() {
-        val old = BornoSuggestionChoiceRepository(folder.newFolder())
+        val old = SwadhinSuggestionChoiceRepository(folder.newFolder())
         old.recordChoice("kono", "কোনো")
         old.recordChoice("asteche", "আসতেছে")
 
         val text = LearnedWordsBackup(choices = old.snapshot()).encode()
-        val fresh = BornoSuggestionChoiceRepository(folder.newFolder())
+        val fresh = SwadhinSuggestionChoiceRepository(folder.newFolder())
         fresh.merge(LearnedWordsBackup.decode(text)!!.choices)
 
         assertEquals("কোনো", fresh.getChoice("kono"))
@@ -38,7 +38,7 @@ class LearnedWordsBackupTest {
 
     @Test
     fun choiceMadeOnThisDeviceIsNotOverwritten() {
-        val repo = BornoSuggestionChoiceRepository(folder.newFolder())
+        val repo = SwadhinSuggestionChoiceRepository(folder.newFolder())
         repo.recordChoice("ko", "কো")
 
         assertEquals(0, repo.merge(mapOf("ko" to "ক")))

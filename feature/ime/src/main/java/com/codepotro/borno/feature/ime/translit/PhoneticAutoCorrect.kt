@@ -24,8 +24,8 @@ object PhoneticAutoCorrect {
         "leout" to "লেআউট"
     )
 
-    /** Exact whole-word aliases for common Borno+ Banglish spellings. */
-    fun lookupBornoAlias(raw: String): String? =
+    /** Exact whole-word aliases for common Swadhin Banglish spellings. */
+    fun lookupSwadhinAlias(raw: String): String? =
         if (raw.isEmpty()) null else bornoAliases[raw.lowercase()]
 
     private const val TABLE_SIZE = 8192

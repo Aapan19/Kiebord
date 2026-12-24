@@ -9,39 +9,39 @@ class TransliterationAlternativesTest {
 
     @Test
     fun testEmptyInputReturnsEmptyList() {
-        val results = NativeEngine.queryTransliterationAlternatives("bn_borno", "")
+        val results = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "")
         assertTrue(results.isEmpty())
     }
 
     @Test
     fun testBlankInputReturnsEmptyList() {
-        val results = NativeEngine.queryTransliterationAlternatives("bn_borno", "   ")
+        val results = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "   ")
         assertTrue(results.isEmpty())
     }
 
     @Test
     fun testTransliterationAlternativesForPhoneticInputs() {
-        val karonAlts = NativeEngine.queryTransliterationAlternatives("bn_borno", "karon")
+        val karonAlts = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "karon")
         assertNotNull(karonAlts)
         assertTrue("Expected candidates for karon, got $karonAlts", karonAlts.isNotEmpty())
 
-        val tumiAlts = NativeEngine.queryTransliterationAlternatives("bn_borno", "tumi")
+        val tumiAlts = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "tumi")
         assertNotNull(tumiAlts)
         assertTrue("Expected candidates for tumi, got $tumiAlts", tumiAlts.isNotEmpty())
 
-        val jaboAlts = NativeEngine.queryTransliterationAlternatives("bn_borno", "jabo")
+        val jaboAlts = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "jabo")
         assertNotNull(jaboAlts)
         assertTrue("Expected candidates for jabo, got $jaboAlts", jaboAlts.isNotEmpty())
 
-        val noukaAlts = NativeEngine.queryTransliterationAlternatives("bn_borno", "nouka")
+        val noukaAlts = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "nouka")
         assertNotNull(noukaAlts)
         assertTrue("Expected candidates for nouka, got $noukaAlts", noukaAlts.isNotEmpty())
 
-        val boikalAlts = NativeEngine.queryTransliterationAlternatives("bn_borno", "boikal")
+        val boikalAlts = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "boikal")
         assertNotNull(boikalAlts)
         assertTrue("Expected candidates for boikal, got $boikalAlts", boikalAlts.isNotEmpty())
 
-        val krishiAlts = NativeEngine.queryTransliterationAlternatives("bn_borno", "krishi")
+        val krishiAlts = NativeEngine.queryTransliterationAlternatives("bn_swadhin", "krishi")
         assertNotNull(krishiAlts)
         assertTrue("Expected candidates for krishi, got $krishiAlts", krishiAlts.isNotEmpty())
     }

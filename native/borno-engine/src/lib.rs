@@ -8,7 +8,7 @@ pub mod m17n;
 pub mod spatial;
 pub mod translit;
 
-use translit::borno_phonetic::BornoPhonetic;
+use translit::swadhin_phonetic::SwadhinPhonetic;
 
 #[no_mangle]
 pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_transliterateBorno(
@@ -21,7 +21,7 @@ pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_transli
         Err(_) => return env.new_string("").unwrap().into_raw(),
     };
 
-    let result = BornoPhonetic::convert(&input_str);
+    let result = SwadhinPhonetic::convert(&input_str);
     env.new_string(result).unwrap().into_raw()
 }
 
@@ -406,8 +406,8 @@ pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_getTran
         let alts = translit::borno_phonetic_original::BornoPhonetic::suggest_transliterations(&input);
         let joined = alts.join("|");
         env.new_string(joined).unwrap().into_raw()
-    } else if layout == "bn_borno" {
-        let alts = BornoPhonetic::suggest_transliterations(&input);
+    } else if layout == "bn_swadhin" {
+        let alts = SwadhinPhonetic::suggest_transliterations(&input);
         let joined = alts.join("|");
         env.new_string(joined).unwrap().into_raw()
     } else {

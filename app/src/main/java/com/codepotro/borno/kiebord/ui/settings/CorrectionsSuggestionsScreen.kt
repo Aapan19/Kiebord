@@ -54,7 +54,7 @@ fun CorrectionsSuggestionsScreen(
     onUpdatePhoneticAutoCorrect: (Boolean) -> Unit = {},
     onUpdateBengaliSmartPhonetic: (Boolean) -> Unit,
     onUpdateBengaliShowRawInputCandidate: (Boolean) -> Unit = {},
-    onUpdateBornoRememberSuggestionChoice: (Boolean) -> Unit = {},
+    onUpdateSwadhinRememberSuggestionChoice: (Boolean) -> Unit = {},
     onUpdateLearnedWordsEnabled: (Boolean) -> Unit = {},
     onUpdateLearnedWordsMinOccurrences: (Int) -> Unit = {},
     onDeleteLearnedWords: () -> Unit = {},
@@ -241,9 +241,9 @@ fun CorrectionsSuggestionsScreen(
             SettingsToggleItem(
                 title = "Remember Suggestion Choice",
                 subtitle = "Remember chosen suggestions and commit directly next time",
-                checked = preferences.bornoRememberSuggestionChoice,
+                checked = preferences.swadhinRememberSuggestionChoice,
                 position = GroupPosition.BOTTOM,
-                onCheckedChange = onUpdateBornoRememberSuggestionChoice
+                onCheckedChange = onUpdateSwadhinRememberSuggestionChoice
             )
         }
 

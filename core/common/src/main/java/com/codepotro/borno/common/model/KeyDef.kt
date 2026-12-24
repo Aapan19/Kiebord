@@ -268,13 +268,17 @@ data class KeyboardLayoutDef(
     fun isSymbolsLayout(): Boolean = id.startsWith("symbols") || id.contains("_symbols") || language == "sym"
     fun isMoreSymbolsLayout(): Boolean = isSymbolsLayout() && (id.contains("symbols_2") || id.contains("more"))
 
+    /** [gestureMode] with an old Borno+ id (from an older language pack) turned into the স্বাধীন id. */
+    val effectiveGestureMode: String?
+        get() = LegacyLayoutIds.canonicalOrNull(gestureMode)
+
     fun isGestureTypingSupported(): Boolean {
         if (isSymbolsLayout() || noGesture) return false
-        val mode = gestureMode?.lowercase()?.trim()
+        val mode = effectiveGestureMode?.lowercase()?.trim()
         if (mode != null && (mode == "qwerty" || mode == "spatial" || mode == "direct" || mode == language.lowercase())) {
             return true
         }
-        if (id == "en_qwerty" || id == "bn_borno" || id == "bn_borno_phonetic" || id == "bn_avro") return true
+        if (id == "en_qwerty" || id == "bn_swadhin" || id == "bn_borno_phonetic" || id == "bn_avro") return true
         return rows.any { row ->
             val charLabels = row.keys.filter { it.type == KeyType.CHARACTER }.map { it.label.lowercase() }
             charLabels.size >= 6 && charLabels.take(6) == listOf("q", "w", "e", "r", "t", "y")

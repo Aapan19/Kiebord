@@ -229,7 +229,7 @@ class KeyDefTest {
     @Test
     fun resolveCoreRowsForAlpha_doesNotModifyNonEnQwertyLayouts() {
         val otherQwerty = KeyboardLayoutDef(
-            id = "bn_borno",
+            id = "bn_swadhin",
             name = "Borno Phonetic",
             language = "bn",
             rows = listOf(

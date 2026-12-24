@@ -1,7 +1,7 @@
 package com.codepotro.borno.feature.ime.translit
 
 /**
- * Which language Borno+ types by default when multilingual typing is on.
+ * Which language Swadhin types by default when multilingual typing is on.
  * It changes only when the user picks a suggestion.
  */
 class MultilingualState {

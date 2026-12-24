@@ -301,8 +301,8 @@ object PredefinedLayouts {
         )
     )
 
-    val BengaliBornoSymbols: KeyboardLayoutDef = KeyboardLayoutDef(
-        id = "bn_borno_symbols",
+    val BengaliSwadhinSymbols: KeyboardLayoutDef = KeyboardLayoutDef(
+        id = "bn_swadhin_symbols",
         name = "স্বাধীন Symbols",
         displayName = "স্বাধীন",
         language = "sym",
@@ -362,16 +362,16 @@ object PredefinedLayouts {
         )
     )
 
-    val BengaliSymbols: KeyboardLayoutDef = BengaliBornoSymbols
+    val BengaliSymbols: KeyboardLayoutDef = BengaliSwadhinSymbols
 
-    val BengaliBorno = KeyboardLayoutDef(
-        id = "bn_borno",
+    val BengaliSwadhin = KeyboardLayoutDef(
+        id = "bn_swadhin",
         name = "স্বাধীন",
         displayName = "স্বাধীন",
         description = "Smart Bengali Phonetic Layout",
         language = "bn",
         flag = LayoutFlags.NO_AUTO_CAPITALIZATION,
-        symbolsLayout = BengaliBornoSymbols,
+        symbolsLayout = BengaliSwadhinSymbols,
         numberRow = NumberRowBn,
         rows = listOf(
             KeyRow(
@@ -430,10 +430,10 @@ object PredefinedLayouts {
     )
 
     /**
-     * The original "বর্ণ ফোনেটিক" layout of the upstream project. Same keys as Borno+, but it types with the
-     * original engine (no Borno+ mappings, dictionary or suggestion extras).
+     * The original "বর্ণ ফোনেটিক" layout of the upstream project. Same keys as Swadhin, but it types with the
+     * original engine (no Swadhin mappings, dictionary or suggestion extras).
      */
-    val BengaliBornoPhonetic: KeyboardLayoutDef = BengaliBorno.copy(
+    val BengaliBornoPhonetic: KeyboardLayoutDef = BengaliSwadhin.copy(
         id = "bn_borno_phonetic",
         name = "বর্ণ ফোনেটিক",
         displayName = "বর্ণ ফোনেটিক",
@@ -1172,18 +1172,18 @@ object PredefinedLayouts {
     }
 
     val allPredefined: List<KeyboardLayoutDef> by lazy {
-        listOf(EnglishQwerty, BengaliBorno, BengaliBornoPhonetic, BengaliAvro, BengaliBornoEasy, BengaliNational, BengaliProbhat)
+        listOf(EnglishQwerty, BengaliSwadhin, BengaliBornoPhonetic, BengaliAvro, BengaliBornoEasy, BengaliNational, BengaliProbhat)
     }
 
     fun fromId(id: String): KeyboardLayoutDef {
-        return when (id) {
+        return when (com.codepotro.borno.common.model.LegacyLayoutIds.canonical(id)) {
             "bn_easy", "borno_easy" -> BengaliBornoEasy
-            "bn_borno" -> BengaliBorno
+            "bn_swadhin" -> BengaliSwadhin
             "bn_borno_phonetic" -> BengaliBornoPhonetic
             "bn_avro" -> BengaliAvro
             "bn_probhat" -> BengaliProbhat
             "bn_national" -> BengaliNational
-            "bn_borno_symbols", "symbols_bn", "bn_symbols" -> BengaliSymbols
+            "bn_swadhin_symbols", "symbols_bn", "bn_symbols" -> BengaliSymbols
             "symbols_1" -> Symbols
             "symbols_2" -> SymbolsMore
             "num_extended" -> NumberPadExtended
@@ -1198,9 +1198,9 @@ object PredefinedLayouts {
 
     fun displayName(id: String): String {
         customLayoutResolver?.invoke(id)?.let { return it }
-        return when (id) {
+        return when (com.codepotro.borno.common.model.LegacyLayoutIds.canonical(id)) {
             "bn_easy", "borno_easy" -> "বর্ণ ইজি"
-            "bn_borno" -> "স্বাধীন"
+            "bn_swadhin" -> "স্বাধীন"
             "bn_borno_phonetic" -> "বর্ণ ফোনেটিক"
             "bn_avro" -> "অভ্র"
             "bn_probhat" -> "প্রভাত"

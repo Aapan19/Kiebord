@@ -194,7 +194,7 @@ pub fn get_suggestions(input: &str, lang_or_layout: &str, max_results: usize) ->
             for i in 0..input_chars.len() {
                 if input_chars[i] == '\u{09B0}' && i + 1 < input_chars.len() {
                     let next = input_chars[i + 1];
-                    if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(next) {
+                    if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(next) {
                         let mut reph_chars = input_chars.clone();
                         reph_chars.insert(i + 1, '\u{09CD}'); // র + ্ = র্ (Reph)
                         let reph_word: String = reph_chars.into_iter().collect();
@@ -243,7 +243,7 @@ pub fn get_suggestions(input: &str, lang_or_layout: &str, max_results: usize) ->
             }
 
             for i in 0..input_chars.len() {
-                if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(input_chars[i])
+                if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(input_chars[i])
                     && i + 1 < input_chars.len()
                     && (input_chars[i + 1] == '\u{0989}' || input_chars[i + 1] == '\u{098A}')
                 {
@@ -326,7 +326,7 @@ pub fn get_suggestions(input: &str, lang_or_layout: &str, max_results: usize) ->
             }
 
             for i in 0..input_chars.len() {
-                if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(input_chars[i])
+                if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(input_chars[i])
                     && i + 1 < input_chars.len()
                     && (input_chars[i + 1] == '\u{0987}' || input_chars[i + 1] == '\u{0988}')
                 {
@@ -405,7 +405,7 @@ pub fn get_suggestions(input: &str, lang_or_layout: &str, max_results: usize) ->
 
             // 1. Append ো-কার to ending consonant (e.g. যাব -> যাবো, করব -> করবো)
             if let Some(&last_char) = input_chars.last() {
-                if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(last_char) {
+                if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(last_char) {
                     let mut cand = input.to_string();
                     cand.push('\u{09CB}'); // ো
                     okar_candidates.push(cand);
@@ -415,15 +415,15 @@ pub fn get_suggestions(input: &str, lang_or_layout: &str, max_results: usize) ->
             // 2. Insert ো-কার after non-final consonant without vowel sign (e.g. যাবনা -> যাবোনা)
             for i in 0..input_chars.len() {
                 let c = input_chars[i];
-                if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(c) && i + 1 < input_chars.len() {
+                if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(c) && i + 1 < input_chars.len() {
                     let next = input_chars[i + 1];
                     // If next is consonant, insert ো
-                    if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(next) {
+                    if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(next) {
                         let mut cand_chars = input_chars.clone();
                         cand_chars.insert(i + 1, '\u{09CB}');
                         let single_okar: String = cand_chars.into_iter().collect();
                         if let Some(&last_c) = input_chars.last() {
-                            if crate::translit::borno_phonetic::BornoPhonetic::is_bengali_consonant(last_c) {
+                            if crate::translit::swadhin_phonetic::SwadhinPhonetic::is_bengali_consonant(last_c) {
                                 let mut double_okar = single_okar.clone();
                                 double_okar.push('\u{09CB}');
                                 okar_candidates.push(double_okar);
@@ -550,8 +550,8 @@ pub fn get_suggestions(input: &str, lang_or_layout: &str, max_results: usize) ->
         }
 
         // If Borno Phonetic layout and room remains, also evaluate phonetic transliteration alternatives
-        if words.len() < max_results && lang_or_layout == "bn_borno" {
-            let alts = crate::translit::borno_phonetic::BornoPhonetic::suggest_transliterations(input);
+        if words.len() < max_results && lang_or_layout == "bn_swadhin" {
+            let alts = crate::translit::swadhin_phonetic::SwadhinPhonetic::suggest_transliterations(input);
             for alt in alts {
                 if alt != input && !words.contains(&alt) && dict.contains_word(&alt) {
                     words.push(alt);
@@ -797,70 +797,70 @@ fn test_iphone_casing() {
     #[test]
     fn test_borno_phonetic_layout_suggestions() {
         // 'টুমি' (typed with uppercase T) should suggest 'তুমি' (with lowercase t) in Borno Phonetic layout
-        let tumi_sugs = get_suggestions("টুমি", "bn_borno", 5);
+        let tumi_sugs = get_suggestions("টুমি", "bn_swadhin", 5);
         let items: Vec<&str> = tumi_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(items.contains(&"তুমি"), "Expected 'তুমি' in suggestions for 'টুমি': {:?}", items);
 
-        let litar_sugs = get_suggestions("লিতার", "bn_borno", 5);
+        let litar_sugs = get_suggestions("লিতার", "bn_swadhin", 5);
         let lt_items: Vec<&str> = litar_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert_eq!(lt_items.first(), Some(&"লিটার"), "Expected 'লিটার' as top substitution suggestion for 'লিতার': {:?}", lt_items);
 
         // 'কারন' (typed with lowercase n) should suggest 'কারণ' (with uppercase N) in Borno Phonetic layout
-        let karon_sugs = get_suggestions("কারন", "bn_borno", 5);
+        let karon_sugs = get_suggestions("কারন", "bn_swadhin", 5);
         let k_items: Vec<&str> = karon_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(k_items.contains(&"কারণ"), "Expected 'কারণ' in suggestions for 'কারন': {:?}", k_items);
 
         // "করম" (typed as kormo) should suggest "কর্ম" via Reph substitution
-        let kormo_sugs = get_suggestions("করম", "bn_borno", 5);
+        let kormo_sugs = get_suggestions("করম", "bn_swadhin", 5);
         let km_items: Vec<&str> = kormo_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(km_items.contains(&"কর্ম"), "Expected 'কর্ম' in suggestions for 'করম': {:?}", km_items);
 
         // "যাব" (typed as jabo) should suggest "যাবো" via O-kar substitution
-        let jabo_sugs = get_suggestions("যাব", "bn_borno", 5);
+        let jabo_sugs = get_suggestions("যাব", "bn_swadhin", 5);
         let j_items: Vec<&str> = jabo_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(j_items.contains(&"যাবো"), "Expected 'যাবো' in suggestions for 'যাব': {:?}", j_items);
 
         // "যাবনা" (typed as jabona) should suggest "যাবোনা" via O-kar insertion
-        let jabona_sugs = get_suggestions("যাবনা", "bn_borno", 5);
+        let jabona_sugs = get_suggestions("যাবনা", "bn_swadhin", 5);
         let jn_items: Vec<&str> = jabona_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(jn_items.contains(&"যাবোনা"), "Expected 'যাবোনা' in suggestions for 'যাবনা': {:?}", jn_items);
 
         // "রিশি" (typed as rishi) should suggest "ঋষি" via ri -> rri (ঋ-kar) substitution
-        let rishi_sugs = get_suggestions("রিশি", "bn_borno", 5);
+        let rishi_sugs = get_suggestions("রিশি", "bn_swadhin", 5);
         let rs_items: Vec<&str> = rishi_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(rs_items.contains(&"ঋষি"), "Expected 'ঋষি' in suggestions for 'রিশি': {:?}", rs_items);
 
         // "রিন" (typed as rin) should suggest "ঋণ" via ri -> rri and n -> N substitution
-        let rin_sugs = get_suggestions("রিন", "bn_borno", 5);
+        let rin_sugs = get_suggestions("রিন", "bn_swadhin", 5);
         let rn_items: Vec<&str> = rin_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(rn_items.contains(&"ঋণ"), "Expected 'ঋণ' in suggestions for 'রিন': {:?}", rn_items);
 
         // "ম্রিত" (typed as mrit) should suggest "মৃত" via ri -> rri substitution
-        let mrit_sugs = get_suggestions("ম্রিত", "bn_borno", 5);
+        let mrit_sugs = get_suggestions("ম্রিত", "bn_swadhin", 5);
         let mr_items: Vec<&str> = mrit_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(mr_items.contains(&"মৃত"), "Expected 'মৃত' in suggestions for 'ম্রিত': {:?}", mr_items);
 
-        let nouka_sugs = get_suggestions("নউকা", "bn_borno", 5);
+        let nouka_sugs = get_suggestions("নউকা", "bn_swadhin", 5);
         let nk_items: Vec<&str> = nouka_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(nk_items.contains(&"নৌকা"), "Expected 'নৌকা' in suggestions for 'নউকা': {:?}", nk_items);
 
-        let boikal_sugs = get_suggestions("বইকাল", "bn_borno", 5);
+        let boikal_sugs = get_suggestions("বইকাল", "bn_swadhin", 5);
         let bk_items: Vec<&str> = boikal_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(bk_items.contains(&"বৈকাল"), "Expected 'বৈকাল' in suggestions for 'বইকাল': {:?}", bk_items);
 
-        let toiri_sugs = get_suggestions("তইরি", "bn_borno", 5);
+        let toiri_sugs = get_suggestions("তইরি", "bn_swadhin", 5);
         let tr_items: Vec<&str> = toiri_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(tr_items.contains(&"তৈরি"), "Expected 'তৈরি' in suggestions for 'তইরি': {:?}", tr_items);
 
-        let proyojon_sugs = get_suggestions("প্রয়জন", "bn_borno", 5);
+        let proyojon_sugs = get_suggestions("প্রয়জন", "bn_swadhin", 5);
         let pj_items: Vec<&str> = proyojon_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(pj_items.contains(&"প্রয়োজন"), "Expected 'প্রয়োজন' in suggestions for 'প্রয়জন': {:?}", pj_items);
 
-        let brishti_sugs = get_suggestions("ব্রিশটি", "bn_borno", 5);
+        let brishti_sugs = get_suggestions("ব্রিশটি", "bn_swadhin", 5);
         let br_items: Vec<&str> = brishti_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(br_items.contains(&"বৃষ্টি"), "Expected 'বৃষ্টি' in suggestions for 'ব্রিশটি': {:?}", br_items);
 
-        let prithibi_sugs = get_suggestions("প্রিথিবি", "bn_borno", 5);
+        let prithibi_sugs = get_suggestions("প্রিথিবি", "bn_swadhin", 5);
         let pr_items: Vec<&str> = prithibi_sugs.split('|').filter(|s| !s.is_empty()).collect();
         assert!(pr_items.contains(&"পৃথিবী"), "Expected 'পৃথিবী' in suggestions for 'প্রিথিবি': {:?}", pr_items);
     }
