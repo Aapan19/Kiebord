@@ -13,6 +13,8 @@ class TranslationException(message: String, val kind: Kind = Kind.OTHER) : Excep
 /** Plain HTTPS calls to the online engines. Blocking: call from a background dispatcher. */
 object OnlineTranslators {
     private const val TIMEOUT_MS = 15_000
+    /** Gemini "thinking" models (gemini-flash-latest) can need well over 15 s for even a short reply. */
+    private const val GEMINI_READ_TIMEOUT_MS = 45_000
 
     private const val OPENAI_BASE = "https://api.openai.com/v1"
     private const val GROQ_BASE = "https://api.groq.com/openai/v1"
@@ -162,7 +164,7 @@ object OnlineTranslators {
     }
 
     private fun postGemini(model: String, json: String, key: String): String =
-        post("$GEMINI_BASE/models/$model:generateContent", json, mapOf("x-goog-api-key" to key))
+        post("$GEMINI_BASE/models/$model:generateContent", json, mapOf("x-goog-api-key" to key), GEMINI_READ_TIMEOUT_MS)
 
     private fun pickGeminiFlash(key: String): String? {
         val bad = listOf("lite", "image", "tts", "live", "audio", "exp", "preview", "thinking", "latest", "vision", "robotics", "computer")
@@ -194,12 +196,12 @@ object OnlineTranslators {
 
     private fun get(url: String, headers: Map<String, String>): String = post(url, null, headers)
 
-    private fun post(url: String, json: String?, headers: Map<String, String>): String {
+    private fun post(url: String, json: String?, headers: Map<String, String>, readTimeoutMs: Int = TIMEOUT_MS): String {
         val conn = try {
             (URL(url).openConnection() as HttpURLConnection).apply {
                 requestMethod = if (json == null) "GET" else "POST"
                 connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
+                readTimeout = readTimeoutMs
                 doOutput = json != null
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 headers.forEach { (k, v) -> setRequestProperty(k, v) }

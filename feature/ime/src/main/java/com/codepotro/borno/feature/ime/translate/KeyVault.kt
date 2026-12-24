@@ -12,7 +12,7 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Encrypts API keys with an Android Keystore key that never leaves the device, so a copy of the
  * app's data files (backup, rooted phone) does not reveal them. If the keystore is unavailable the
- * text is stored as it is, as before, so translation never breaks because of it.
+ * key is NOT saved at all (it is never written as plain text).
  */
 internal object KeyVault {
     private const val ALIAS = "kiebord_translator_keys"
@@ -34,13 +34,14 @@ internal object KeyVault {
         }
     } catch (_: Throwable) { null }
 
-    fun encrypt(plain: String): String {
+    /** The encrypted text, or null when the keystore cannot be used (then nothing must be stored). */
+    fun encrypt(plain: String): String? {
         if (plain.isEmpty()) return ""
         return try {
-            val k = key() ?: return plain
+            val k = key() ?: return null
             val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, k) }
             PREFIX + Base64.encodeToString(c.iv + c.doFinal(plain.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
-        } catch (_: Throwable) { plain }
+        } catch (_: Throwable) { null }
     }
 
     /** Plain text for an encrypted value; empty if it cannot be decrypted (e.g. restored on another phone). */
