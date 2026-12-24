@@ -259,7 +259,8 @@ fun BackupRestoreScreen(
                 val backup = LearnedWordsBackup.capture(
                     SwadhinSuggestionChoiceRepository.getInstance(context),
                     UserDictionaryRepository.getInstance(context),
-                    SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
+                    SwadhinSuggestionChoiceRepository.getPhoneticInstance(context),
+                    SwadhinSuggestionChoiceRepository.getAvroInstance(context)
                 )
                 context.contentResolver.openOutputStream(uri, "wt")!!.use {
                     it.write(backup.encode().toByteArray(Charsets.UTF_8))
@@ -289,7 +290,8 @@ fun BackupRestoreScreen(
                     backup,
                     SwadhinSuggestionChoiceRepository.getInstance(context),
                     UserDictionaryRepository.getInstance(context),
-                    SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
+                    SwadhinSuggestionChoiceRepository.getPhoneticInstance(context),
+                    SwadhinSuggestionChoiceRepository.getAvroInstance(context)
                 )
             }
             withContext(Dispatchers.Main) {

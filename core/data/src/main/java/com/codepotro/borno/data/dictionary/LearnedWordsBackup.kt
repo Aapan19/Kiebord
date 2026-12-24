@@ -18,15 +18,17 @@ data class LearnedWordsBackup(
     val choices: Map<String, String> = emptyMap(),
     /** Remembered choices of the original Borno Phonetic layout (added later; older files lack it). */
     val phoneticChoices: Map<String, String> = emptyMap(),
+    /** Remembered choices of the Avro layout (added later; older files lack it). */
+    val avroChoices: Map<String, String> = emptyMap(),
     val usage: LearnedUsage = LearnedUsage()
 ) {
     val isEmpty: Boolean
-        get() = choices.isEmpty() && phoneticChoices.isEmpty() && usage.words.isEmpty() &&
+        get() = choices.isEmpty() && phoneticChoices.isEmpty() && avroChoices.isEmpty() && usage.words.isEmpty() &&
             usage.bigrams.isEmpty() && usage.gestures.isEmpty()
 
     /** Number of distinct items, for messages shown to the user. */
     val itemCount: Int
-        get() = choices.size + phoneticChoices.size + (usage.words.keys + usage.gestures.keys).size
+        get() = choices.size + phoneticChoices.size + avroChoices.size + (usage.words.keys + usage.gestures.keys).size
 
     fun encode(): String = json.encodeToString(serializer(), this)
 
@@ -51,12 +53,14 @@ data class LearnedWordsBackup(
         suspend fun capture(
             choiceRepo: SwadhinSuggestionChoiceRepository,
             usageRepo: UserDictionaryRepository,
-            phoneticChoiceRepo: SwadhinSuggestionChoiceRepository? = null
+            phoneticChoiceRepo: SwadhinSuggestionChoiceRepository? = null,
+            avroChoiceRepo: SwadhinSuggestionChoiceRepository? = null
         ): LearnedWordsBackup {
             usageRepo.awaitLoaded()
             return LearnedWordsBackup(
                 choices = choiceRepo.snapshot(),
                 phoneticChoices = phoneticChoiceRepo?.snapshot() ?: emptyMap(),
+                avroChoices = avroChoiceRepo?.snapshot() ?: emptyMap(),
                 usage = usageRepo.snapshot()
             )
         }
@@ -65,11 +69,13 @@ data class LearnedWordsBackup(
             backup: LearnedWordsBackup,
             choiceRepo: SwadhinSuggestionChoiceRepository,
             usageRepo: UserDictionaryRepository,
-            phoneticChoiceRepo: SwadhinSuggestionChoiceRepository? = null
+            phoneticChoiceRepo: SwadhinSuggestionChoiceRepository? = null,
+            avroChoiceRepo: SwadhinSuggestionChoiceRepository? = null
         ) {
             usageRepo.awaitLoaded()
             choiceRepo.merge(backup.choices)
             phoneticChoiceRepo?.merge(backup.phoneticChoices)
+            avroChoiceRepo?.merge(backup.avroChoices)
             usageRepo.merge(backup.usage)
         }
     }
