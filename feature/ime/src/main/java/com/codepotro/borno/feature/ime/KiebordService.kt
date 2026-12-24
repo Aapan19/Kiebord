@@ -272,8 +272,12 @@ class KiebordService : InputMethodService() {
     private fun isBornoFamilyLayout(id: String): Boolean =
         id == KiebordPreferences.LAYOUT_BN_SWADHIN || id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC
 
+    /** Layouts that can mix English into Bengali (Multilingual Typing): Swadhin, বর্ণ ফোনেটিক and Avro. */
+    private fun isMultilingualLayout(id: String): Boolean =
+        isBornoFamilyLayout(id) || id == KiebordPreferences.LAYOUT_BN_AVRO
+
     private fun isMultilingualActive(): Boolean =
-        preferencesState.multilingualTyping && isBornoFamilyLayout(activeLayout.id)
+        preferencesState.multilingualTyping && isMultilingualLayout(activeLayout.id)
 
     private fun isTypingEnglishInBorno(): Boolean =
         isMultilingualActive() && multilingualState.isEnglish
@@ -299,7 +303,7 @@ class KiebordService : InputMethodService() {
             }
             mgr.suggestionChoiceProvider = { raw ->
                 if (::swadhinSuggestionChoiceRepo.isInitialized && ::phoneticSuggestionChoiceRepo.isInitialized &&
-                    preferencesState.swadhinRememberSuggestionChoice
+                    ::avroSuggestionChoiceRepo.isInitialized && preferencesState.swadhinRememberSuggestionChoice
                 ) {
                     choiceRepoForActiveLayout()?.getChoice(raw)
                 } else null
@@ -333,11 +337,14 @@ class KiebordService : InputMethodService() {
     private lateinit var swadhinSuggestionChoiceRepo: SwadhinSuggestionChoiceRepository
     /** Remembered choices of the original বর্ণ ফোনেটিক layout, kept apart from Swadhin. */
     private lateinit var phoneticSuggestionChoiceRepo: SwadhinSuggestionChoiceRepository
+    /** Remembered choices of the Avro layout. */
+    private lateinit var avroSuggestionChoiceRepo: SwadhinSuggestionChoiceRepository
 
     /** The choice store of the active layout: Swadhin and the original বর্ণ ফোনেটিক each have their own. */
     private fun choiceRepoForActiveLayout(): SwadhinSuggestionChoiceRepository? = when (activeLayout.id) {
         KiebordPreferences.LAYOUT_BN_SWADHIN -> swadhinSuggestionChoiceRepo
         KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC -> phoneticSuggestionChoiceRepo
+        KiebordPreferences.LAYOUT_BN_AVRO -> avroSuggestionChoiceRepo
         else -> null
     }
     private lateinit var personalDictionaryRepo: PersonalDictionaryRepository
@@ -583,6 +590,7 @@ class KiebordService : InputMethodService() {
         userDictionaryRepo = UserDictionaryRepository.getInstance(this)
         swadhinSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getInstance(this)
         phoneticSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getPhoneticInstance(this)
+        avroSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getAvroInstance(this)
         personalDictionaryRepo = PersonalDictionaryRepository.getInstance(this)
         voiceInputManager = VoiceInputManager(this).apply {
             onPartialResult = { text ->
@@ -4194,7 +4202,7 @@ class KiebordService : InputMethodService() {
         }
 
         if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled &&
-            !(isBornoFamilyLayout(activeLayout.id) && candidate.isEnglishCandidate) &&
+            !(isMultilingualLayout(activeLayout.id) && candidate.isEnglishCandidate) &&
             candidateText.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
         ) {
             val prevWord = getPrecedingWord(excludeComposing = true)
@@ -4561,8 +4569,8 @@ class KiebordService : InputMethodService() {
             list.add(SuggestionCandidate(text = raw, isPrimary = false, rawInput = raw))
         }
 
-        val isRememberedChoice = preferencesState.swadhinRememberSuggestionChoice && isPhonetic &&
-            phoneticSuggestionChoiceRepo.hasChoice(raw)
+        val isRememberedChoice = preferencesState.swadhinRememberSuggestionChoice &&
+            choiceRepoForActiveLayout()?.hasChoice(raw) == true
 
         if (primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
             list.add(SuggestionCandidate(text = primaryWord, isPrimary = list.none { it.isPrimary }, rawInput = raw, isLearned = isRememberedChoice))
@@ -4672,8 +4680,9 @@ class KiebordService : InputMethodService() {
 
                 // Avro and the original বর্ণ ফোনেটিক (without Multilingual Typing) suggest exactly like the
                 // upstream project; none of the Swadhin extras apply to them.
-                if (activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO ||
-                    (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC && !preferencesState.multilingualTyping)
+                if ((activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO ||
+                        activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC) &&
+                    !preferencesState.multilingualTyping
                 ) {
                     activeSuggestions = buildOriginalPhoneticSuggestions(raw, translitMgr.currentTransliteration)
                     return
@@ -4683,7 +4692,7 @@ class KiebordService : InputMethodService() {
                 // English/Bangla suggestion style while Multilingual Typing is on.
                 val isSwadhin = activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN
                 val isBornoLayout = isSwadhin ||
-                    (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC && preferencesState.multilingualTyping)
+                    (isMultilingualLayout(activeLayout.id) && preferencesState.multilingualTyping)
                 // Prefer curated whole-word Swadhin pronunciation mappings over the
                 // engine's single live transliteration when a key has an explicit
                 // candidate order (e.g. release, ekoi, tintai, ri).

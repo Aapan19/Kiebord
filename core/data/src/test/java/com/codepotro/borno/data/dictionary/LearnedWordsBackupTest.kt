@@ -27,6 +27,18 @@ class LearnedWordsBackupTest {
     }
 
     @Test
+    fun avroChoicesSurviveAndOlderFilesStillLoad() {
+        val text = LearnedWordsBackup(avroChoices = mapOf("kono" to "কোনো")).encode()
+        val decoded = LearnedWordsBackup.decode(text)!!
+        assertEquals("কোনো", decoded.avroChoices["kono"])
+        assertEquals(1, decoded.itemCount)
+        assertTrue(!decoded.isEmpty)
+        // a file written before Avro had its own choices
+        val old = LearnedWordsBackup.decode("{\"format\":\"kieboard-learned-words\",\"version\":1,\"choices\":{\"a\":\"আ\"}}")!!
+        assertTrue(old.avroChoices.isEmpty())
+    }
+
+    @Test
     fun phoneticChoicesSurviveAndOldFilesStillLoad() {
         val text = LearnedWordsBackup(phoneticChoices = mapOf("kono" to "কোনো")).encode()
         assertEquals("কোনো", LearnedWordsBackup.decode(text)!!.phoneticChoices["kono"])

@@ -51,7 +51,8 @@ object LearnedWordsAutoBackup {
                         backup,
                         SwadhinSuggestionChoiceRepository.getInstance(context),
                         UserDictionaryRepository.getInstance(context),
-                        SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
+                        SwadhinSuggestionChoiceRepository.getPhoneticInstance(context),
+                        SwadhinSuggestionChoiceRepository.getAvroInstance(context)
                     )
                 }
             }
@@ -88,7 +89,8 @@ object LearnedWordsAutoBackup {
             val backup = LearnedWordsBackup.capture(
                 SwadhinSuggestionChoiceRepository.getInstance(context),
                 UserDictionaryRepository.getInstance(context),
-                SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
+                SwadhinSuggestionChoiceRepository.getPhoneticInstance(context),
+                SwadhinSuggestionChoiceRepository.getAvroInstance(context)
             )
             // Never replace a saved file with an empty one.
             if (backup.isEmpty) return@withLock

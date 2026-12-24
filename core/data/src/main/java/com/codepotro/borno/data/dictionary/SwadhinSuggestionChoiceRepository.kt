@@ -227,6 +227,7 @@ class SwadhinSuggestionChoiceRepository internal constructor(
         private const val DEFAULT_FILE_NAME = "swadhin_suggestion_choices.json"
         internal const val LEGACY_FILE_NAME = "borno_suggestion_choices.json"
         private const val PHONETIC_FILE_NAME = "borno_phonetic_suggestion_choices.json"
+        private const val AVRO_FILE_NAME = "avro_suggestion_choices.json"
 
         @Volatile
         private var phoneticInstance: SwadhinSuggestionChoiceRepository? = null
@@ -235,6 +236,16 @@ class SwadhinSuggestionChoiceRepository internal constructor(
         fun getPhoneticInstance(context: Context): SwadhinSuggestionChoiceRepository {
             return phoneticInstance ?: synchronized(this) {
                 phoneticInstance ?: SwadhinSuggestionChoiceRepository(context.applicationContext, PHONETIC_FILE_NAME).also { phoneticInstance = it }
+            }
+        }
+
+        @Volatile
+        private var avroInstance: SwadhinSuggestionChoiceRepository? = null
+
+        /** Separate store for the Avro (অভ্র) layout. */
+        fun getAvroInstance(context: Context): SwadhinSuggestionChoiceRepository {
+            return avroInstance ?: synchronized(this) {
+                avroInstance ?: SwadhinSuggestionChoiceRepository(context.applicationContext, AVRO_FILE_NAME).also { avroInstance = it }
             }
         }
 

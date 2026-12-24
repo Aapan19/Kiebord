@@ -766,6 +766,7 @@ fun KiebordSettingsApp(
                                 UserDictionaryRepository.getInstance(context).clearAll()
                                 SwadhinSuggestionChoiceRepository.getInstance(context).clearAll()
                                 SwadhinSuggestionChoiceRepository.getPhoneticInstance(context).clearAll()
+                                SwadhinSuggestionChoiceRepository.getAvroInstance(context).clearAll()
                             },
                             onUpdateGestureTyping = { enabled ->
                                 scope.launch { preferencesRepo.updateGestureTypingEnabled(enabled) }
