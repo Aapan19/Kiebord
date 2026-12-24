@@ -625,6 +625,12 @@ fun KiebordSettingsApp(
                             onUpdateMultilingualTyping = { enabled ->
                                 scope.launch { preferencesRepo.updateMultilingualTyping(enabled) }
                             },
+                            onUpdateEmojiSizeStep = { step ->
+                                scope.launch { preferencesRepo.updateEmojiSizeStep(step) }
+                            },
+                            onUpdateEmojiInSymbols = { enabled ->
+                                scope.launch { preferencesRepo.updateEmojiInSymbols(enabled) }
+                            },
                             onUpdateAnimations = { enabled ->
                                 scope.launch { preferencesRepo.updateAnimationsEnabled(enabled) }
                             },

@@ -1139,6 +1139,8 @@ class KiebordService : InputMethodService() {
                     showEmojiKey = preferencesState.showEmojiKey,
                     defaultShowEmojiRow = preferencesState.showEmojiRow,
                     recentEmojis = preferencesState.recentEmojis,
+                    emojiSizeScale = preferencesState.emojiSizeScale,
+                    showEmojiInSymbols = preferencesState.emojiInSymbols,
                     onEmojiRowToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowEmojiRow(enabled) }
                     },

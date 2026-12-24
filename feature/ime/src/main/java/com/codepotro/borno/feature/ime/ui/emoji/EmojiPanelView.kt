@@ -217,7 +217,8 @@ fun EmojiPanelView(
     onOpenSearch: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 290.dp,
-    showKeyBorders: Boolean = true
+    showKeyBorders: Boolean = true,
+    sizeScale: Float = 1f
 ) {
     val colorScheme = KiebordTheme.colorScheme
     val context = LocalContext.current
@@ -246,8 +247,9 @@ fun EmojiPanelView(
             // Standard emoji cell is ~38-42dp wide.
             // In portrait (~360-412dp), this yields 9-10 columns.
             // In landscape (~700-1000dp), this yields 17-25 columns, keeping emojis at normal size!
-            val calculatedColumns = remember(totalWidthDp) {
-                (totalWidthDp / 40.dp).toInt().coerceIn(9, 25)
+            // sizeScale > 1 means bigger emoji, so fewer of them fit in a row (and the reverse).
+            val calculatedColumns = remember(totalWidthDp, sizeScale) {
+                ((totalWidthDp / 40.dp).toInt().coerceIn(9, 25) / sizeScale).let { Math.round(it) }.coerceIn(5, 32)
             }
 
             AndroidView(

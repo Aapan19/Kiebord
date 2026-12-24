@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -56,7 +57,8 @@ fun EmojiRowBar(
     height: Dp = 43.dp,
     scaleFactor: Float = 1.0f,
     colorScheme: KeyboardColorScheme,
-    vibrationEnabled: Boolean = true
+    vibrationEnabled: Boolean = true,
+    sizeScale: Float = 1f
 ) {
     val haptic = LocalHapticFeedback.current
     val performHaptic: () -> Unit = {
@@ -129,8 +131,8 @@ fun EmojiRowBar(
     }
 
     val cellHeight = (height - 6.dp).coerceAtLeast(26.dp)
-    val cellWidth = (cellHeight * 1.05f).coerceAtLeast(30.dp)
-    val emojiFontSize = (20.5f * scaleFactor).coerceIn(16f, 26f).sp
+    val cellWidth = (cellHeight * 1.05f * sizeScale).coerceAtLeast(26.dp)
+    val emojiFontSize = (20.5f * scaleFactor * sizeScale).coerceIn(14f, 30f).sp
     val hideBtnSize = (34f * scaleFactor).coerceIn(26f, 40f).dp
     val closeIconSize = (19f * scaleFactor).coerceIn(15f, 23f).dp
     val dividerColor = colorScheme.effectiveToolbarForeground.copy(alpha = 0.15f)
@@ -205,3 +207,50 @@ fun EmojiRowBar(
         }
     }
 }
+
+/**
+ * Shown in the toolbar's middle area while the symbols keyboard (?123) is open: the last used emoji
+ * (six, filled up from [DEFAULT_EMOJI_ROW_ITEMS]). The fixed buttons at both ends of the toolbar are not part of it.
+ */
+@Composable
+fun SymbolsEmojiStrip(
+    recentEmojis: List<String>,
+    onEmojiClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    scaleFactor: Float = 1.0f,
+    sizeScale: Float = 1f,
+    vibrationEnabled: Boolean = true
+) {
+    val haptic = LocalHapticFeedback.current
+    // Taken once when the strip appears, so emoji do not jump around while someone taps several in a row.
+    val shown = remember { (recentEmojis.filter { it.isNotBlank() } + DEFAULT_EMOJI_ROW_ITEMS).distinct().take(SYMBOLS_EMOJI_COUNT) }
+    val fontSize = (21f * scaleFactor * sizeScale).coerceIn(15f, 32f).sp
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        shown.forEach { emoji ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        if (vibrationEnabled) {
+                            try { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } catch (_: Exception) {}
+                        }
+                        onEmojiClick(emoji)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = emoji, fontSize = fontSize, maxLines = 1)
+            }
+        }
+    }
+}
+
+const val SYMBOLS_EMOJI_COUNT = 6
+

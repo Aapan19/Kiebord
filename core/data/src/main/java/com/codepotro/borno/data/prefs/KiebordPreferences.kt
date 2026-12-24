@@ -21,6 +21,10 @@ data class KiebordPreferences(
     val showEmojiKey: Boolean = false,
     val showEmojiRow: Boolean = false,
     val recentEmojis: List<String> = emptyList(),
+    /** 0..5, default 2. Smaller steps show more, smaller emoji per row; larger steps fewer, bigger ones. */
+    val emojiSizeStep: Int = DEFAULT_EMOJI_SIZE_STEP,
+    /** Show the last used emoji in the toolbar while the symbols keyboard (?123) is open. */
+    val emojiInSymbols: Boolean = true,
 
     // Preferences & Haptics
     val vibrateOnKeypress: Boolean = false,
@@ -107,6 +111,10 @@ data class KiebordPreferences(
     // Onboarding / Setup status
     val setupCompleted: Boolean = false
 ) {
+    /** Multiplier applied to emoji size (and, in the emoji panel, the number per row is divided by it). */
+    val emojiSizeScale: Float
+        get() = EMOJI_SIZE_SCALES[emojiSizeStep.coerceIn(0, EMOJI_SIZE_SCALES.lastIndex)]
+
     fun isExtraRowEnabled(layoutId: String, rowId: String, default: Boolean = true): Boolean {
         return extraRowOverrides["${layoutId}_${rowId}"] ?: default
     }
@@ -126,6 +134,9 @@ data class KiebordPreferences(
     }
 
     companion object {
+        const val DEFAULT_EMOJI_SIZE_STEP = 2
+        val EMOJI_SIZE_SCALES = floatArrayOf(0.8f, 0.9f, 1.0f, 1.15f, 1.3f, 1.5f)
+
         const val VOICE_PROVIDER_GOOGLE = "google"
 
         const val THEME_DEFAULT_DARK = "default_dark"
