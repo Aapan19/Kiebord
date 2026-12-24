@@ -29,11 +29,19 @@ class TranslatorSettings private constructor(private val prefs: SharedPreference
         set(value) = prefs.edit().putString(KEY_STYLE, value.id).apply()
 
     /** All keys the person added for an engine, in order. Translation tries them one after another. */
-    fun apiKeys(engine: TranslatorEngine): List<String> =
-        prefs.getString(KEY_PREFIX + engine.id, "").orEmpty().split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+    fun apiKeys(engine: TranslatorEngine): List<String> {
+        val stored = prefs.getString(KEY_PREFIX + engine.id, "").orEmpty()
+        val plain = KeyVault.decrypt(stored)
+        // Keys saved by an older version are plain text: read them, then store them encrypted.
+        if (stored.isNotEmpty() && !KeyVault.isEncrypted(stored) && plain.isNotEmpty()) {
+            prefs.edit().putString(KEY_PREFIX + engine.id, KeyVault.encrypt(plain)).apply()
+        }
+        return plain.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+    }
 
     fun setApiKeys(engine: TranslatorEngine, keys: List<String>) {
-        prefs.edit().putString(KEY_PREFIX + engine.id, keys.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")).apply()
+        val joined = keys.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+        prefs.edit().putString(KEY_PREFIX + engine.id, KeyVault.encrypt(joined)).apply()
     }
 
     fun hasKey(engine: TranslatorEngine): Boolean = apiKeys(engine).isNotEmpty()

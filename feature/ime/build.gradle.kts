@@ -12,7 +12,7 @@ val edition = (project.findProperty("edition") as String?) ?: if (project.hasPro
 require(edition in listOf("full", "medium", "lite")) { "edition must be full, medium or lite" }
 val hasMlKit = edition == "full"
 val hasBergamot = edition != "lite"
-val repoSlug = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) } ?: "Aapan19/KieBoardPlus"
+val repoSlug = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) } ?: "Aapan19/Kiebord"
 
 android {
     namespace = "com.codepotro.borno.feature.ime"
