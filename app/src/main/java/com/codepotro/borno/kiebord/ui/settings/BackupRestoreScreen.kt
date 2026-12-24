@@ -258,7 +258,8 @@ fun BackupRestoreScreen(
             val message = try {
                 val backup = LearnedWordsBackup.capture(
                     BornoSuggestionChoiceRepository.getInstance(context),
-                    UserDictionaryRepository.getInstance(context)
+                    UserDictionaryRepository.getInstance(context),
+                    BornoSuggestionChoiceRepository.getAvroInstance(context)
                 )
                 context.contentResolver.openOutputStream(uri, "wt")!!.use {
                     it.write(backup.encode().toByteArray(Charsets.UTF_8))
@@ -287,7 +288,8 @@ fun BackupRestoreScreen(
                 LearnedWordsBackup.restore(
                     backup,
                     BornoSuggestionChoiceRepository.getInstance(context),
-                    UserDictionaryRepository.getInstance(context)
+                    UserDictionaryRepository.getInstance(context),
+                    BornoSuggestionChoiceRepository.getAvroInstance(context)
                 )
             }
             withContext(Dispatchers.Main) {

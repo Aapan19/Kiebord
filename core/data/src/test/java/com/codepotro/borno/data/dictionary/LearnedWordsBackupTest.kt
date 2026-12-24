@@ -52,4 +52,14 @@ class LearnedWordsBackupTest {
         assertNull(LearnedWordsBackup.decode("""{"format":"other"}"""))
         assertNull(LearnedWordsBackup.decode("not json"))
     }
+
+    @Test
+    fun avroChoicesSurviveAndOlderFilesStillLoad() {
+        val text = LearnedWordsBackup(avroChoices = mapOf("kono" to "কোনো")).encode()
+        val decoded = LearnedWordsBackup.decode(text)!!
+        assertEquals("কোনো", decoded.avroChoices["kono"])
+        assertEquals(1, decoded.itemCount)
+        val old = LearnedWordsBackup.decode("{\"format\":\"kieboard-learned-words\",\"version\":1,\"choices\":{\"a\":\"আ\"}}")!!
+        assertTrue(old.avroChoices.isEmpty())
+    }
 }

@@ -50,7 +50,8 @@ object LearnedWordsAutoBackup {
                     LearnedWordsBackup.restore(
                         backup,
                         BornoSuggestionChoiceRepository.getInstance(context),
-                        UserDictionaryRepository.getInstance(context)
+                        UserDictionaryRepository.getInstance(context),
+                        BornoSuggestionChoiceRepository.getAvroInstance(context)
                     )
                 }
             }
@@ -86,7 +87,8 @@ object LearnedWordsAutoBackup {
             val folder = folder(context) ?: return@withLock
             val backup = LearnedWordsBackup.capture(
                 BornoSuggestionChoiceRepository.getInstance(context),
-                UserDictionaryRepository.getInstance(context)
+                UserDictionaryRepository.getInstance(context),
+                BornoSuggestionChoiceRepository.getAvroInstance(context)
             )
             // Never replace a saved file with an empty one.
             if (backup.isEmpty) return@withLock

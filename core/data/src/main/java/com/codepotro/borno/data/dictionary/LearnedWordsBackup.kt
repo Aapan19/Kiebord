@@ -16,15 +16,17 @@ data class LearnedWordsBackup(
     val format: String = FORMAT,
     val version: Int = 1,
     val choices: Map<String, String> = emptyMap(),
+    /** Remembered choices of the Avro layout (added later; older files lack it). */
+    val avroChoices: Map<String, String> = emptyMap(),
     val usage: LearnedUsage = LearnedUsage()
 ) {
     val isEmpty: Boolean
-        get() = choices.isEmpty() && usage.words.isEmpty() &&
+        get() = choices.isEmpty() && avroChoices.isEmpty() && usage.words.isEmpty() &&
             usage.bigrams.isEmpty() && usage.gestures.isEmpty()
 
     /** Number of distinct items, for messages shown to the user. */
     val itemCount: Int
-        get() = choices.size + (usage.words.keys + usage.gestures.keys).size
+        get() = choices.size + avroChoices.size + (usage.words.keys + usage.gestures.keys).size
 
     fun encode(): String = json.encodeToString(serializer(), this)
 
@@ -48,19 +50,26 @@ data class LearnedWordsBackup(
 
         suspend fun capture(
             choiceRepo: BornoSuggestionChoiceRepository,
-            usageRepo: UserDictionaryRepository
+            usageRepo: UserDictionaryRepository,
+            avroChoiceRepo: BornoSuggestionChoiceRepository? = null
         ): LearnedWordsBackup {
             usageRepo.awaitLoaded()
-            return LearnedWordsBackup(choices = choiceRepo.snapshot(), usage = usageRepo.snapshot())
+            return LearnedWordsBackup(
+                choices = choiceRepo.snapshot(),
+                avroChoices = avroChoiceRepo?.snapshot() ?: emptyMap(),
+                usage = usageRepo.snapshot()
+            )
         }
 
         suspend fun restore(
             backup: LearnedWordsBackup,
             choiceRepo: BornoSuggestionChoiceRepository,
-            usageRepo: UserDictionaryRepository
+            usageRepo: UserDictionaryRepository,
+            avroChoiceRepo: BornoSuggestionChoiceRepository? = null
         ) {
             usageRepo.awaitLoaded()
             choiceRepo.merge(backup.choices)
+            avroChoiceRepo?.merge(backup.avroChoices)
             usageRepo.merge(backup.usage)
         }
     }
