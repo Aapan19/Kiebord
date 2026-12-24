@@ -438,7 +438,7 @@ private fun ApiEngineCard(info: ApiKeyInfo, settings: TranslatorSettings) {
                 onValueChange = { v ->
                     keys[index] = v
                     statuses[index] = ""
-                    settings.setApiKeys(engine, keys.toList())
+                    if (!settings.setApiKeys(engine, keys.toList())) statuses[index] = "✗ Secure storage is unavailable on this phone, so the key was not saved"
                 },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,

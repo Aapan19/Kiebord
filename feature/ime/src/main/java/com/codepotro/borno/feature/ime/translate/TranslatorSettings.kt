@@ -34,14 +34,17 @@ class TranslatorSettings private constructor(private val prefs: SharedPreference
         val plain = KeyVault.decrypt(stored)
         // Keys saved by an older version are plain text: read them, then store them encrypted.
         if (stored.isNotEmpty() && !KeyVault.isEncrypted(stored) && plain.isNotEmpty()) {
-            prefs.edit().putString(KEY_PREFIX + engine.id, KeyVault.encrypt(plain)).apply()
+            KeyVault.encrypt(plain)?.let { prefs.edit().putString(KEY_PREFIX + engine.id, it).apply() }
         }
         return plain.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
     }
 
-    fun setApiKeys(engine: TranslatorEngine, keys: List<String>) {
+    /** Returns false (and saves nothing) if the phone's secure storage cannot encrypt the keys. */
+    fun setApiKeys(engine: TranslatorEngine, keys: List<String>): Boolean {
         val joined = keys.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
-        prefs.edit().putString(KEY_PREFIX + engine.id, KeyVault.encrypt(joined)).apply()
+        val enc = KeyVault.encrypt(joined) ?: return false
+        prefs.edit().putString(KEY_PREFIX + engine.id, enc).apply()
+        return true
     }
 
     fun hasKey(engine: TranslatorEngine): Boolean = apiKeys(engine).isNotEmpty()
