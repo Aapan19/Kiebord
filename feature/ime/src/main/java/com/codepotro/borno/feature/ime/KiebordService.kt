@@ -262,12 +262,16 @@ class KiebordService : InputMethodService() {
 
     private val multilingualState = MultilingualState()
 
-    /** The বর্ণ ফোনেটিক layout, where English/Bangla mixing (Multilingual Typing) works. */
+    /** The বর্ণ ফোনেটিক layout (smart phonetic suggestions apply only here). */
     private fun isBornoFamilyLayout(id: String): Boolean =
         id == KiebordPreferences.LAYOUT_BN_BORNO
 
+    /** Multilingual Typing works in বর্ণ ফোনেটিক and Avro (অভ্র). */
+    private fun isMultilingualLayout(id: String): Boolean =
+        isBornoFamilyLayout(id) || id == KiebordPreferences.LAYOUT_BN_AVRO
+
     private fun isMultilingualActive(): Boolean =
-        preferencesState.multilingualTyping && isBornoFamilyLayout(activeLayout.id)
+        preferencesState.multilingualTyping && isMultilingualLayout(activeLayout.id)
 
     private fun isTypingEnglishInBorno(): Boolean =
         isMultilingualActive() && multilingualState.isEnglish
@@ -3962,7 +3966,7 @@ class KiebordService : InputMethodService() {
         }
 
         if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled &&
-            !(isBornoFamilyLayout(activeLayout.id) && candidate.isEnglishCandidate) &&
+            !(isMultilingualLayout(activeLayout.id) && candidate.isEnglishCandidate) &&
             candidateText.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
         ) {
             val prevWord = getPrecedingWord(excludeComposing = true)
@@ -4281,7 +4285,7 @@ class KiebordService : InputMethodService() {
                 val list = mutableListOf<SuggestionCandidate>()
 
                 // Multilingual Typing: the English and Bangla spellings are offered together.
-                val isBornoLayout = isBornoFamilyLayout(activeLayout.id) && preferencesState.multilingualTyping
+                val isBornoLayout = isMultilingualLayout(activeLayout.id) && preferencesState.multilingualTyping
                 val isBornoRememberedChoice = preferencesState.bornoRememberSuggestionChoice &&
                         activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
                         bornoSuggestionChoiceRepo.hasChoice(raw)
