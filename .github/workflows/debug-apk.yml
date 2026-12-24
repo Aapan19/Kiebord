@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - release-1.1.0
       - fix-repo-fallback-and-key-storage
       - feature/avro-learn-multilingual
       - feature/swadhin-rename

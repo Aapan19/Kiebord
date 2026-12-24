@@ -21,7 +21,7 @@ object OnlineTranslators {
     private const val GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
     fun defaultModel(engine: TranslatorEngine): String = when (engine) {
-        TranslatorEngine.GEMINI -> "gemini-flash-latest"
+        TranslatorEngine.GEMINI -> "gemini-flash-lite-latest"
         TranslatorEngine.GROQ -> "openai/gpt-oss-20b"
         TranslatorEngine.OPENROUTER -> "openrouter/free"
         TranslatorEngine.CHATGPT -> "gpt-4o-mini"
@@ -31,7 +31,7 @@ object OnlineTranslators {
 
     /** A few good starting choices. "Fetch" in the settings screen asks the engine for its real, current list. */
     fun suggestedModels(engine: TranslatorEngine): List<String> = when (engine) {
-        TranslatorEngine.GEMINI -> listOf("gemini-flash-latest", "gemini-flash-lite-latest")
+        TranslatorEngine.GEMINI -> listOf("gemini-flash-lite-latest", "gemini-flash-latest")
         TranslatorEngine.GROQ -> listOf("openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant")
         TranslatorEngine.CHATGPT -> listOf("gpt-4o-mini", "gpt-4.1-mini", "gpt-4o")
         TranslatorEngine.GROK -> listOf("grok-3-mini", "grok-3")
