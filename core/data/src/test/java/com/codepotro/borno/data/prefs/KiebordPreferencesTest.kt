@@ -44,12 +44,12 @@ class KiebordPreferencesTest {
     }
 
     @Test
-    fun testBornoRememberSuggestionChoiceDefaultAndMutation() {
+    fun testSwadhinRememberSuggestionChoiceDefaultAndMutation() {
         val prefs = KiebordPreferences()
-        assertEquals(true, prefs.bornoRememberSuggestionChoice)
+        assertEquals(true, prefs.swadhinRememberSuggestionChoice)
 
-        val enabledPrefs = prefs.copy(bornoRememberSuggestionChoice = true)
-        assertEquals(true, enabledPrefs.bornoRememberSuggestionChoice)
+        val enabledPrefs = prefs.copy(swadhinRememberSuggestionChoice = true)
+        assertEquals(true, enabledPrefs.swadhinRememberSuggestionChoice)
     }
 
     @Test
@@ -114,7 +114,7 @@ class KiebordPreferencesTest {
         val bnDisabled = prefs.copy(autoSpaceAfterSuggestionDisabledLanguages = setOf("bn"))
         assertEquals(true, bnDisabled.isAutoSpaceAfterSuggestionEnabled("en"))
         assertEquals(false, bnDisabled.isAutoSpaceAfterSuggestionEnabled("bn"))
-        assertEquals(false, bnDisabled.isAutoSpaceAfterSuggestionEnabled("bn_borno"))
+        assertEquals(false, bnDisabled.isAutoSpaceAfterSuggestionEnabled("bn_swadhin"))
         assertEquals(true, bnDisabled.isAutoSpaceAfterSuggestionEnabled("tr"))
 
         val masterDisabled = bnDisabled.copy(autoSpaceAfterSuggestion = false)

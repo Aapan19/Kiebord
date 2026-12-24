@@ -13,7 +13,7 @@ class PredefinedLayoutsTest {
     fun testLayoutDisplayNames() {
         assertEquals("English", PredefinedLayouts.displayName("en_qwerty"))
         assertEquals("জাতীয় (BSTI)", PredefinedLayouts.displayName("bn_national"))
-        assertEquals("বর্ণ ফোনেটিক", PredefinedLayouts.displayName("bn_borno"))
+        assertEquals("বর্ণ ফোনেটিক", PredefinedLayouts.displayName("bn_swadhin"))
         assertEquals("অভ্র", PredefinedLayouts.displayName("bn_avro"))
         assertEquals("প্রভাত", PredefinedLayouts.displayName("bn_probhat"))
         assertEquals("Arabic", PredefinedLayouts.displayName("ar_arabic"))
@@ -423,10 +423,10 @@ class PredefinedLayoutsTest {
         assertTrue(customSym.isSymbolsLayout())
 
         // Borno Phonetic defines its own symbolsLayout with Bangla numbers in row 0 and ৳ currency symbol
-        val borno = PredefinedLayouts.BengaliBorno
+        val borno = PredefinedLayouts.BengaliSwadhin
         org.junit.Assert.assertNotNull(borno.effectiveSymbolsLayout())
         val bornoSym = borno.effectiveSymbolsLayout()!!
-        assertEquals("bn_borno_symbols", bornoSym.id)
+        assertEquals("bn_swadhin_symbols", bornoSym.id)
         assertTrue(bornoSym.isSymbolsLayout())
         assertEquals(listOf("১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "০"), bornoSym.rows[0].keys.map { it.label })
         assertEquals("৳", bornoSym.rows[1].keys[2].label)
@@ -436,7 +436,7 @@ class PredefinedLayoutsTest {
         val avro = PredefinedLayouts.BengaliAvro
         org.junit.Assert.assertNotNull(avro.effectiveSymbolsLayout())
         val avroSym = avro.effectiveSymbolsLayout()!!
-        assertEquals("bn_borno_symbols", avroSym.id)
+        assertEquals("bn_swadhin_symbols", avroSym.id)
         assertEquals(listOf("১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "০"), avroSym.rows[0].keys.map { it.label })
         assertEquals("৳", avroSym.rows[1].keys[2].label)
 
@@ -447,7 +447,7 @@ class PredefinedLayoutsTest {
 
         val customBn = com.codepotro.borno.common.model.KeyboardLayoutDef(id = "custom_bn", name = "Custom Bn", language = "bn")
         org.junit.Assert.assertNull(customBn.effectiveSymbolsLayout())
-        assertEquals("bn_borno_symbols", PredefinedLayouts.resolveSymbolsLayout(customBn).id)
+        assertEquals("bn_swadhin_symbols", PredefinedLayouts.resolveSymbolsLayout(customBn).id)
     }
 
     @Test
@@ -910,7 +910,7 @@ class PredefinedLayoutsTest {
         assertTrue(PredefinedLayouts.isNumberLayout("num_phone"))
         assertTrue(PredefinedLayouts.isNumberLayout("num_password"))
         org.junit.Assert.assertFalse(PredefinedLayouts.isNumberLayout("en_qwerty"))
-        org.junit.Assert.assertFalse(PredefinedLayouts.isNumberLayout("bn_borno"))
+        org.junit.Assert.assertFalse(PredefinedLayouts.isNumberLayout("bn_swadhin"))
 
         // Resolver tests
         assertEquals(
@@ -1117,6 +1117,7 @@ class PredefinedLayoutsTest {
         assertEquals("m17n", layout.processor)
         assertEquals("bn-khipro.classic.mim", layout.rules)
         assertEquals("bn_borno", layout.gestureMode)
+        assertEquals("bn_swadhin", layout.effectiveGestureMode)
         assertEquals("Compositional Layout", layout.description)
         assertEquals(listOf("NoAutoCapitalization", "NoRemoveSpaceBeforePunctuation"), layout.flags)
         assertTrue("khipro must have NoAutoCapitalization flag", layout.hasFlag("NoAutoCapitalization"))
@@ -1385,7 +1386,7 @@ class PredefinedLayoutsTest {
 
     @Test
     fun testBanglaPhoneticAndSymbolsPrioritization() {
-        val borno = PredefinedLayouts.BengaliBorno
+        val borno = PredefinedLayouts.BengaliSwadhin
         val avro = PredefinedLayouts.BengaliAvro
 
         val expectedBnDigits = listOf("১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "০")
@@ -1647,7 +1648,7 @@ class PredefinedLayoutsTest {
     @Test
     fun testLayoutShiftKeySupport() {
         assertTrue(PredefinedLayouts.EnglishQwerty.hasShiftKey())
-        assertTrue(PredefinedLayouts.BengaliBorno.hasShiftKey())
+        assertTrue(PredefinedLayouts.BengaliSwadhin.hasShiftKey())
         assertTrue(PredefinedLayouts.BengaliAvro.hasShiftKey())
         assertTrue(PredefinedLayouts.BengaliProbhat.hasShiftKey())
         assertTrue(PredefinedLayouts.BengaliNational.hasShiftKey())
@@ -1705,7 +1706,7 @@ class PredefinedLayoutsTest {
         assertEquals(qwerty.rows[3], rowsWithNumRow[3])
 
         for (other in listOf(
-            PredefinedLayouts.BengaliBorno,
+            PredefinedLayouts.BengaliSwadhin,
             PredefinedLayouts.BengaliAvro,
             PredefinedLayouts.BengaliNational,
             PredefinedLayouts.BengaliProbhat,

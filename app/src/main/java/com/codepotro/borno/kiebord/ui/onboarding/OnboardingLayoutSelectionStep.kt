@@ -72,8 +72,8 @@ fun OnboardingLayoutSelectionStep(
                 subtitle = "Standard Latin layout with gesture typing"
             ),
             LayoutOption(
-                id = KiebordPreferences.LAYOUT_BN_BORNO,
-                title = "Borno+",
+                id = KiebordPreferences.LAYOUT_BN_SWADHIN,
+                title = "স্বাধীন",
                 subtitle = "Smart transliteration: type 'ami' -> 'আমি'"
             ),
             LayoutOption(

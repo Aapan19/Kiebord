@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/swadhin-rename
       - feature/borno-plus-step6
       - feature/borno-plus-step5
       - feature/borno-plus-step3
@@ -78,10 +79,10 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Run Borno+ dictionary and phonetic unit tests
+      - name: Run Swadhin dictionary and phonetic unit tests
         run: >-
           ./gradlew :feature:ime:testDebugUnitTest
-          --tests "com.codepotro.borno.feature.ime.translit.BornoLexiconTest"
+          --tests "com.codepotro.borno.feature.ime.translit.SwadhinLexiconTest"
           --tests "com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrectTest"
           --tests "com.codepotro.borno.feature.ime.translit.MultilingualStateTest"
           --tests "com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManagerTest"
@@ -92,7 +93,7 @@ jobs:
           ./gradlew :core:data:testDebugUnitTest
           --tests "com.codepotro.borno.data.prefs.KiebordPreferencesTest"
           --tests "com.codepotro.borno.data.dictionary.LearnedWordsBackupTest"
-          --tests "com.codepotro.borno.data.dictionary.BornoSuggestionChoiceRepositoryTest"
+          --tests "com.codepotro.borno.data.dictionary.SwadhinSuggestionChoiceRepositoryTest"
           --no-daemon
 
       - name: Compile Medium and Lite editions

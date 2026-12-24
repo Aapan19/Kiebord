@@ -28,8 +28,8 @@ open class GenericTransliterationManager(
     var isAutoCorrectEnabled: Boolean = true
 ) : TransliterationManager {
     var suggestionChoiceProvider: ((raw: String) -> String?)? = null
-    /** Borno+ only: the first word of the keyboard's candidate order for [raw]. */
-    var bornoPrimaryProvider: ((raw: String) -> String?)? = null
+    /** Swadhin only: the first word of the keyboard's candidate order for [raw]. */
+    var swadhinPrimaryProvider: ((raw: String) -> String?)? = null
     /** When this returns true the typed English letters are kept as they are. */
     var keepRawProvider: (() -> Boolean)? = null
     protected val buffer = StringBuilder()
@@ -40,10 +40,10 @@ open class GenericTransliterationManager(
         get() = buffer.isNotEmpty()
 
     val isAutoCorrected: Boolean
-        get() = isAutoCorrectEnabled && (layoutId == "bn_borno" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro") &&
+        get() = isAutoCorrectEnabled && (layoutId == "bn_swadhin" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro") &&
                 buffer.isNotEmpty() &&
                 (PhoneticAutoCorrect.lookup(buffer.toString()) != null ||
-                        (layoutId == "bn_borno" && PhoneticAutoCorrect.lookupBornoAlias(buffer.toString()) != null))
+                        (layoutId == "bn_swadhin" && PhoneticAutoCorrect.lookupSwadhinAlias(buffer.toString()) != null))
 
     protected fun resolveTransliteration(raw: String): String =
         if (keepRawProvider?.invoke() == true) raw else transliterationFor(raw)
@@ -51,36 +51,36 @@ open class GenericTransliterationManager(
     /** The Bengali result for [raw], even while raw English is being kept. */
     fun transliterationFor(raw: String): String {
         if (raw.isEmpty()) return ""
-        if (layoutId == "bn_borno") {
-            bornoPrimaryProvider?.invoke(raw)?.takeIf { it.isNotEmpty() }?.let { return it }
+        if (layoutId == "bn_swadhin") {
+            swadhinPrimaryProvider?.invoke(raw)?.takeIf { it.isNotEmpty() }?.let { return it }
         }
         val customChoice = suggestionChoiceProvider?.invoke(raw)
         if (!customChoice.isNullOrEmpty()) {
             return customChoice
         }
-        // Keep manually curated Borno+ corrections ahead of broad dictionary
+        // Keep manually curated Swadhin corrections ahead of broad dictionary
         // matches when the two disagree (for example, kono -> কোনো).
-        if (isAutoCorrectEnabled && layoutId == "bn_borno") {
-            PhoneticAutoCorrect.lookupBornoAlias(raw)?.let { return it }
+        if (isAutoCorrectEnabled && layoutId == "bn_swadhin") {
+            PhoneticAutoCorrect.lookupSwadhinAlias(raw)?.let { return it }
         }
-        // Exact Borno+ dictionary words take priority over generated phonetics.
+        // Exact Swadhin dictionary words take priority over generated phonetics.
         // This dictionary remains active even when optional auto-correction is disabled.
-        if (layoutId == "bn_borno") {
-            BornoLexicon.primary(raw)?.let { return it }
+        if (layoutId == "bn_swadhin") {
+            SwadhinLexicon.primary(raw)?.let { return it }
         }
         if (!NativeEngine.isAvailable()) return raw
         val engine = engineTransliterationFor(raw)
-        // Borno+ only: for spellings without a word-list entry, prefer a verified real word
+        // Swadhin only: for spellings without a word-list entry, prefer a verified real word
         // (e.g. ekhonoi -> এখনই, BNP -> বিএনপি). Unverified guesses are never promoted.
-        if (layoutId == "bn_borno") {
-            BornoSmartMatch.resolve(raw, engine).primary?.let { return it }
+        if (layoutId == "bn_swadhin") {
+            SwadhinSmartMatch.resolve(raw, engine).primary?.let { return it }
         }
         return engine
     }
 
-    /** The engine's own result for [raw], before any Borno+ word-list or smart-match help. */
+    /** The engine's own result for [raw], before any Swadhin word-list or smart-match help. */
     fun engineTransliterationFor(raw: String): String {
-        val target = if (isAutoCorrectEnabled && (layoutId == "bn_borno" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro")) {
+        val target = if (isAutoCorrectEnabled && (layoutId == "bn_swadhin" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro")) {
             PhoneticAutoCorrect.lookup(raw) ?: raw
         } else {
             raw
@@ -183,10 +183,10 @@ open class GenericTransliterationManager(
 /**
  * Borno phonetic transliteration manager.
  */
-class BornoTransliterationManager(
+class SwadhinTransliterationManager(
     inputConnectionProvider: () -> InputConnection?,
     isAutoCorrectEnabled: Boolean = true
-) : GenericTransliterationManager("bn_borno", inputConnectionProvider, isAutoCorrectEnabled)
+) : GenericTransliterationManager("bn_swadhin", inputConnectionProvider, isAutoCorrectEnabled)
 
 /**
  * M17n rule-based input manager.
@@ -277,7 +277,7 @@ object TransliterationManagerFactory {
             phoneticLayoutCache[layoutId] = res
             res
         } else {
-            layoutId == "bn_borno" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro"
+            layoutId == "bn_swadhin" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro"
         }
     }
 

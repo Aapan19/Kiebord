@@ -45,6 +45,7 @@ class KiebordPreferencesRepository private constructor(
         migrateLegacyFilesSyncIfUnlocked()
         PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            migrations = listOf(SwadhinRenameMigration),
             scope = repoScope,
             produceFile = { dataStoreFile }
         )
@@ -212,7 +213,7 @@ class KiebordPreferencesRepository private constructor(
         val ANIMATIONS_ENABLED = booleanPreferencesKey("pref_animations_enabled")
         val BENGALI_SMART_PHONETIC = booleanPreferencesKey("pref_bengali_smart_phonetic")
         val BENGALI_SHOW_RAW_INPUT_CANDIDATE = booleanPreferencesKey("pref_bengali_show_raw_input_candidate")
-        val BORNO_REMEMBER_SUGGESTION_CHOICE = booleanPreferencesKey("pref_borno_remember_suggestion_choice")
+        val SWADHIN_REMEMBER_SUGGESTION_CHOICE = booleanPreferencesKey("pref_swadhin_remember_suggestion_choice")
         val LEARNED_WORDS_ENABLED = booleanPreferencesKey("pref_learned_words_enabled")
         val LEARNED_WORDS_MIN_OCCURRENCES = intPreferencesKey("pref_learned_words_min_occurrences")
         val GESTURE_TYPING_ENABLED = booleanPreferencesKey("pref_gesture_typing_enabled")
@@ -309,13 +310,15 @@ class KiebordPreferencesRepository private constructor(
                 volumeKeyGesturesEnabled = prefs[PreferencesKeys.VOLUME_KEY_GESTURES_ENABLED] ?: false,
                 volumeKeyGestureAction = prefs[PreferencesKeys.VOLUME_KEY_GESTURE_ACTION] ?: KiebordPreferences.VOLUME_ACTION_MOVE_CURSOR,
 
-                primaryLayoutId = prefs[PreferencesKeys.PRIMARY_LAYOUT_ID] ?: KiebordPreferences.LAYOUT_EN_QWERTY,
+                primaryLayoutId = com.codepotro.borno.common.model.LegacyLayoutIds.canonical(prefs[PreferencesKeys.PRIMARY_LAYOUT_ID] ?: KiebordPreferences.LAYOUT_EN_QWERTY),
                 enabledLayoutIds = run {
-                    val rawSet = prefs[PreferencesKeys.ENABLED_LAYOUT_IDS] ?: linkedSetOf(
+                    val rawSet = com.codepotro.borno.common.model.LegacyLayoutIds.canonicalAll(prefs[PreferencesKeys.ENABLED_LAYOUT_IDS] ?: linkedSetOf(
                         KiebordPreferences.LAYOUT_EN_QWERTY,
-                        KiebordPreferences.LAYOUT_BN_BORNO
-                    )
-                    val orderRaw = prefs[PreferencesKeys.ENABLED_LAYOUT_ORDER]
+                        KiebordPreferences.LAYOUT_BN_SWADHIN
+                    ))
+                    val orderRaw = prefs[PreferencesKeys.ENABLED_LAYOUT_ORDER]?.let { raw ->
+                        raw.split(",").joinToString(",") { com.codepotro.borno.common.model.LegacyLayoutIds.canonical(it.trim()) }
+                    }
                     if (!orderRaw.isNullOrBlank()) {
                         val ordered = orderRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() && it in rawSet }
                         val remaining = rawSet.filter { it !in ordered }
@@ -332,7 +335,7 @@ class KiebordPreferencesRepository private constructor(
                 animationsEnabled = prefs[PreferencesKeys.ANIMATIONS_ENABLED] ?: true,
                 bengaliSmartPhonetic = prefs[PreferencesKeys.BENGALI_SMART_PHONETIC] ?: true,
                 bengaliShowRawInputCandidate = prefs[PreferencesKeys.BENGALI_SHOW_RAW_INPUT_CANDIDATE] ?: true,
-                bornoRememberSuggestionChoice = prefs[PreferencesKeys.BORNO_REMEMBER_SUGGESTION_CHOICE] ?: true,
+                swadhinRememberSuggestionChoice = prefs[PreferencesKeys.SWADHIN_REMEMBER_SUGGESTION_CHOICE] ?: true,
                 learnedWordsEnabled = prefs[PreferencesKeys.LEARNED_WORDS_ENABLED] ?: true,
                 learnedWordsMinOccurrences = (prefs[PreferencesKeys.LEARNED_WORDS_MIN_OCCURRENCES]
                     ?: KiebordPreferences.DEFAULT_LEARNED_WORDS_MIN_OCCURRENCES)
@@ -585,7 +588,7 @@ class KiebordPreferencesRepository private constructor(
             prefs[PreferencesKeys.PRIMARY_LAYOUT_ID] = layoutId
             val currentEnabled = prefs[PreferencesKeys.ENABLED_LAYOUT_IDS] ?: linkedSetOf(
                 KiebordPreferences.LAYOUT_EN_QWERTY,
-                KiebordPreferences.LAYOUT_BN_BORNO
+                KiebordPreferences.LAYOUT_BN_SWADHIN
             )
             if (!currentEnabled.contains(layoutId)) {
                 prefs[PreferencesKeys.ENABLED_LAYOUT_IDS] = currentEnabled + layoutId
@@ -597,7 +600,7 @@ class KiebordPreferencesRepository private constructor(
         context.kiebordDataStore.edit { prefs ->
             val currentEnabled = (prefs[PreferencesKeys.ENABLED_LAYOUT_IDS] ?: linkedSetOf(
                 KiebordPreferences.LAYOUT_EN_QWERTY,
-                KiebordPreferences.LAYOUT_BN_BORNO
+                KiebordPreferences.LAYOUT_BN_SWADHIN
             )).toMutableSet()
 
             if (enabled) {
@@ -643,7 +646,7 @@ class KiebordPreferencesRepository private constructor(
         context.kiebordDataStore.edit { prefs ->
             val currentEnabled = (prefs[PreferencesKeys.ENABLED_LAYOUT_IDS] ?: linkedSetOf(
                 KiebordPreferences.LAYOUT_EN_QWERTY,
-                KiebordPreferences.LAYOUT_BN_BORNO
+                KiebordPreferences.LAYOUT_BN_SWADHIN
             )).toMutableSet()
 
             val changed = currentEnabled.removeAll(toRemove)
@@ -674,7 +677,7 @@ class KiebordPreferencesRepository private constructor(
         }
         try {
             val runtimePrefs = context.getSharedPreferences("kiebord_runtime", Context.MODE_PRIVATE)
-            val lastActive = runtimePrefs.getString("last_active_layout_id", null)
+            val lastActive = com.codepotro.borno.common.model.LegacyLayoutIds.canonicalOrNull(runtimePrefs.getString("last_active_layout_id", null))
             if (lastActive != null && lastActive in toRemove) {
                 runtimePrefs.edit().remove("last_active_layout_id").apply()
             }
@@ -710,8 +713,8 @@ class KiebordPreferencesRepository private constructor(
         context.kiebordDataStore.edit { it[PreferencesKeys.BENGALI_SHOW_RAW_INPUT_CANDIDATE] = enabled }
     }
 
-    suspend fun updateBornoRememberSuggestionChoice(enabled: Boolean) {
-        context.kiebordDataStore.edit { it[PreferencesKeys.BORNO_REMEMBER_SUGGESTION_CHOICE] = enabled }
+    suspend fun updateSwadhinRememberSuggestionChoice(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SWADHIN_REMEMBER_SUGGESTION_CHOICE] = enabled }
     }
 
     suspend fun updateLearnedWordsEnabled(enabled: Boolean) {

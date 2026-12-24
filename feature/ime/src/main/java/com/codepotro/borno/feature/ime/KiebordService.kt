@@ -45,7 +45,7 @@ import com.codepotro.borno.common.model.KeyDef
 import com.codepotro.borno.common.model.KeyType
 import com.codepotro.borno.common.model.KeyboardLayoutDef
 import com.codepotro.borno.common.model.ShiftState
-import com.codepotro.borno.data.dictionary.BornoSuggestionChoiceRepository
+import com.codepotro.borno.data.dictionary.SwadhinSuggestionChoiceRepository
 import com.codepotro.borno.data.dictionary.LearnedWordsAutoBackup
 import com.codepotro.borno.data.dictionary.PersonalDictionaryRepository
 import com.codepotro.borno.data.dictionary.UserDictionaryRepository
@@ -61,11 +61,11 @@ import com.codepotro.borno.feature.ime.hardware.HardwareKeyboardDetector
 import com.codepotro.borno.feature.ime.ui.hardware.HardwareKeyboardBar
 import com.codepotro.borno.feature.ime.lifecycle.KeyboardViewLifecycleOwner
 import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
-import com.codepotro.borno.feature.ime.translit.BornoTransliterationManager
+import com.codepotro.borno.feature.ime.translit.SwadhinTransliterationManager
 import com.codepotro.borno.feature.ime.translit.MultilingualState
-import com.codepotro.borno.feature.ime.translit.BornoLexicon
-import com.codepotro.borno.feature.ime.translit.BornoSmartMatch
-import com.codepotro.borno.feature.ime.translit.BornoSmartMatchCore
+import com.codepotro.borno.feature.ime.translit.SwadhinLexicon
+import com.codepotro.borno.feature.ime.translit.SwadhinSmartMatch
+import com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCore
 import com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrect
 import com.codepotro.borno.feature.ime.translit.GenericTransliterationManager
 import com.codepotro.borno.feature.ime.translit.TransliterationManager
@@ -114,7 +114,7 @@ class KiebordService : InputMethodService() {
 
     private val lifecycleOwner = KeyboardViewLifecycleOwner()
     private var transliterationManager: TransliterationManager =
-        TransliterationManagerFactory.create("bn_borno", preferencesState.phoneticAutoCorrect) { currentInputConnection }
+        TransliterationManagerFactory.create("bn_swadhin", preferencesState.phoneticAutoCorrect) { currentInputConnection }
     private val composingBuffer = StringBuilder()
     private var composingCursorOffset: Int = 0
     private var composingStartOffset: Int = -1
@@ -150,7 +150,7 @@ class KiebordService : InputMethodService() {
     }
 
     private fun isPhoneticLayout(layout: KeyboardLayoutDef = activeLayout): Boolean {
-        return layout.id == KiebordPreferences.LAYOUT_BN_BORNO ||
+        return layout.id == KiebordPreferences.LAYOUT_BN_SWADHIN ||
                 layout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC ||
                 layout.id == KiebordPreferences.LAYOUT_BN_AVRO
     }
@@ -268,9 +268,9 @@ class KiebordService : InputMethodService() {
 
     private val multilingualState = MultilingualState()
 
-    /** Borno+ and the original বর্ণ ফোনেটিক share keys, English/Bangla mixing and the phonetic suggestion strip. */
+    /** Swadhin and the original বর্ণ ফোনেটিক share keys, English/Bangla mixing and the phonetic suggestion strip. */
     private fun isBornoFamilyLayout(id: String): Boolean =
-        id == KiebordPreferences.LAYOUT_BN_BORNO || id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC
+        id == KiebordPreferences.LAYOUT_BN_SWADHIN || id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC
 
     private fun isMultilingualActive(): Boolean =
         preferencesState.multilingualTyping && isBornoFamilyLayout(activeLayout.id)
@@ -292,14 +292,14 @@ class KiebordService : InputMethodService() {
         }
         (transliterationManager as? GenericTransliterationManager)?.let { mgr ->
             mgr.keepRawProvider = { isTypingEnglishInBorno() }
-            mgr.bornoPrimaryProvider = { raw ->
-                if (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO && ::userDictionaryRepo.isInitialized &&
-                    ::personalDictionaryRepo.isInitialized && ::bornoSuggestionChoiceRepo.isInitialized
-                ) bornoPlusOrderedWords(raw).firstOrNull() else null
+            mgr.swadhinPrimaryProvider = { raw ->
+                if (activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN && ::userDictionaryRepo.isInitialized &&
+                    ::personalDictionaryRepo.isInitialized && ::swadhinSuggestionChoiceRepo.isInitialized
+                ) swadhinOrderedWords(raw).firstOrNull() else null
             }
             mgr.suggestionChoiceProvider = { raw ->
-                if (::bornoSuggestionChoiceRepo.isInitialized && ::phoneticSuggestionChoiceRepo.isInitialized &&
-                    preferencesState.bornoRememberSuggestionChoice
+                if (::swadhinSuggestionChoiceRepo.isInitialized && ::phoneticSuggestionChoiceRepo.isInitialized &&
+                    preferencesState.swadhinRememberSuggestionChoice
                 ) {
                     choiceRepoForActiveLayout()?.getChoice(raw)
                 } else null
@@ -330,13 +330,13 @@ class KiebordService : InputMethodService() {
         clipboardManager.syncFromSystemClipboard(this, forceNotify = true)
     }
     private lateinit var userDictionaryRepo: UserDictionaryRepository
-    private lateinit var bornoSuggestionChoiceRepo: BornoSuggestionChoiceRepository
-    /** Remembered choices of the original বর্ণ ফোনেটিক layout, kept apart from Borno+. */
-    private lateinit var phoneticSuggestionChoiceRepo: BornoSuggestionChoiceRepository
+    private lateinit var swadhinSuggestionChoiceRepo: SwadhinSuggestionChoiceRepository
+    /** Remembered choices of the original বর্ণ ফোনেটিক layout, kept apart from Swadhin. */
+    private lateinit var phoneticSuggestionChoiceRepo: SwadhinSuggestionChoiceRepository
 
-    /** The choice store of the active layout: Borno+ and the original বর্ণ ফোনেটিক each have their own. */
-    private fun choiceRepoForActiveLayout(): BornoSuggestionChoiceRepository? = when (activeLayout.id) {
-        KiebordPreferences.LAYOUT_BN_BORNO -> bornoSuggestionChoiceRepo
+    /** The choice store of the active layout: Swadhin and the original বর্ণ ফোনেটিক each have their own. */
+    private fun choiceRepoForActiveLayout(): SwadhinSuggestionChoiceRepository? = when (activeLayout.id) {
+        KiebordPreferences.LAYOUT_BN_SWADHIN -> swadhinSuggestionChoiceRepo
         KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC -> phoneticSuggestionChoiceRepo
         else -> null
     }
@@ -581,8 +581,8 @@ class KiebordService : InputMethodService() {
         clipboardManager.syncFromSystemClipboard(this)
         clipboardManager.screenshotWatcher()?.start()
         userDictionaryRepo = UserDictionaryRepository.getInstance(this)
-        bornoSuggestionChoiceRepo = BornoSuggestionChoiceRepository.getInstance(this)
-        phoneticSuggestionChoiceRepo = BornoSuggestionChoiceRepository.getPhoneticInstance(this)
+        swadhinSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getInstance(this)
+        phoneticSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getPhoneticInstance(this)
         personalDictionaryRepo = PersonalDictionaryRepository.getInstance(this)
         voiceInputManager = VoiceInputManager(this).apply {
             onPartialResult = { text ->
@@ -618,6 +618,7 @@ class KiebordService : InputMethodService() {
         val cachedLayoutId = try {
             preferencesRepo.getRuntimePreferences()
                 .getString("last_active_layout_id", null)
+                ?.let { com.codepotro.borno.common.model.LegacyLayoutIds.canonical(it) }
         } catch (_: Exception) { null }
         if (cachedLayoutId != null) {
             primaryAlphaLayout = layoutRepo.getLayout(cachedLayoutId)
@@ -626,12 +627,12 @@ class KiebordService : InputMethodService() {
 
         ensureLayoutProcessorInitialized(primaryAlphaLayout)
 
-        // Load the larger Borno+ word dictionaries off the UI thread.
-        // They are isolated to the Borno+ transliteration path.
+        // Load the larger Swadhin word dictionaries off the UI thread.
+        // They are isolated to the Swadhin transliteration path.
         serviceScope.launch(Dispatchers.IO) {
-            if (BornoLexicon.initialize(this@KiebordService)) {
+            if (SwadhinLexicon.initialize(this@KiebordService)) {
                 kotlinx.coroutines.withContext(Dispatchers.Main) {
-                    if (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO) {
+                    if (activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN) {
                         (getTransliterationManager() as? GenericTransliterationManager)?.refreshComposing()
                         updateSuggestions()
                     }
@@ -1048,7 +1049,7 @@ class KiebordService : InputMethodService() {
                     onSetMapping = ::openPersonalDictionaryForMapping,
                     onUnlearnWord = { word ->
                         userDictionaryRepo.unlearnWord(word)
-                        val removedChoice = (choiceRepoForActiveLayout() ?: bornoSuggestionChoiceRepo).unlearnWord(word)
+                        val removedChoice = (choiceRepoForActiveLayout() ?: swadhinSuggestionChoiceRepo).unlearnWord(word)
                         if (removedChoice) {
                             val translitMgr = getTransliterationManager()
                             (translitMgr as? GenericTransliterationManager)?.refreshComposing()
@@ -1372,6 +1373,7 @@ class KiebordService : InputMethodService() {
         val cachedLayoutId = try {
             preferencesRepo.getRuntimePreferences()
                 .getString("last_active_layout_id", null)
+                ?.let { com.codepotro.borno.common.model.LegacyLayoutIds.canonical(it) }
         } catch (_: Exception) { null }
         val resolvedLayoutId = when {
             cachedLayoutId != null && cachedLayoutId in enabledIds -> cachedLayoutId
@@ -1838,7 +1840,7 @@ class KiebordService : InputMethodService() {
         }
     }
 
-    /** Which translator language a keyboard layout types in, e.g. "bn_borno" -> "bn". Null if unknown. */
+    /** Which translator language a keyboard layout types in, e.g. "bn_swadhin" -> "bn". Null if unknown. */
     private fun layoutLanguageCode(layoutId: String): String? {
         val langField = runCatching { layoutRepo.getLayout(layoutId).language }.getOrDefault("").lowercase()
         return com.codepotro.borno.feature.ime.translate.TranslatorLanguage.values().firstOrNull {
@@ -2705,9 +2707,9 @@ class KiebordService : InputMethodService() {
                 val translitMgr = getTransliterationManager()
                 if (translitMgr.isComposing) {
                     val raw = translitMgr.currentRawInput
-                    // Borno+ already put the personal dictionary in its candidate order, so the text box
+                    // Swadhin already put the personal dictionary in its candidate order, so the text box
                     // and the committed word are the same.
-                    val skipShortcut = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO && !isTypingEnglishInBorno()
+                    val skipShortcut = activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN && !isTypingEnglishInBorno()
                     val shortcutMatch = if (raw.isNotBlank() && !skipShortcut) {
                         personalDictionaryRepo.getShortcutMatches(raw, "bn").firstOrNull()?.word
                     } else null
@@ -3264,7 +3266,7 @@ class KiebordService : InputMethodService() {
     }
 
     private fun commitCharacterWithPunctuationHandling(ic: InputConnection, typed: String) {
-        // While typing English in Borno+, the Bangla full stop becomes "."
+        // While typing English in Swadhin, the Bangla full stop becomes "."
         val text = if (typed == "।" && isTypingEnglishInBorno()) "." else typed
         val inUrlOrCode = isUrlOrCodeField()
         val isAutoPunc = isAutoSpacePunctuation(text)
@@ -4204,12 +4206,12 @@ class KiebordService : InputMethodService() {
         }
         if (canLearnFromCurrentEditor() &&
             !candidate.isEnglishCandidate &&
-            preferencesState.bornoRememberSuggestionChoice &&
+            preferencesState.swadhinRememberSuggestionChoice &&
             choiceRepoForActiveLayout() != null &&
             translitMgr.isComposing
         ) {
             val raw = translitMgr.currentRawInput.trim()
-            if (raw.length > BornoSuggestionChoiceRepository.MIN_RAW_LENGTH && candidateText.isNotEmpty() && candidateText != raw) {
+            if (raw.length > SwadhinSuggestionChoiceRepository.MIN_RAW_LENGTH && candidateText.isNotEmpty() && candidateText != raw) {
                 choiceRepoForActiveLayout()?.recordChoice(raw, candidateText)
             }
         }
@@ -4262,11 +4264,11 @@ class KiebordService : InputMethodService() {
 
     private fun isEnglishLayout(layout: com.codepotro.borno.common.model.KeyboardLayoutDef = activeLayout): Boolean {
         if (isBanglaLayout(layout)) return false
-        return layout.language == "en" || layout.id.startsWith("en") || layout.gestureMode.equals("qwerty", ignoreCase = true)
+        return layout.language == "en" || layout.id.startsWith("en") || layout.effectiveGestureMode.equals("qwerty", ignoreCase = true)
     }
 
     private fun getGestureLanguage(layout: com.codepotro.borno.common.model.KeyboardLayoutDef = activeLayout): String {
-        val gestureModel = layout.gestureMode?.trim()?.lowercase()?.takeIf {
+        val gestureModel = layout.effectiveGestureMode?.trim()?.lowercase()?.takeIf {
             it.isNotEmpty() && it != "qwerty" && it != "spatial" && it != "direct"
         }
         return gestureModel ?: when {
@@ -4279,7 +4281,7 @@ class KiebordService : InputMethodService() {
     private fun isQwertyBasedLayout(layoutId: String): Boolean {
         val layout = if (layoutId == activeLayout.id) activeLayout else layoutRepo.getCachedLayout(layoutId)
         return layout?.isQwertyBased()
-            ?: (layoutId == "en_qwerty" || layoutId == "bn_borno" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro")
+            ?: (layoutId == "en_qwerty" || layoutId == "bn_swadhin" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro")
     }
 
     internal fun formatSuggestionCandidateCase(
@@ -4438,13 +4440,13 @@ class KiebordService : InputMethodService() {
     private fun markLearnedCandidates(candidates: List<SuggestionCandidate>): List<SuggestionCandidate> {
         val checkLearnedWords = preferencesState.learnedWordsEnabled
         val choiceRepo = choiceRepoForActiveLayout()
-        val checkBornoChoices = preferencesState.bornoRememberSuggestionChoice && choiceRepo != null
-        if (!checkLearnedWords && !checkBornoChoices) return candidates
+        val checkSwadhinChoices = preferencesState.swadhinRememberSuggestionChoice && choiceRepo != null
+        if (!checkLearnedWords && !checkSwadhinChoices) return candidates
 
         return candidates.map { cand ->
             if (cand.isLearned) cand else {
                 val isLearnedInDict = checkLearnedWords && userDictionaryRepo.isLearned(cand.text)
-                val isLearnedInChoice = checkBornoChoices && choiceRepo!!.isChoiceWord(cand.text)
+                val isLearnedInChoice = checkSwadhinChoices && choiceRepo!!.isChoiceWord(cand.text)
                 cand.copy(isLearned = isLearnedInDict || isLearnedInChoice)
             }
         }
@@ -4477,36 +4479,36 @@ class KiebordService : InputMethodService() {
     }
 
     /**
-     * Borno+ Bengali candidates for [raw], best first:
+     * Swadhin Bengali candidates for [raw], best first:
      * the choice remembered for this spelling, words the user has learned, the personal dictionary,
-     * the Borno+ word lists (Bangla spellings, then English pronunciation), the Abhro form,
+     * the Swadhin word lists (Bangla spellings, then English pronunciation), the Abhro form,
      * then pronunciation-style spellings checked against real words, then the engine's own result.
      * The first entry is what the text box shows, what is highlighted and what space commits.
      */
-    private fun bornoPlusOrderedWords(raw: String): List<String> {
+    private fun swadhinOrderedWords(raw: String): List<String> {
         if (raw.isBlank()) return emptyList()
-        val remembered = if (preferencesState.bornoRememberSuggestionChoice && ::bornoSuggestionChoiceRepo.isInitialized) {
-            bornoSuggestionChoiceRepo.getChoice(raw)?.takeIf { it.isNotEmpty() && !containsLatinText(it) }
+        val remembered = if (preferencesState.swadhinRememberSuggestionChoice && ::swadhinSuggestionChoiceRepo.isInitialized) {
+            swadhinSuggestionChoiceRepo.getChoice(raw)?.takeIf { it.isNotEmpty() && !containsLatinText(it) }
         } else null
         val rest = LinkedHashSet<String>()
         for (entry in personalDictionaryRepo.getShortcutMatches(raw, "bn")) rest.add(entry.word)
         if (preferencesState.phoneticAutoCorrect) {
-            PhoneticAutoCorrect.lookupBornoAlias(raw)?.let { rest.add(it) }
+            PhoneticAutoCorrect.lookupSwadhinAlias(raw)?.let { rest.add(it) }
         }
-        val listed = BornoLexicon.lookup(raw)
+        val listed = SwadhinLexicon.lookup(raw)
         for (word in listed) if (!containsLatinText(word)) rest.add(word)
         if (NativeEngine.isAvailable()) {
             val manager = getTransliterationManager() as? GenericTransliterationManager
             val base = manager?.engineTransliterationFor(raw).orEmpty()
             // gaan, paani, raat: a doubled long vowel is read as a single letter, ahead of the engine's own try.
-            val collapsed = if (listed.isEmpty()) BornoSmartMatchCore.collapseLongVowels(raw) else null
+            val collapsed = if (listed.isEmpty()) SwadhinSmartMatchCore.collapseLongVowels(raw) else null
             if (collapsed != null) {
-                val fromList = BornoLexicon.lookup(collapsed).filter { !containsLatinText(it) }
+                val fromList = SwadhinLexicon.lookup(collapsed).filter { !containsLatinText(it) }
                 if (fromList.isNotEmpty()) {
                     rest.addAll(fromList)
                 } else {
                     val altBase = manager?.engineTransliterationFor(collapsed).orEmpty()
-                    val altSmart = BornoSmartMatch.resolve(collapsed, altBase, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, collapsed))
+                    val altSmart = SwadhinSmartMatch.resolve(collapsed, altBase, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, collapsed))
                     altSmart.primary?.let { rest.add(it) }
                     if (altBase.isNotEmpty() && !containsLatinText(altBase)) rest.add(altBase)
                     for (word in altSmart.extras) if (!containsLatinText(word)) rest.add(word)
@@ -4514,9 +4516,9 @@ class KiebordService : InputMethodService() {
             }
             // The spelling checks only run for spellings the word lists do not have.
             val smart = if (listed.isEmpty()) {
-                BornoSmartMatch.resolve(raw, base, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, raw))
+                SwadhinSmartMatch.resolve(raw, base, NativeEngine.transliterate(KiebordPreferences.LAYOUT_BN_AVRO, raw))
             } else {
-                BornoSmartMatchCore.Result(null, emptyList())
+                SwadhinSmartMatchCore.Result(null, emptyList())
             }
             smart.primary?.let { rest.add(it) }
             if (base.isNotEmpty() && !containsLatinText(base)) rest.add(base)
@@ -4559,7 +4561,7 @@ class KiebordService : InputMethodService() {
             list.add(SuggestionCandidate(text = raw, isPrimary = false, rawInput = raw))
         }
 
-        val isRememberedChoice = preferencesState.bornoRememberSuggestionChoice && isPhonetic &&
+        val isRememberedChoice = preferencesState.swadhinRememberSuggestionChoice && isPhonetic &&
             phoneticSuggestionChoiceRepo.hasChoice(raw)
 
         if (primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
@@ -4669,7 +4671,7 @@ class KiebordService : InputMethodService() {
                 } else translitMgr.currentTransliteration
 
                 // Avro and the original বর্ণ ফোনেটিক (without Multilingual Typing) suggest exactly like the
-                // upstream project; none of the Borno+ extras apply to them.
+                // upstream project; none of the Swadhin extras apply to them.
                 if (activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO ||
                     (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC && !preferencesState.multilingualTyping)
                 ) {
@@ -4677,27 +4679,27 @@ class KiebordService : InputMethodService() {
                     return
                 }
 
-                // Borno+ has the extra word lists and corrections. The original বর্ণ ফোনেটিক only joins in the
+                // Swadhin has the extra word lists and corrections. The original বর্ণ ফোনেটিক only joins in the
                 // English/Bangla suggestion style while Multilingual Typing is on.
-                val isBornoPlus = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO
-                val isBornoLayout = isBornoPlus ||
+                val isSwadhin = activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN
+                val isBornoLayout = isSwadhin ||
                     (activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC && preferencesState.multilingualTyping)
-                // Prefer curated whole-word Borno+ pronunciation mappings over the
+                // Prefer curated whole-word Swadhin pronunciation mappings over the
                 // engine's single live transliteration when a key has an explicit
                 // candidate order (e.g. release, ekoi, tintai, ri).
                 val rememberedChoice = if (
-                    isBornoPlus && preferencesState.bornoRememberSuggestionChoice
-                ) bornoSuggestionChoiceRepo.getChoice(raw) else null
-                // Borno+ order (typing Bengali): the choice remembered for this spelling, learned words,
+                    isSwadhin && preferencesState.swadhinRememberSuggestionChoice
+                ) swadhinSuggestionChoiceRepo.getChoice(raw) else null
+                // Swadhin order (typing Bengali): the choice remembered for this spelling, learned words,
                 // the personal dictionary, the word lists, the Abhro form, then pronunciation-style
                 // spellings. One list decides the highlighted word, the text box and the space commit.
-                val useOrder = isBornoPlus && !typingEnglish
-                val ordered = if (useOrder) bornoPlusOrderedWords(raw) else emptyList()
+                val useOrder = isSwadhin && !typingEnglish
+                val ordered = if (useOrder) swadhinOrderedWords(raw) else emptyList()
                 val primaryWord = if (useOrder) {
                     ordered.firstOrNull() ?: translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
-                } else if (isBornoPlus) {
+                } else if (isSwadhin) {
                     val resolved = rememberedChoice?.takeIf { it.isNotEmpty() && !containsLatinText(it) }
-                        ?: BornoLexicon.primary(raw)?.takeIf { !containsLatinText(it) }
+                        ?: SwadhinLexicon.primary(raw)?.takeIf { !containsLatinText(it) }
                         ?: translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
                     resolved
                 } else {
@@ -4705,7 +4707,7 @@ class KiebordService : InputMethodService() {
                 }
 
                 val list = mutableListOf<SuggestionCandidate>()
-                val isBornoRememberedChoice = !rememberedChoice.isNullOrEmpty()
+                val isSwadhinRememberedChoice = !rememberedChoice.isNullOrEmpty()
 
                 // Keep the raw English spelling pinned at the far left, but never
                 // make it the default candidate or learn it as a Bengali word.
@@ -4731,7 +4733,7 @@ class KiebordService : InputMethodService() {
                             text = primaryWord,
                             isPrimary = !typingEnglish,
                             rawInput = raw,
-                            isLearned = isBornoRememberedChoice
+                            isLearned = isSwadhinRememberedChoice
                         )
                     )
                 }
@@ -4753,8 +4755,8 @@ class KiebordService : InputMethodService() {
                 } else {
                     // Keep curated aliases and all supplied dictionary alternatives after
                     // the default Bengali word, without moving the English spelling away.
-                    val curatedAlias = if (isBornoPlus && preferencesState.phoneticAutoCorrect) {
-                        PhoneticAutoCorrect.lookupBornoAlias(raw)
+                    val curatedAlias = if (isSwadhin && preferencesState.phoneticAutoCorrect) {
+                        PhoneticAutoCorrect.lookupSwadhinAlias(raw)
                     } else null
                     if (!curatedAlias.isNullOrEmpty() && list.none { it.text == curatedAlias }) {
                         list.add(
@@ -4767,7 +4769,7 @@ class KiebordService : InputMethodService() {
                         )
                     }
 
-                    val dictionaryMatches = if (isBornoPlus) BornoLexicon.lookup(raw) else emptyList()
+                    val dictionaryMatches = if (isSwadhin) SwadhinLexicon.lookup(raw) else emptyList()
                     for (word in dictionaryMatches) {
                         if (list.none { it.text == word }) {
                             list.add(
@@ -4784,7 +4786,7 @@ class KiebordService : InputMethodService() {
 
                 // Preserve the native ঋ interpretation as a selectable alternative
                 // whenever the general word-initial ri rule promotes রি.
-                if (isBornoPlus && !typingEnglish && raw.startsWith("ri") &&
+                if (isSwadhin && !typingEnglish && raw.startsWith("ri") &&
                     translit.startsWith("ঋ") && list.none { it.text == translit }
                 ) {
                     list.add(SuggestionCandidate(text = translit, isPrimary = false, rawInput = raw))
@@ -4795,7 +4797,7 @@ class KiebordService : InputMethodService() {
                 } else emptyList()
 
                 if (useOrder) {
-                    // already placed by bornoPlusOrderedWords
+                    // already placed by swadhinOrderedWords
                 } else if (personalShortcuts.isNotEmpty()) {
                     for (entry in personalShortcuts) {
                         if (list.none { it.text == entry.word }) {
@@ -4819,7 +4821,7 @@ class KiebordService : InputMethodService() {
                     )
                 }
 
-                if (isBornoRememberedChoice && NativeEngine.isAvailable()) {
+                if (isSwadhinRememberedChoice && NativeEngine.isAvailable()) {
                     val defaultTranslit = NativeEngine.transliterate(activeLayout.id, raw)
                     if (defaultTranslit.isNotEmpty() && defaultTranslit != primaryWord && !containsLatinText(defaultTranslit) && list.none { it.text == defaultTranslit }) {
                         list.add(SuggestionCandidate(text = defaultTranslit, isPrimary = false, rawInput = raw))
@@ -4896,8 +4898,8 @@ class KiebordService : InputMethodService() {
                 // Short English words (for example "a", "i", "be", "to") overlap
                 // with ordinary Banglish input. Keep their pronunciation available,
                 // but below the native phonetic candidates rather than overriding them.
-                if (isBornoPlus && raw.length < 3) {
-                    val shortEnglishPronunciation = BornoLexicon.englishPronunciation(raw)
+                if (isSwadhin && raw.length < 3) {
+                    val shortEnglishPronunciation = SwadhinLexicon.englishPronunciation(raw)
                     if (!shortEnglishPronunciation.isNullOrEmpty() &&
                         list.size < 16 && list.none { it.text == shortEnglishPronunciation }
                     ) {
@@ -4926,8 +4928,8 @@ class KiebordService : InputMethodService() {
                     }
                 }
 
-                insertEmojiSuggestions(list, raw, rightAfterMain = isBornoPlus)
-                activeSuggestions = filterAndMarkCandidates(list.take(if (isBornoPlus) 16 else 12))
+                insertEmojiSuggestions(list, raw, rightAfterMain = isSwadhin)
+                activeSuggestions = filterAndMarkCandidates(list.take(if (isSwadhin) 16 else 12))
                 return
             } else if (composingBuffer.isEmpty()) {
                 val notInWord = if (knownNotInWord) {

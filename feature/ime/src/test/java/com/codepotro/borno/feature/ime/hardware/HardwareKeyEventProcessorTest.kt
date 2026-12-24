@@ -13,7 +13,7 @@ import org.junit.Test
 class HardwareKeyEventProcessorTest {
 
     private class FakeHost(
-        override var activeLayout: KeyboardLayoutDef = PredefinedLayouts.BengaliBorno,
+        override var activeLayout: KeyboardLayoutDef = PredefinedLayouts.BengaliSwadhin,
         override var isTransliterationLayout: Boolean = true,
         override var isM17nLayout: Boolean = false
     ) : HardwareImeHost {

@@ -85,7 +85,7 @@ fun PreferencesScreen(
 
         SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingsToggleItem(
-                title = "Multilingual Typing (Borno+ & বর্ণ ফোনেটিক)",
+                title = "Multilingual Typing (স্বাধীন & বর্ণ ফোনেটিক)",
                 subtitle = "Pick the English or Bangla suggestion to keep typing in that language",
                 checked = preferences.multilingualTyping,
                 position = GroupPosition.ALONE,

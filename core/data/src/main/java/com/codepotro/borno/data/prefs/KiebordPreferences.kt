@@ -54,7 +54,7 @@ data class KiebordPreferences(
     val primaryLayoutId: String = LAYOUT_EN_QWERTY,
     val enabledLayoutIds: Set<String> = linkedSetOf(
         LAYOUT_EN_QWERTY,
-        LAYOUT_BN_BORNO
+        LAYOUT_BN_SWADHIN
     ),
 
     // Corrections & Suggestions
@@ -65,7 +65,7 @@ data class KiebordPreferences(
     val animationsEnabled: Boolean = true,
     val bengaliSmartPhonetic: Boolean = true,
     val bengaliShowRawInputCandidate: Boolean = true,
-    val bornoRememberSuggestionChoice: Boolean = true,
+    val swadhinRememberSuggestionChoice: Boolean = true,
     val learnedWordsEnabled: Boolean = true,
     val learnedWordsMinOccurrences: Int = DEFAULT_LEARNED_WORDS_MIN_OCCURRENCES,
     val gestureTypingEnabled: Boolean = false,
@@ -164,7 +164,7 @@ data class KiebordPreferences(
         const val DEFAULT_LEARNED_WORDS_MIN_OCCURRENCES = 2
 
         const val LAYOUT_EN_QWERTY = "en_qwerty"
-        const val LAYOUT_BN_BORNO = "bn_borno"
+        const val LAYOUT_BN_SWADHIN = "bn_swadhin"
         const val LAYOUT_BN_BORNO_PHONETIC = "bn_borno_phonetic" // original upstream বর্ণ ফোনেটিক
         const val LAYOUT_BN_AVRO = "bn_avro"
         const val LAYOUT_BN_PROBHAT = "bn_probhat"

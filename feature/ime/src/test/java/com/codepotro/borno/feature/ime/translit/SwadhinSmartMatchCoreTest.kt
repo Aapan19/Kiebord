@@ -5,38 +5,38 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class BornoSmartMatchCoreTest {
+class SwadhinSmartMatchCoreTest {
     private val vocab = setOf(
         "এখনই", "এখন", "রাত্রি", "কৃষক", "দেখিয়া", "উঠিয়া", "সবই", "ধূসর", "চোখে", "চুলের", "ঈষৎ",
         "বিছানো", "যাচ্ছি", "ভালো", "ঋতু", "ঋণের", "ঘৃণিত", "আমি", "ডরেই", "টলিতে"
     )
-    private val known: (String) -> Boolean = { BornoSmartMatchCore.normalizeNukta(it) in normalizedVocab }
-    private val normalizedVocab = vocab.map { BornoSmartMatchCore.normalizeNukta(it) }.toSet()
+    private val known: (String) -> Boolean = { SwadhinSmartMatchCore.normalizeNukta(it) in normalizedVocab }
+    private val normalizedVocab = vocab.map { SwadhinSmartMatchCore.normalizeNukta(it) }.toSet()
 
     private fun best(raw: String, base: String): String =
-        BornoSmartMatchCore.resolve(raw, base, known).primary?.let { BornoSmartMatchCore.normalizeNukta(it) } ?: base
+        SwadhinSmartMatchCore.resolve(raw, base, known).primary?.let { SwadhinSmartMatchCore.normalizeNukta(it) } ?: base
 
     @Test
     fun acronymsBecomeLetterNames() {
         assertEquals("বিএনপি", best("BNP", "বণপ"))
         assertEquals("ইউএন", best("UN", "ঊণ"))
         assertEquals("এনসিপি", best("NCP", "ণCপ"))
-        assertEquals("এনআইডি", BornoSmartMatchCore.acronym("NID")!!.first)
+        assertEquals("এনআইডি", SwadhinSmartMatchCore.acronym("NID")!!.first)
     }
 
     @Test
     fun lowercaseConsonantOnlyInputOffersTheAcronymAsAnExtraNotAsDefault() {
-        val r = BornoSmartMatchCore.resolve("bnp", "বনপ", known)
+        val r = SwadhinSmartMatchCore.resolve("bnp", "বনপ", known)
         assertNull(r.primary)
         assertEquals(listOf("বিএনপি"), r.extras)
     }
 
     @Test
     fun aWordTheEngineAlreadyGotRightIsNeverChanged() {
-        assertNull(BornoSmartMatchCore.resolve("ami", "আমি", known).primary)
-        assertTrue(BornoSmartMatchCore.resolve("ami", "আমি", known).extras.isEmpty())
+        assertNull(SwadhinSmartMatchCore.resolve("ami", "আমি", known).primary)
+        assertTrue(SwadhinSmartMatchCore.resolve("ami", "আমি", known).extras.isEmpty())
         // an acronym only ever joins as an extra when the engine word is real
-        assertNull(BornoSmartMatchCore.resolve("AMI", "আমি", known).primary)
+        assertNull(SwadhinSmartMatchCore.resolve("AMI", "আমি", known).primary)
     }
 
     @Test
@@ -44,8 +44,8 @@ class BornoSmartMatchCoreTest {
         assertEquals("এখনই", best("ekhonoi", "এখনৈ"))
         assertEquals("রাত্রি", best("ratri", "রাতৃ"))
         assertEquals("কৃষক", best("krishok", "কৃশক"))
-        assertEquals(BornoSmartMatchCore.normalizeNukta("দেখিয়া"), best("dekhia", "দেখিআ"))
-        assertEquals(BornoSmartMatchCore.normalizeNukta("উঠিয়া"), best("uThia", "উঠিআ"))
+        assertEquals(SwadhinSmartMatchCore.normalizeNukta("দেখিয়া"), best("dekhia", "দেখিআ"))
+        assertEquals(SwadhinSmartMatchCore.normalizeNukta("উঠিয়া"), best("uThia", "উঠিআ"))
         assertEquals("সবই", best("shoboi", "শবৈ"))
         assertEquals("ধূসর", best("dhUshor", "ধূশর"))
         assertEquals("চুলের", best("chuler", "ছুলের"))
@@ -58,7 +58,7 @@ class BornoSmartMatchCoreTest {
 
     @Test
     fun theEnginesOwnSpellingStaysRightAfterAPromotedWord() {
-        val r = BornoSmartMatchCore.resolve("ekhonoi", "এখনৈ", known)
+        val r = SwadhinSmartMatchCore.resolve("ekhonoi", "এখনৈ", known)
         assertEquals("এখনই", r.primary)
         assertEquals("এখনৈ", r.extras.first())
     }
@@ -74,31 +74,31 @@ class BornoSmartMatchCoreTest {
 
     @Test
     fun singleLetterAnswersAreNotTreatedAsMisspellings() {
-        assertNull(BornoSmartMatchCore.resolve("OI", "ঐ", known).primary)
+        assertNull(SwadhinSmartMatchCore.resolve("OI", "ঐ", known).primary)
     }
 
     @Test
     fun nuktaFormsAreComparedInTheirOneLetterForm() {
-        assertEquals("\u09DC", BornoSmartMatchCore.normalizeNukta("\u09A1\u09BC"))
-        assertEquals("\u09DF", BornoSmartMatchCore.normalizeNukta("\u09AF\u09BC"))
+        assertEquals("\u09DC", SwadhinSmartMatchCore.normalizeNukta("\u09A1\u09BC"))
+        assertEquals("\u09DF", SwadhinSmartMatchCore.normalizeNukta("\u09AF\u09BC"))
     }
 
     @Test
     fun aVowelRightAfterAVowelSignGetsAGlideEvenWhenNoWordIsKnown() {
         val none: (String) -> Boolean = { false }
-        val r = BornoSmartMatchCore.resolve("dekhia", "দেখিআ", none)
-        assertEquals(BornoSmartMatchCore.normalizeNukta("দেখিয়া"), BornoSmartMatchCore.normalizeNukta(r.primary!!))
+        val r = SwadhinSmartMatchCore.resolve("dekhia", "দেখিআ", none)
+        assertEquals(SwadhinSmartMatchCore.normalizeNukta("দেখিয়া"), SwadhinSmartMatchCore.normalizeNukta(r.primary!!))
         assertEquals("দেখিআ", r.extras.first())
         // a word that is not touched stays as it is
-        assertNull(BornoSmartMatchCore.resolve("kutta", "কুত্তা", none).primary)
+        assertNull(SwadhinSmartMatchCore.resolve("kutta", "কুত্তা", none).primary)
     }
 
     @Test
     fun aRealAbhroFormJoinsAfterTheEnginesRealWordAndNeverReplacesIt() {
-        val r = BornoSmartMatchCore.resolve("ami", "আমি", known, avro = "আমী")
+        val r = SwadhinSmartMatchCore.resolve("ami", "আমি", known, avro = "আমী")
         assertNull(r.primary)
         val known2: (String) -> Boolean = { it == "আমি" || it == "আমী" }
-        val r2 = BornoSmartMatchCore.resolve("ami", "আমি", known2, avro = "আমী")
+        val r2 = SwadhinSmartMatchCore.resolve("ami", "আমি", known2, avro = "আমী")
         assertNull(r2.primary)
         assertEquals(listOf("আমী"), r2.extras)
     }
@@ -106,7 +106,7 @@ class BornoSmartMatchCoreTest {
     @Test
     fun abhroFormIsUsedWhenItIsTheOnlyVerifiedWord() {
         val known3: (String) -> Boolean = { it == "কাজল" }
-        val r = BornoSmartMatchCore.resolve("kajol", "কাজোল", known3, avro = "কাজল")
+        val r = SwadhinSmartMatchCore.resolve("kajol", "কাজোল", known3, avro = "কাজল")
         assertEquals("কাজল", r.primary)
         assertEquals("কাজোল", r.extras.first())
     }
@@ -114,8 +114,8 @@ class BornoSmartMatchCoreTest {
     @Test
     fun pronunciationStyleSpellingsFindTheListedWord() {
         val v = setOf("তোমার", "আপনি", "করেছে", "আচ্ছাদন", "শার্শা", "খুঁটিনাটি", "আরও", "আর", "ঘনত্ব")
-        val k: (String) -> Boolean = { BornoSmartMatchCore.normalizeNukta(it) in v }
-        fun top(raw: String, base: String) = BornoSmartMatchCore.resolve(raw, base, k).primary
+        val k: (String) -> Boolean = { SwadhinSmartMatchCore.normalizeNukta(it) in v }
+        fun top(raw: String, base: String) = SwadhinSmartMatchCore.resolve(raw, base, k).primary
         assertEquals("তোমার", top("tomar", "তমার"))
         assertEquals("আপনি", top("apni", "আপ্নি"))
         assertEquals("করেছে", top("korechhe", "করেছহে"))
@@ -123,18 +123,27 @@ class BornoSmartMatchCoreTest {
         assertEquals("শার্শা", top("sharsha", "শারশা"))
         assertEquals("খুঁটিনাটি", top("khuTinaTi", "খুটিনাটি"))
         // an ending ও / ই is only ever offered as an extra
-        val r = BornoSmartMatchCore.resolve("aro", "আর", k)
+        val r = SwadhinSmartMatchCore.resolve("aro", "আর", k)
         assertNull(r.primary)
         assertTrue("আরও" in r.extras)
     }
 
     @Test
     fun doubledLongVowelsAreReadAsSingleLetters() {
-        assertEquals("gan", BornoSmartMatchCore.collapseLongVowels("gaan"))
-        assertEquals("pani", BornoSmartMatchCore.collapseLongVowels("paani"))
-        assertEquals("pulish", BornoSmartMatchCore.collapseLongVowels("puliish"))
-        assertEquals("dudh", BornoSmartMatchCore.collapseLongVowels("duudh"))
-        assertNull(BornoSmartMatchCore.collapseLongVowels("ami"))
-        assertNull(BornoSmartMatchCore.collapseLongVowels("feeling"))
+        assertEquals("gan", SwadhinSmartMatchCore.collapseLongVowels("gaan"))
+        assertEquals("pani", SwadhinSmartMatchCore.collapseLongVowels("paani"))
+        assertEquals("pulish", SwadhinSmartMatchCore.collapseLongVowels("puliish"))
+        assertEquals("dudh", SwadhinSmartMatchCore.collapseLongVowels("duudh"))
+        assertNull(SwadhinSmartMatchCore.collapseLongVowels("ami"))
+        assertNull(SwadhinSmartMatchCore.collapseLongVowels("feeling"))
+    }
+
+    @Test
+    fun gyaniAndGnaniGiveJnani() {
+        val known: (String) -> Boolean = { it == "জ্ঞানী" || it == "জ্ঞান" || it == "গ্যাস" }
+        assertEquals("জ্ঞানী", SwadhinSmartMatchCore.resolve("gyani", "গ্যানি", known).primary)
+        assertEquals("জ্ঞানী", SwadhinSmartMatchCore.resolve("gnani", "গ্নানি", known).primary)
+        // a real গ্য word is never changed
+        assertNull(SwadhinSmartMatchCore.resolve("gyas", "গ্যাস", known).primary)
     }
 }

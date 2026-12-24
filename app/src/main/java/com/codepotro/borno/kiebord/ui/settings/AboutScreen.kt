@@ -357,6 +357,13 @@ fun AboutScreen(
                 url = "https://developers.google.com/ml-kit/terms"
             ),
             OpenSourceLib(
+                name = "Hadi font",
+                author = "Codepotro (Jayed Ahsan Saad & Codepotro Font Designers)",
+                license = "SIL Open Font License 1.1",
+                description = "Display font used only for the layout name on the spacebar.",
+                url = "https://codepotro.com"
+            ),
+            OpenSourceLib(
                 name = "Material Symbols & Google Icons",
                 author = "Google LLC",
                 license = "Apache 2.0",

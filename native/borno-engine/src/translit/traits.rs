@@ -1,5 +1,5 @@
 pub trait PhoneticTransliterator: Send + Sync {
-    /// Unique identifier for this phonetic layout, e.g. "bn_borno", "bn_avro"
+    /// Unique identifier for this phonetic layout, e.g. "bn_swadhin", "bn_avro"
     fn id(&self) -> &'static str;
 
     /// Target language code corresponding to the underlying dictionary, e.g. "bn"
@@ -20,9 +20,9 @@ pub trait PhoneticTransliterator: Send + Sync {
 
 pub fn get_phonetic_transliterator(layout_id: &str) -> Option<&'static (dyn PhoneticTransliterator + 'static)> {
     match layout_id {
-        "bn_borno" => Some(crate::translit::borno_phonetic::get_borno_transliterator()),
+        "bn_swadhin" => Some(crate::translit::swadhin_phonetic::get_swadhin_transliterator()),
         "bn_borno_phonetic" => Some(crate::translit::borno_phonetic_original::get_borno_transliterator()),
-        // Avro and the original Borno Phonetic use the untouched upstream engine; only Borno+ (bn_borno) uses the enhanced one.
+        // Avro and the original Borno Phonetic use the untouched upstream engine; only Swadhin (bn_swadhin) uses the enhanced one.
         "bn_avro" => Some(crate::translit::borno_phonetic_original::get_avro_transliterator()),
         _ => None,
     }

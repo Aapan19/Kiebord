@@ -49,9 +49,9 @@ object LearnedWordsAutoBackup {
                     val backup = LearnedWordsBackup.decode(text) ?: return@withContext false
                     LearnedWordsBackup.restore(
                         backup,
-                        BornoSuggestionChoiceRepository.getInstance(context),
+                        SwadhinSuggestionChoiceRepository.getInstance(context),
                         UserDictionaryRepository.getInstance(context),
-                        BornoSuggestionChoiceRepository.getPhoneticInstance(context)
+                        SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
                     )
                 }
             }
@@ -86,9 +86,9 @@ object LearnedWordsAutoBackup {
         mutex.withLock {
             val folder = folder(context) ?: return@withLock
             val backup = LearnedWordsBackup.capture(
-                BornoSuggestionChoiceRepository.getInstance(context),
+                SwadhinSuggestionChoiceRepository.getInstance(context),
                 UserDictionaryRepository.getInstance(context),
-                BornoSuggestionChoiceRepository.getPhoneticInstance(context)
+                SwadhinSuggestionChoiceRepository.getPhoneticInstance(context)
             )
             // Never replace a saved file with an empty one.
             if (backup.isEmpty) return@withLock

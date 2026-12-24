@@ -78,7 +78,7 @@ import com.codepotro.borno.kiebord.ui.settings.SettingsUnifiedTopBar
 import com.codepotro.borno.kiebord.ui.settings.SmartGesturesScreen
 import com.codepotro.borno.kiebord.ui.settings.VoiceTypingScreen
 import com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManager
-import com.codepotro.borno.data.dictionary.BornoSuggestionChoiceRepository
+import com.codepotro.borno.data.dictionary.SwadhinSuggestionChoiceRepository
 import com.codepotro.borno.data.dictionary.PersonalDictionaryRepository
 import com.codepotro.borno.data.dictionary.UserDictionaryRepository
 import com.codepotro.borno.data.layout.LayoutRepository
@@ -753,8 +753,8 @@ fun KiebordSettingsApp(
                             onUpdateBengaliShowRawInputCandidate = { enabled ->
                                 scope.launch { preferencesRepo.updateBengaliShowRawInputCandidate(enabled) }
                             },
-                            onUpdateBornoRememberSuggestionChoice = { enabled ->
-                                scope.launch { preferencesRepo.updateBornoRememberSuggestionChoice(enabled) }
+                            onUpdateSwadhinRememberSuggestionChoice = { enabled ->
+                                scope.launch { preferencesRepo.updateSwadhinRememberSuggestionChoice(enabled) }
                             },
                             onUpdateLearnedWordsEnabled = { enabled ->
                                 scope.launch { preferencesRepo.updateLearnedWordsEnabled(enabled) }
@@ -764,8 +764,8 @@ fun KiebordSettingsApp(
                             },
                             onDeleteLearnedWords = {
                                 UserDictionaryRepository.getInstance(context).clearAll()
-                                BornoSuggestionChoiceRepository.getInstance(context).clearAll()
-                                BornoSuggestionChoiceRepository.getPhoneticInstance(context).clearAll()
+                                SwadhinSuggestionChoiceRepository.getInstance(context).clearAll()
+                                SwadhinSuggestionChoiceRepository.getPhoneticInstance(context).clearAll()
                             },
                             onUpdateGestureTyping = { enabled ->
                                 scope.launch { preferencesRepo.updateGestureTypingEnabled(enabled) }

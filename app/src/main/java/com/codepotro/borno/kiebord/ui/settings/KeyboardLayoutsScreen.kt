@@ -157,10 +157,10 @@ fun KeyboardLayoutsScreen(
     val defaultBanglaCards = remember {
         listOf(
             LayoutCardData(
-                id = KiebordPreferences.LAYOUT_BN_BORNO,
-                name = "Borno+",
-                description = PredefinedLayouts.BengaliBorno.description ?: "Experimental (phonetic)",
-                layoutDef = PredefinedLayouts.BengaliBorno
+                id = KiebordPreferences.LAYOUT_BN_SWADHIN,
+                name = "স্বাধীন",
+                description = PredefinedLayouts.BengaliSwadhin.description ?: "Smart Bengali Phonetic Layout",
+                layoutDef = PredefinedLayouts.BengaliSwadhin
             ),
             LayoutCardData(
                 id = KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC,

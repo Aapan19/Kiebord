@@ -127,7 +127,7 @@ class CrossLanguageGestureDecoder {
         val isPhonetic = if (NativeEngine.isAvailable()) {
             NativeEngine.isPhoneticLayout(normalizedLang)
         } else {
-            normalizedLang == "bn_borno" || normalizedLang == "bn_borno_phonetic"
+            normalizedLang == "bn_swadhin" || normalizedLang == "bn_borno_phonetic"
         }
 
         if (isPhonetic) {

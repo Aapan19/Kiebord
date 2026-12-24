@@ -273,7 +273,7 @@ impl KeyProximity {
     }
 
     /// Retrieves the KeyProximity tied to a given layout identifier.
-    /// Supports "bn_borno", "bn_probhat", "en_qwerty", registered custom layouts,
+    /// Supports "bn_swadhin", "bn_probhat", "en_qwerty", registered custom layouts,
     /// or layouts implementing PhoneticTransliterator::proximity.
     pub fn for_layout(layout_id: &str) -> &'static KeyProximity {
         if layout_id.ends_with("_exact") {
@@ -301,7 +301,7 @@ impl KeyProximity {
 
         // 3. Fallback to predefined layout proximities
         match layout_id {
-            "bn_borno" | "bn_borno_phonetic" | "bn_national" => BORNO_PROXIMITY.get_or_init(Self::borno_phonetic),
+            "bn_swadhin" | "bn_borno_phonetic" | "bn_national" => BORNO_PROXIMITY.get_or_init(Self::borno_phonetic),
             "bn_probhat" => PROBHAT_PROXIMITY.get_or_init(Self::probhat),
             "bn_avro" => EMPTY_PROXIMITY.get_or_init(Self::new),
             "bn" => BORNO_PROXIMITY.get_or_init(Self::borno_phonetic),
@@ -422,7 +422,7 @@ mod tests {
 
     #[test]
     fn test_for_layout_dispatch() {
-        let borno = KeyProximity::for_layout("bn_borno");
+        let borno = KeyProximity::for_layout("bn_swadhin");
         assert!(borno.are_neighbors('ত', 'ট'));
 
         let probhat = KeyProximity::for_layout("bn_probhat");

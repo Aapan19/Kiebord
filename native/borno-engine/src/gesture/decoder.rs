@@ -259,8 +259,8 @@ pub fn get_or_build_phonetic_index(
     let cache_lock = PHONETIC_CACHE.get_or_init(|| RwLock::new(HashMap::new()));
     // Share a single PhoneticIndex across Bengali phonetic layouts using identical key mappings
     let id = match transliterator.id() {
-        // Borno+ has its own enhanced engine, so it must not share an index with the original engines.
-        "bn_borno" => "bn_borno_plus_phonetic",
+        // Swadhin has its own enhanced engine, so it must not share an index with the original engines.
+        "bn_swadhin" => "bn_swadhin_phonetic",
         "bn_borno_phonetic" | "bn_avro" => "bn_phonetic",
         other => other,
     };
@@ -1314,7 +1314,7 @@ impl GestureDecoder {
 mod tests {
     use super::*;
     use crate::dictionary::{get_bn_binary_dict, get_en_binary_dict};
-    use crate::translit::borno_phonetic::BornoPhoneticTransliterator;
+    use crate::translit::swadhin_phonetic::SwadhinPhoneticTransliterator;
 
     #[test]
     fn test_resample_polyline() {
@@ -1499,7 +1499,7 @@ fn test_decode_jayed_gesture() {
             Some(d) => d,
             None => return, // In test environments where bn.dict is not deployed
         };
-        let translit = BornoPhoneticTransliterator;
+        let translit = SwadhinPhoneticTransliterator;
 
         let keys = vec![
             KeyCenter { char_code: 'q', x: 20.0, y: 50.0 },
@@ -1564,7 +1564,7 @@ fn test_decode_jayed_gesture() {
             Some(d) => d,
             None => return,
         };
-        let translit = BornoPhoneticTransliterator;
+        let translit = SwadhinPhoneticTransliterator;
 
         let keys = vec![
             KeyCenter { char_code: 'q', x: 20.0, y: 50.0 },
@@ -1634,7 +1634,7 @@ fn test_decode_jayed_gesture() {
             Some(d) => d,
             None => return,
         };
-        let translit = BornoPhoneticTransliterator;
+        let translit = SwadhinPhoneticTransliterator;
         let index = PhoneticIndex::build(dict, &translit);
 
         let entries_bytes = index.entries.len() * std::mem::size_of::<CompactPhoneticEntry>();
@@ -1711,7 +1711,7 @@ fn test_decode_jayed_gesture() {
     #[test]
     fn test_decode_intarnet_gesture() {
         let dict = get_bn_binary_dict().expect("bn dict");
-        let translit = BornoPhoneticTransliterator;
+        let translit = SwadhinPhoneticTransliterator;
 
         let keys = vec![
             KeyCenter { char_code: 'q', x: 20.0, y: 50.0 },

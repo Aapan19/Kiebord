@@ -1,5 +1,8 @@
-//! Complete, clean-room port of Jayed Ahsan's BornoPhonetic transliterator from BornoTSF.
-//! Reference: https://github.com/JayedAhsan/BornoTSF/blob/main/layoutParsers/Transliterators/BornoPhonetic.hpp
+//! Swadhin phonetic engine (the "স্বাধীন" layout, id bn_swadhin).
+//! It started as a clean-room port of Jayed Ahsan's BornoPhonetic transliterator from BornoTSF (GPL-3.0)
+//! and has since been extended for Swadhin. Original reference:
+//! https://github.com/JayedAhsan/BornoTSF/blob/main/layoutParsers/Transliterators/BornoPhonetic.hpp
+//! The untouched upstream behaviour lives in borno_phonetic_original.rs.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -16,15 +19,15 @@ enum PrevTokenType {
     Other,
 }
 
-pub struct BornoPhonetic;
+pub struct SwadhinPhonetic;
 
-impl BornoPhonetic {
+impl SwadhinPhonetic {
     pub fn convert(query: &str) -> String {
         let converted = Self::convert_mode(query, false);
         Self::word_initial_ri(query, converted)
     }
 
-    /// Borno+ only: a word that starts with a lowercase "ri" is রি (র + ি) first, not ঋ.
+    /// Swadhin only: a word that starts with a lowercase "ri" is রি (র + ি) first, not ঋ.
     /// The ঋ form stays available as the next suggestion.
     fn word_initial_ri(input: &str, converted: String) -> String {
         if input.starts_with("ri") {
@@ -35,7 +38,7 @@ impl BornoPhonetic {
         converted
     }
 
-    /// Borno+ only: orders the suggestions of a word starting with "ri" as
+    /// Swadhin only: orders the suggestions of a word starting with "ri" as
     /// রি first, then ঋ, then রী, and ড়ি / ড়ী last.
     fn order_word_initial_ri(input: &str, list: Vec<String>) -> Vec<String> {
         if !input.starts_with("ri") {
@@ -1546,17 +1549,17 @@ impl BornoPhonetic {
     }
 }
 
-pub struct BornoPhoneticTransliterator;
+pub struct SwadhinPhoneticTransliterator;
 
-static BORNO_TRANSLITERATOR_INSTANCE: BornoPhoneticTransliterator = BornoPhoneticTransliterator;
+static BORNO_TRANSLITERATOR_INSTANCE: SwadhinPhoneticTransliterator = SwadhinPhoneticTransliterator;
 
-pub fn get_borno_transliterator() -> &'static BornoPhoneticTransliterator {
+pub fn get_swadhin_transliterator() -> &'static SwadhinPhoneticTransliterator {
     &BORNO_TRANSLITERATOR_INSTANCE
 }
 
-impl crate::translit::traits::PhoneticTransliterator for BornoPhoneticTransliterator {
+impl crate::translit::traits::PhoneticTransliterator for SwadhinPhoneticTransliterator {
     fn id(&self) -> &'static str {
-        "bn_borno"
+        "bn_swadhin"
     }
 
     fn target_dict_lang(&self) -> &'static str {
@@ -1564,11 +1567,11 @@ impl crate::translit::traits::PhoneticTransliterator for BornoPhoneticTransliter
     }
 
     fn transliterate(&self, input: &str) -> String {
-        BornoPhonetic::convert(input)
+        SwadhinPhonetic::convert(input)
     }
 
     fn to_phonetic_keys(&self, word: &str) -> Vec<Vec<char>> {
-        BornoPhonetic::to_phonetic_keys(word)
+        SwadhinPhonetic::to_phonetic_keys(word)
     }
 
     fn proximity(&self) -> Option<&'static crate::dictionary::proximity::KeyProximity> {
@@ -1594,11 +1597,11 @@ impl crate::translit::traits::PhoneticTransliterator for AvroPhoneticTranslitera
     }
 
     fn transliterate(&self, input: &str) -> String {
-        BornoPhonetic::convert_avro(input)
+        SwadhinPhonetic::convert_avro(input)
     }
 
     fn to_phonetic_keys(&self, word: &str) -> Vec<Vec<char>> {
-        BornoPhonetic::to_phonetic_keys(word)
+        SwadhinPhonetic::to_phonetic_keys(word)
     }
 
     fn proximity(&self) -> Option<&'static crate::dictionary::proximity::KeyProximity> {
@@ -1612,248 +1615,248 @@ mod tests {
 
     #[test]
     fn test_borno_conversions() {
-        assert_eq!(BornoPhonetic::convert("ami"), "আমি");
-        assert_eq!(BornoPhonetic::convert("bhalO"), "ভালো");
-        assert_eq!(BornoPhonetic::convert("bhalo"), "ভাল");
-        assert_eq!(BornoPhonetic::convert("kemon"), "কেমন");
-        assert_eq!(BornoPhonetic::convert("dhonyobad"), "ধন্যবাদ");
-        assert_eq!(BornoPhonetic::convert("dhonnobad"), "ধন্নবাদ");
-        assert_eq!(BornoPhonetic::convert("bangla"), "বাংলা");
-        assert_eq!(BornoPhonetic::convert("sobai"), "সবাই");
-        assert_eq!(BornoPhonetic::convert("shanti"), "শান্তি");
+        assert_eq!(SwadhinPhonetic::convert("ami"), "আমি");
+        assert_eq!(SwadhinPhonetic::convert("bhalO"), "ভালো");
+        assert_eq!(SwadhinPhonetic::convert("bhalo"), "ভাল");
+        assert_eq!(SwadhinPhonetic::convert("kemon"), "কেমন");
+        assert_eq!(SwadhinPhonetic::convert("dhonyobad"), "ধন্যবাদ");
+        assert_eq!(SwadhinPhonetic::convert("dhonnobad"), "ধন্নবাদ");
+        assert_eq!(SwadhinPhonetic::convert("bangla"), "বাংলা");
+        assert_eq!(SwadhinPhonetic::convert("sobai"), "সবাই");
+        assert_eq!(SwadhinPhonetic::convert("shanti"), "শান্তি");
 
         // Borno vs Avro phonetic rules
-        assert_eq!(BornoPhonetic::convert("mia"), "মিআ");
-        assert_eq!(BornoPhonetic::convert("vaia"), "ভাইয়া");
-        assert_eq!(BornoPhonetic::convert("mia vaia"), "মিআ ভাইয়া");
-        assert_eq!(BornoPhonetic::convert("mua"), "মুআ");
-        assert_eq!(BornoPhonetic::convert("aa"), "আআ");
-        assert_eq!(BornoPhonetic::convert("ia"), "ইআ");
-        assert_eq!(BornoPhonetic::convert("ka ba"), "কা বা");
+        assert_eq!(SwadhinPhonetic::convert("mia"), "মিআ");
+        assert_eq!(SwadhinPhonetic::convert("vaia"), "ভাইয়া");
+        assert_eq!(SwadhinPhonetic::convert("mia vaia"), "মিআ ভাইয়া");
+        assert_eq!(SwadhinPhonetic::convert("mua"), "মুআ");
+        assert_eq!(SwadhinPhonetic::convert("aa"), "আআ");
+        assert_eq!(SwadhinPhonetic::convert("ia"), "ইআ");
+        assert_eq!(SwadhinPhonetic::convert("ka ba"), "কা বা");
     }
 
     #[test]
     fn test_conjunct_and_hasanta() {
-        assert_eq!(BornoPhonetic::convert("shanto"), "শান্ত");
-        assert_eq!(BornoPhonetic::convert("kkhoma"), "ক্ষমা");
-        assert_eq!(BornoPhonetic::convert("jNGan"), "জ্ঞান");
-        assert_eq!(BornoPhonetic::convert("sth"), "স্থ");
-        assert_eq!(BornoPhonetic::convert("sthan"), "স্থান");
-        assert_eq!(BornoPhonetic::convert("sthiti"), "স্থিতি");
-        assert_eq!(BornoPhonetic::convert("sTeson"), "স্টেসন");
-        assert_eq!(BornoPhonetic::convert("sTeshon"), "স্টেশন");
-        assert_eq!(BornoPhonetic::convert("ShTh"), "ষ্ঠ");
-        assert_eq!(BornoPhonetic::convert("hN"), "হ্ণ");
-        assert_eq!(BornoPhonetic::convert("hn"), "হ্ন");
-        assert_eq!(BornoPhonetic::convert("hm"), "হ্ম");
-        assert_eq!(BornoPhonetic::convert("hl"), "হ্ল");
-        assert_eq!(BornoPhonetic::convert("mth"), "ম্থ");
-        assert_eq!(BornoPhonetic::convert("mbh"), "ম্ভ");
-        assert_eq!(BornoPhonetic::convert("ddh"), "দ্ধ");
-        assert_eq!(BornoPhonetic::convert("sph"), "স্ফ");
-        assert_eq!(BornoPhonetic::convert("skh"), "স্খ");
+        assert_eq!(SwadhinPhonetic::convert("shanto"), "শান্ত");
+        assert_eq!(SwadhinPhonetic::convert("kkhoma"), "ক্ষমা");
+        assert_eq!(SwadhinPhonetic::convert("jNGan"), "জ্ঞান");
+        assert_eq!(SwadhinPhonetic::convert("sth"), "স্থ");
+        assert_eq!(SwadhinPhonetic::convert("sthan"), "স্থান");
+        assert_eq!(SwadhinPhonetic::convert("sthiti"), "স্থিতি");
+        assert_eq!(SwadhinPhonetic::convert("sTeson"), "স্টেসন");
+        assert_eq!(SwadhinPhonetic::convert("sTeshon"), "স্টেশন");
+        assert_eq!(SwadhinPhonetic::convert("ShTh"), "ষ্ঠ");
+        assert_eq!(SwadhinPhonetic::convert("hN"), "হ্ণ");
+        assert_eq!(SwadhinPhonetic::convert("hn"), "হ্ন");
+        assert_eq!(SwadhinPhonetic::convert("hm"), "হ্ম");
+        assert_eq!(SwadhinPhonetic::convert("hl"), "হ্ল");
+        assert_eq!(SwadhinPhonetic::convert("mth"), "ম্থ");
+        assert_eq!(SwadhinPhonetic::convert("mbh"), "ম্ভ");
+        assert_eq!(SwadhinPhonetic::convert("ddh"), "দ্ধ");
+        assert_eq!(SwadhinPhonetic::convert("sph"), "স্ফ");
+        assert_eq!(SwadhinPhonetic::convert("skh"), "স্খ");
     }
 
     #[test]
     fn test_to_phonetic_keys() {
-        let ami_keys = BornoPhonetic::to_phonetic_keys("আমি");
+        let ami_keys = SwadhinPhonetic::to_phonetic_keys("আমি");
         assert_eq!(ami_keys, vec![vec!['a', 'm', 'i']]);
 
-        let amader_keys = BornoPhonetic::to_phonetic_keys("আমাদের");
+        let amader_keys = SwadhinPhonetic::to_phonetic_keys("আমাদের");
         assert!(amader_keys.contains(&vec!['a', 'm', 'a', 'd', 'e', 'r']));
 
-        let tumi_keys = BornoPhonetic::to_phonetic_keys("তুমি");
+        let tumi_keys = SwadhinPhonetic::to_phonetic_keys("তুমি");
         assert_eq!(tumi_keys, vec![vec!['t', 'u', 'm', 'i']]);
 
-        let bhalo_keys = BornoPhonetic::to_phonetic_keys("ভালো");
+        let bhalo_keys = SwadhinPhonetic::to_phonetic_keys("ভালো");
         assert!(bhalo_keys.contains(&vec!['b', 'h', 'a', 'l', 'o']));
         assert!(bhalo_keys.contains(&vec!['v', 'a', 'l', 'o']));
 
-        let kemon_keys = BornoPhonetic::to_phonetic_keys("কেমন");
+        let kemon_keys = SwadhinPhonetic::to_phonetic_keys("কেমন");
         assert!(kemon_keys.contains(&vec!['k', 'e', 'm', 'o', 'n']));
 
-        let dhonyobad_keys = BornoPhonetic::to_phonetic_keys("ধন্যবাদ");
+        let dhonyobad_keys = SwadhinPhonetic::to_phonetic_keys("ধন্যবাদ");
         assert!(dhonyobad_keys.contains(&vec!['d', 'h', 'o', 'n', 'y', 'b', 'a', 'd'])
             || dhonyobad_keys.contains(&vec!['d', 'h', 'o', 'n', 'y', 'o', 'b', 'a', 'd'])
             || dhonyobad_keys.contains(&vec!['d', 'h', 'n', 'y', 'b', 'a', 'd']));
 
-        let bangla_keys = BornoPhonetic::to_phonetic_keys("বাংলা");
+        let bangla_keys = SwadhinPhonetic::to_phonetic_keys("বাংলা");
         assert!(bangla_keys.contains(&vec!['b', 'a', 'n', 'g', 'l', 'a']));
     }
 
     #[test]
     fn test_suggest_transliterations() {
         // "ch" should offer both ছ and চ interpretations.
-        let ch_sugs = BornoPhonetic::suggest_transliterations("chobi");
+        let ch_sugs = SwadhinPhonetic::suggest_transliterations("chobi");
         assert!(ch_sugs.contains(&"ছবি".to_string()));
         assert!(ch_sugs.contains(&"চবি".to_string()));
 
         // Tumi (uppercase T) should suggest "তুমি" (lowercase t)
-        let tumi_sugs = BornoPhonetic::suggest_transliterations("Tumi");
+        let tumi_sugs = SwadhinPhonetic::suggest_transliterations("Tumi");
         assert!(tumi_sugs.contains(&"টুমি".to_string()));
         assert!(tumi_sugs.contains(&"তুমি".to_string()));
 
         // jabO should suggest "যাবো" (zabO)
-        let jabo_sugs = BornoPhonetic::suggest_transliterations("jabO");
+        let jabo_sugs = SwadhinPhonetic::suggest_transliterations("jabO");
         assert!(jabo_sugs.contains(&"জাবো".to_string()));
         assert!(jabo_sugs.contains(&"যাবো".to_string()));
 
         // karon should suggest "কারণ" (karoN)
-        let karon_sugs = BornoPhonetic::suggest_transliterations("karon");
+        let karon_sugs = SwadhinPhonetic::suggest_transliterations("karon");
         assert!(karon_sugs.contains(&"কারন".to_string()));
         assert!(karon_sugs.contains(&"কারণ".to_string()));
 
         // dekha should suggest "দাখা" (dakha)
-        let dekha_sugs = BornoPhonetic::suggest_transliterations("dekha");
+        let dekha_sugs = SwadhinPhonetic::suggest_transliterations("dekha");
         assert!(dekha_sugs.contains(&"দেখা".to_string()));
         assert!(dekha_sugs.contains(&"দাখা".to_string()));
 
         // jabo (all lowercase) should suggest both "যাব" and "যাবো"
-        let jabo_lower = BornoPhonetic::suggest_transliterations("jabo");
+        let jabo_lower = SwadhinPhonetic::suggest_transliterations("jabo");
         assert!(jabo_lower.contains(&"যাব".to_string()));
         assert!(jabo_lower.contains(&"যাবো".to_string()));
 
         // kormo should suggest "কর্ম" via Reph substitution
-        let kormo_sugs = BornoPhonetic::suggest_transliterations("kormo");
+        let kormo_sugs = SwadhinPhonetic::suggest_transliterations("kormo");
         assert!(kormo_sugs.contains(&"কর্ম".to_string()));
 
         // jabona should suggest "যাবোনা"
-        let jabona_sugs = BornoPhonetic::suggest_transliterations("jabona");
+        let jabona_sugs = SwadhinPhonetic::suggest_transliterations("jabona");
         assert!(jabona_sugs.contains(&"যাবোনা".to_string()), "Expected 'যাবোনা' in suggestions for 'jabona': {:?}", jabona_sugs);
 
         // kri should suggest "কৃ" (ঋ-kar)
-        let kri_sugs = BornoPhonetic::suggest_transliterations("kri");
+        let kri_sugs = SwadhinPhonetic::suggest_transliterations("kri");
         assert!(kri_sugs.contains(&"কৃ".to_string()), "Expected 'কৃ' in suggestions for 'kri': {:?}", kri_sugs);
 
         // rishi should suggest "ঋষি"
-        let rishi_sugs = BornoPhonetic::suggest_transliterations("rishi");
+        let rishi_sugs = SwadhinPhonetic::suggest_transliterations("rishi");
         assert!(rishi_sugs.contains(&"ঋষি".to_string()), "Expected 'ঋষি' in suggestions for 'rishi': {:?}", rishi_sugs);
 
         // rin should suggest "ঋণ"
-        let rin_sugs = BornoPhonetic::suggest_transliterations("rin");
+        let rin_sugs = SwadhinPhonetic::suggest_transliterations("rin");
         assert!(rin_sugs.contains(&"ঋণ".to_string()), "Expected 'ঋণ' in suggestions for 'rin': {:?}", rin_sugs);
 
         // mrit should suggest "মৃত"
-        let mrit_sugs = BornoPhonetic::suggest_transliterations("mrit");
+        let mrit_sugs = SwadhinPhonetic::suggest_transliterations("mrit");
         assert!(mrit_sugs.contains(&"মৃত".to_string()), "Expected 'মৃত' in suggestions for 'mrit': {:?}", mrit_sugs);
 
         // krri should suggest "ক্রি" (র ফলা and ি-kar)
-        let krri_sugs = BornoPhonetic::suggest_transliterations("krri");
+        let krri_sugs = SwadhinPhonetic::suggest_transliterations("krri");
         assert!(krri_sugs.contains(&"ক্রি".to_string()), "Expected 'ক্রি' in suggestions for 'krri': {:?}", krri_sugs);
 
-        let nouka_sugs = BornoPhonetic::suggest_transliterations("nouka");
+        let nouka_sugs = SwadhinPhonetic::suggest_transliterations("nouka");
         assert!(nouka_sugs.contains(&"নৌকা".to_string()), "Expected 'নৌকা' in suggestions for 'nouka': {:?}", nouka_sugs);
 
-        let boikal_sugs = BornoPhonetic::suggest_transliterations("boikal");
+        let boikal_sugs = SwadhinPhonetic::suggest_transliterations("boikal");
         assert!(boikal_sugs.contains(&"বৈকাল".to_string()), "Expected 'বৈকাল' in suggestions for 'boikal': {:?}", boikal_sugs);
 
-        let toiri_sugs = BornoPhonetic::suggest_transliterations("toiri");
+        let toiri_sugs = SwadhinPhonetic::suggest_transliterations("toiri");
         assert!(toiri_sugs.contains(&"তৈরি".to_string()), "Expected 'তৈরি' in suggestions for 'toiri': {:?}", toiri_sugs);
 
-        let oushodh_sugs = BornoPhonetic::suggest_transliterations("oushodh");
+        let oushodh_sugs = SwadhinPhonetic::suggest_transliterations("oushodh");
         assert!(oushodh_sugs.contains(&"ঔষধ".to_string()), "Expected 'ঔষধ' in suggestions for 'oushodh': {:?}", oushodh_sugs);
 
-        let joubon_sugs = BornoPhonetic::suggest_transliterations("joubon");
+        let joubon_sugs = SwadhinPhonetic::suggest_transliterations("joubon");
         assert!(joubon_sugs.contains(&"যৌবন".to_string()), "Expected 'যৌবন' in suggestions for 'joubon': {:?}", joubon_sugs);
 
-        let dour_sugs = BornoPhonetic::suggest_transliterations("dour");
+        let dour_sugs = SwadhinPhonetic::suggest_transliterations("dour");
         assert!(dour_sugs.contains(&"দৌড়".to_string()), "Expected 'দৌড়' in suggestions for 'dour': {:?}", dour_sugs);
 
-        let brishti_sugs = BornoPhonetic::suggest_transliterations("brishti");
+        let brishti_sugs = SwadhinPhonetic::suggest_transliterations("brishti");
         assert!(brishti_sugs.contains(&"বৃষ্টি".to_string()), "Expected 'বৃষ্টি' in suggestions for 'brishti': {:?}", brishti_sugs);
 
-        let prithibi_sugs = BornoPhonetic::suggest_transliterations("prithibi");
+        let prithibi_sugs = SwadhinPhonetic::suggest_transliterations("prithibi");
         assert!(prithibi_sugs.contains(&"পৃথিবী".to_string()), "Expected 'পৃথিবী' in suggestions for 'prithibi': {:?}", prithibi_sugs);
 
-        let proyojon_sugs = BornoPhonetic::suggest_transliterations("proyojon");
+        let proyojon_sugs = SwadhinPhonetic::suggest_transliterations("proyojon");
         assert!(proyojon_sugs.contains(&"প্রয়োজন".to_string()), "Expected 'প্রয়োজন' in suggestions for 'proyojon': {:?}", proyojon_sugs);
 
-        let nobbo_sugs = BornoPhonetic::suggest_transliterations("nobbo");
+        let nobbo_sugs = SwadhinPhonetic::suggest_transliterations("nobbo");
         assert!(nobbo_sugs.contains(&"নব্ব".to_string()), "Missing canonical নব্ব: {:?}", nobbo_sugs);
         assert!(nobbo_sugs.contains(&"নব্য".to_string()), "Missing y-phala alternative নব্য: {:?}", nobbo_sugs);
 
-        let ittadi_sugs = BornoPhonetic::suggest_transliterations("ittadi");
+        let ittadi_sugs = SwadhinPhonetic::suggest_transliterations("ittadi");
         assert!(ittadi_sugs.contains(&"ইত্তাদি".to_string()), "Missing canonical ইত্তাদি: {:?}", ittadi_sugs);
         assert!(ittadi_sugs.contains(&"ইত্যাদি".to_string()), "Missing y-phala alternative ইত্যাদি: {:?}", ittadi_sugs);
 
-        let j_sugs = BornoPhonetic::suggest_transliterations("j");
+        let j_sugs = SwadhinPhonetic::suggest_transliterations("j");
         assert!(j_sugs.contains(&"য".to_string()), "Missing য: {:?}", j_sugs);
         assert!(j_sugs.contains(&"জ".to_string()), "Missing জ: {:?}", j_sugs);
         assert!(j_sugs.contains(&"ঝ".to_string()), "Missing ঝ: {:?}", j_sugs);
 
-        let s_sugs = BornoPhonetic::suggest_transliterations("s");
+        let s_sugs = SwadhinPhonetic::suggest_transliterations("s");
         assert!(s_sugs.contains(&"স".to_string()), "Missing স: {:?}", s_sugs);
         assert!(s_sugs.contains(&"শ".to_string()), "Missing শ: {:?}", s_sugs);
         assert!(s_sugs.contains(&"ষ".to_string()), "Missing ষ: {:?}", s_sugs);
 
-        let t_sugs = BornoPhonetic::suggest_transliterations("t");
+        let t_sugs = SwadhinPhonetic::suggest_transliterations("t");
         assert!(t_sugs.contains(&"ত".to_string()), "Missing ত: {:?}", t_sugs);
         assert!(t_sugs.contains(&"ট".to_string()), "Missing ট: {:?}", t_sugs);
         assert!(t_sugs.contains(&"ৎ".to_string()), "Missing ৎ: {:?}", t_sugs);
 
-        let upper_t_sugs = BornoPhonetic::suggest_transliterations("T");
+        let upper_t_sugs = SwadhinPhonetic::suggest_transliterations("T");
         assert!(upper_t_sugs.contains(&"ট".to_string()), "Missing ট: {:?}", upper_t_sugs);
         assert!(upper_t_sugs.contains(&"ত".to_string()), "Missing ত: {:?}", upper_t_sugs);
         assert!(upper_t_sugs.contains(&"ৎ".to_string()), "Missing ৎ: {:?}", upper_t_sugs);
 
-        let hy_sugs = BornoPhonetic::suggest_transliterations("hy");
+        let hy_sugs = SwadhinPhonetic::suggest_transliterations("hy");
         assert!(hy_sugs.contains(&"হ্য".to_string()), "Missing হ্য: {:?}", hy_sugs);
         assert!(hy_sugs.contains(&"হয়".to_string()), "Missing হয়: {:?}", hy_sugs);
 
-        let ng_sugs = BornoPhonetic::suggest_transliterations("ng");
+        let ng_sugs = SwadhinPhonetic::suggest_transliterations("ng");
         assert!(ng_sugs.contains(&"ং".to_string()), "Missing ং: {:?}", ng_sugs);
         assert!(ng_sugs.contains(&"ঙ".to_string()), "Missing ঙ: {:?}", ng_sugs);
 
-        let ny_sugs = BornoPhonetic::suggest_transliterations("ny");
+        let ny_sugs = SwadhinPhonetic::suggest_transliterations("ny");
         assert!(ny_sugs.contains(&"ঞ".to_string()), "Missing ঞ: {:?}", ny_sugs);
 
-        assert_eq!(BornoPhonetic::convert("kO"), "কও");
+        assert_eq!(SwadhinPhonetic::convert("kO"), "কও");
 
-        let kw_sugs = BornoPhonetic::suggest_transliterations("kw");
+        let kw_sugs = SwadhinPhonetic::suggest_transliterations("kw");
         assert!(kw_sugs.contains(&"ক্ব".to_string()), "Missing ক্ব: {:?}", kw_sugs);
         assert!(kw_sugs.contains(&"কও".to_string()), "Missing কও: {:?}", kw_sugs);
 
-        let o_sugs = BornoPhonetic::suggest_transliterations("o");
+        let o_sugs = SwadhinPhonetic::suggest_transliterations("o");
         assert!(o_sugs.contains(&"অ".to_string()), "Missing অ: {:?}", o_sugs);
         assert!(o_sugs.contains(&"ও".to_string()), "Missing ও: {:?}", o_sugs);
 
-        let oi_sugs = BornoPhonetic::suggest_transliterations("oi");
+        let oi_sugs = SwadhinPhonetic::suggest_transliterations("oi");
         assert!(oi_sugs.contains(&"ঐ".to_string()), "Missing ঐ: {:?}", oi_sugs);
 
         // Direct Bengali diacritics / characters within transliteration input: ৎ, ঁ, ঃ
-        assert_eq!(BornoPhonetic::convert("caঁd"), "চাঁদ");
-        assert_eq!(BornoPhonetic::convert("uৎsob"), "উৎসব");
-        assert_eq!(BornoPhonetic::convert("duঃkho"), "দুঃখ");
-        assert_eq!(BornoPhonetic::convert("hoThaৎ"), "হঠাৎ");
+        assert_eq!(SwadhinPhonetic::convert("caঁd"), "চাঁদ");
+        assert_eq!(SwadhinPhonetic::convert("uৎsob"), "উৎসব");
+        assert_eq!(SwadhinPhonetic::convert("duঃkho"), "দুঃখ");
+        assert_eq!(SwadhinPhonetic::convert("hoThaৎ"), "হঠাৎ");
     }
 
     #[test]
     fn test_avro_conversions() {
-        assert_eq!(BornoPhonetic::convert_avro("ami"), "আমি");
-        assert_eq!(BornoPhonetic::convert_avro("bhalO"), "ভালো");
+        assert_eq!(SwadhinPhonetic::convert_avro("ami"), "আমি");
+        assert_eq!(SwadhinPhonetic::convert_avro("bhalO"), "ভালো");
 
         // Avro vowel-after-vowel rules
-        assert_eq!(BornoPhonetic::convert_avro("mia"), "মিয়া");
-        assert_eq!(BornoPhonetic::convert_avro("vaia"), "ভাইয়া");
-        assert_eq!(BornoPhonetic::convert_avro("mia vaia"), "মিয়া ভাইয়া");
-        assert_eq!(BornoPhonetic::convert_avro("mua"), "মুয়া");
-        assert_eq!(BornoPhonetic::convert_avro("aa"), "আআ");
-        assert_eq!(BornoPhonetic::convert_avro("ia"), "ইয়া");
-        assert_eq!(BornoPhonetic::convert_avro("ka ba"), "কা বা");
+        assert_eq!(SwadhinPhonetic::convert_avro("mia"), "মিয়া");
+        assert_eq!(SwadhinPhonetic::convert_avro("vaia"), "ভাইয়া");
+        assert_eq!(SwadhinPhonetic::convert_avro("mia vaia"), "মিয়া ভাইয়া");
+        assert_eq!(SwadhinPhonetic::convert_avro("mua"), "মুয়া");
+        assert_eq!(SwadhinPhonetic::convert_avro("aa"), "আআ");
+        assert_eq!(SwadhinPhonetic::convert_avro("ia"), "ইয়া");
+        assert_eq!(SwadhinPhonetic::convert_avro("ka ba"), "কা বা");
 
         // Avro specific: 'cb' and 'qq' for chandrabindu
-        assert_eq!(BornoPhonetic::convert_avro("cacbd"), "চাঁদ");
-        assert_eq!(BornoPhonetic::convert_avro("caqqd"), "চাঁদ");
+        assert_eq!(SwadhinPhonetic::convert_avro("cacbd"), "চাঁদ");
+        assert_eq!(SwadhinPhonetic::convert_avro("caqqd"), "চাঁদ");
 
         // Avro specific: 'HH' for bishorgo
-        assert_eq!(BornoPhonetic::convert_avro("duHHkho"), "দুঃখ");
+        assert_eq!(SwadhinPhonetic::convert_avro("duHHkho"), "দুঃখ");
 
         // Avro specific: 'hs' for hasanta
-        assert_eq!(BornoPhonetic::convert_avro("mhs"), "ম্");
+        assert_eq!(SwadhinPhonetic::convert_avro("mhs"), "ম্");
 
         // Capital 'A' in Avro is vowel, NOT chandrabindu
-        assert_ne!(BornoPhonetic::convert_avro("caAd"), "চাঁদ");
+        assert_ne!(SwadhinPhonetic::convert_avro("caAd"), "চাঁদ");
         // In Borno, capital 'A' after consonant is chandrabindu
-        assert_eq!(BornoPhonetic::convert("caAd"), "চাঁদ");
+        assert_eq!(SwadhinPhonetic::convert("caAd"), "চাঁদ");
     }
 }

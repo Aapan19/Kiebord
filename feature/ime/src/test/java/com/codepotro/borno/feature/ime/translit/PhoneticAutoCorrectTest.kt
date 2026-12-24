@@ -28,14 +28,14 @@ class PhoneticAutoCorrectTest {
 
     @Test
     fun testBornoWholeWordAliases() {
-        assertEquals("একই", PhoneticAutoCorrect.lookupBornoAlias("ekoi"))
-        assertEquals("কোনো", PhoneticAutoCorrect.lookupBornoAlias("kono"))
-        assertEquals("কোনো", PhoneticAutoCorrect.lookupBornoAlias("kOno"))
-        assertEquals("কোনো", PhoneticAutoCorrect.lookupBornoAlias("kOnO"))
-        assertEquals("কো", PhoneticAutoCorrect.lookupBornoAlias("ko"))
-        assertEquals("কো", PhoneticAutoCorrect.lookupBornoAlias("kO"))
-        assertEquals("আসতেছে", PhoneticAutoCorrect.lookupBornoAlias("asteche"))
-        assertEquals("একটু", PhoneticAutoCorrect.lookupBornoAlias("ektu"))
+        assertEquals("একই", PhoneticAutoCorrect.lookupSwadhinAlias("ekoi"))
+        assertEquals("কোনো", PhoneticAutoCorrect.lookupSwadhinAlias("kono"))
+        assertEquals("কোনো", PhoneticAutoCorrect.lookupSwadhinAlias("kOno"))
+        assertEquals("কোনো", PhoneticAutoCorrect.lookupSwadhinAlias("kOnO"))
+        assertEquals("কো", PhoneticAutoCorrect.lookupSwadhinAlias("ko"))
+        assertEquals("কো", PhoneticAutoCorrect.lookupSwadhinAlias("kO"))
+        assertEquals("আসতেছে", PhoneticAutoCorrect.lookupSwadhinAlias("asteche"))
+        assertEquals("একটু", PhoneticAutoCorrect.lookupSwadhinAlias("ektu"))
     }
 
     @Test
@@ -57,24 +57,24 @@ class PhoneticAutoCorrectTest {
         if (!NativeEngine.isAvailable()) return
 
         // Without auto-correct: "bolle" produces "বল্লে"
-        val uncorrected = NativeEngine.transliterate("bn_borno", "bolle")
+        val uncorrected = NativeEngine.transliterate("bn_swadhin", "bolle")
         assertEquals("বল্লে", uncorrected)
 
         // With auto-correct: "bolle" -> "bolole" produces "বললে"
         val correctedPhonetic = PhoneticAutoCorrect.lookup("bolle") ?: "bolle"
         assertEquals("bolole", correctedPhonetic)
-        val correctedTranslit = NativeEngine.transliterate("bn_borno", correctedPhonetic)
+        val correctedTranslit = NativeEngine.transliterate("bn_swadhin", correctedPhonetic)
         assertEquals("বললে", correctedTranslit)
 
         // "amra" -> "amora" produces "আমরা" instead of "আম্রা"
-        assertEquals("আম্রা", NativeEngine.transliterate("bn_borno", "amra"))
+        assertEquals("আম্রা", NativeEngine.transliterate("bn_swadhin", "amra"))
         val amraCorrected = PhoneticAutoCorrect.correctOrSelf("amra")
-        assertEquals("আমরা", NativeEngine.transliterate("bn_borno", amraCorrected))
+        assertEquals("আমরা", NativeEngine.transliterate("bn_swadhin", amraCorrected))
 
         // "apni" -> "aponi" produces "আপনি" instead of "আপ্নি"
-        assertEquals("আপ্নি", NativeEngine.transliterate("bn_borno", "apni"))
+        assertEquals("আপ্নি", NativeEngine.transliterate("bn_swadhin", "apni"))
         val apniCorrected = PhoneticAutoCorrect.correctOrSelf("apni")
-        assertEquals("আপনি", NativeEngine.transliterate("bn_borno", apniCorrected))
+        assertEquals("আপনি", NativeEngine.transliterate("bn_swadhin", apniCorrected))
     }
 
     @Test
