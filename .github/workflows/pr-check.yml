@@ -1,0 +1,51 @@
+name: Check PR drafts
+
+on:
+  push:
+    branches: [ci-pr-check]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - pr/multilingual-typing
+          - pr/learned-words-backup
+          - pr/translator
+          - pr/clipboard-standalone
+          - pr/emoji-size
+          - pr/split-keyboard
+          - pr/inline-autofill
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '17'
+          cache: gradle
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - name: Install cargo-ndk and NDK
+        run: |
+          cargo install cargo-ndk
+          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;26.2.11394342"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.2.11394342" >> $GITHUB_ENV
+      - name: Rust tests
+        run: cargo test --manifest-path native/borno-engine/Cargo.toml
+      - name: All unit tests and debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
+        run: |
+          chmod +x gradlew
+          ./gradlew :feature:ime:testDebugUnitTest :core:data:testDebugUnitTest assembleDebug --continue --no-daemon
+      - name: Lite compile (translator only)
+        if: matrix.ref == 'pr/translator'
+        run: ./gradlew :app:compileDebugKotlin -Plite=true --no-daemon
