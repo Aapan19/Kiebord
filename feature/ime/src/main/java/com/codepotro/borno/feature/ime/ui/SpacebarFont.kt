@@ -6,8 +6,9 @@ import androidx.compose.ui.text.font.FontWeight
 import com.codepotro.borno.feature.ime.R
 
 /**
- * The Hadi display font (SIL Open Font License 1.1). It is used only for the layout name
- * "স্বাধীন" on the spacebar; every other text in the keyboard and the settings keeps its font.
+ * Shared typography for spacebar layout labels. Uses the Hadi display font
+ * (SIL OFL 1.1) for Bengali script labels and falls back to the default
+ * theme font for Latin/other scripts.
  */
 internal object SpacebarFont {
     const val SWADHIN_NAME = "স্বাধীন"
@@ -16,6 +17,11 @@ internal object SpacebarFont {
 
     fun isSwadhin(label: String): Boolean = label == SWADHIN_NAME
 
-    /** The font for a spacebar layout name, or [default] for any other name. */
-    fun forLabel(label: String, default: FontFamily): FontFamily = if (isSwadhin(label)) hadi else default
+    /** Returns true if the label contains Bengali script characters. */
+    fun isBengaliLabel(label: String): Boolean =
+        label.any { it in '\u0980'..'\u09FF' }
+
+    /** The font for a spacebar layout name, or [default] for Latin/other. */
+    fun forLabel(label: String, default: FontFamily): FontFamily =
+        if (isBengaliLabel(label)) hadi else default
 }
