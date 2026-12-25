@@ -224,5 +224,112 @@ class LanguagePackRepositoryTest {
         assertEquals("Community Acknowledgement", catalog.credit)
         assertEquals("Hunspell Dict", catalog.dictionaryCredit)
     }
+
+    // ---------- Edge case tests ----------
+
+    @Test
+    fun testEmptyZipFile() {
+        val repo = LanguagePackRepository(
+            filesDirProvider = { tempFolder.root },
+            onInvalidateLayouts = {}
+        )
+        val emptyZip = ByteArray(0)
+        val result = repo.installPack(ByteArrayInputStream(emptyZip))
+        // Empty zip has no pack.json → should fail
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun testMalformedJsonInPack() {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zos ->
+            zos.putNextEntry(ZipEntry("pack.json"))
+            zos.write("{ invalid json {{{".toByteArray(Charsets.UTF_8))
+            zos.closeEntry()
+        }
+        val repo = LanguagePackRepository(
+            filesDirProvider = { tempFolder.root },
+            onInvalidateLayouts = {}
+        )
+        val result = repo.installPack(ByteArrayInputStream(baos.toByteArray()))
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun testMissingRequiredFieldsInManifest() {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zos ->
+            zos.putNextEntry(ZipEntry("pack.json"))
+            // Missing required fields: id, language, displayName
+            zos.write("{\"version\": 1}".toByteArray(Charsets.UTF_8))
+            zos.closeEntry()
+        }
+        val repo = LanguagePackRepository(
+            filesDirProvider = { tempFolder.root },
+            onInvalidateLayouts = {}
+        )
+        val result = repo.installPack(ByteArrayInputStream(baos.toByteArray()))
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun testMissingPackJson() {
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zos ->
+            zos.putNextEntry(ZipEntry("layouts/test.json"))
+            zos.write("{}".toByteArray(Charsets.UTF_8))
+            zos.closeEntry()
+        }
+        val repo = LanguagePackRepository(
+            filesDirProvider = { tempFolder.root },
+            onInvalidateLayouts = {}
+        )
+        val result = repo.installPack(ByteArrayInputStream(baos.toByteArray()))
+        // pack.json is required → should fail
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun testUnknownVersionInstalls() {
+        // version is just an Int with no validation — unknown versions are accepted
+        val baos = ByteArrayOutputStream()
+        ZipOutputStream(baos).use { zos ->
+            zos.putNextEntry(ZipEntry("pack.json"))
+            val manifest = """
+                {
+                  "id": "tr_test_version",
+                  "version": 999,
+                  "language": "tr",
+                  "displayName": "Test Version"
+                }
+            """.trimIndent()
+            zos.write(manifest.toByteArray(Charsets.UTF_8))
+            zos.closeEntry()
+        }
+        val repo = LanguagePackRepository(
+            filesDirProvider = { tempFolder.root },
+            onInvalidateLayouts = {}
+        )
+        val result = repo.installPack(ByteArrayInputStream(baos.toByteArray()))
+        assertTrue(result.isSuccess)
+        assertEquals(999, result.getOrNull()?.version)
+    }
+
+    @Test
+    fun testDuplicatePackIdReplacesExisting() {
+        val zipBytes = createSampleZip()
+        val repo = LanguagePackRepository(
+            filesDirProvider = { tempFolder.root },
+            onInvalidateLayouts = {}
+        )
+        // Install first time
+        val first = repo.installPack(ByteArrayInputStream(zipBytes))
+        assertTrue(first.isSuccess)
+
+        // Install again with same ID — code deletes existing and replaces
+        val second = repo.installPack(ByteArrayInputStream(zipBytes))
+        assertTrue(second.isSuccess)
+        assertEquals("tr_sample", second.getOrNull()?.id)
+    }
 }
 
