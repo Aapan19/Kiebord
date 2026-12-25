@@ -47,9 +47,8 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "KEYSTORE_B64 secret not set — skipping release signing"
-            echo "RELEASE_SIGNING=false" >> $GITHUB_ENV
-            exit 0
+            echo "::error::KEYSTORE_B64 secret not set — cannot sign release APK"
+            exit 1
           fi
           mkdir -p .keys
           echo "$KEYSTORE_B64" | base64 -d > .keys/nboard-release.p12
@@ -66,14 +65,12 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
-          if [ "$RELEASE_SIGNING" = "true" ]; then
-            ./gradlew assembleRelease --no-daemon
-          else
-            ./gradlew assembleDebug --no-daemon
-          fi
+          for v in KEYSTORE_FILE KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -z "${!v}" ] && { echo "::error::$v is empty"; exit 1; }
+          done
+          ./gradlew assembleRelease --no-daemon
 
       - name: Verify APK signature
-        if: env.RELEASE_SIGNING == 'true'
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           echo "Verifying: $APK"
@@ -87,7 +84,12 @@ jobs:
             echo "::error::Actual output: $OUTPUT"
             exit 1
           fi
-          echo "Fingerprint verified: $EXPECTED_FPR"
+          if ! echo "$OUTPUT" | grep -q "CN=NBoard Plus"; then
+            echo "::error::APK certificate subject mismatch. Expected CN=NBoard Plus"
+            echo "::error::Actual output: $OUTPUT"
+            exit 1
+          fi
+          echo "Fingerprint and subject verified: $EXPECTED_FPR / CN=NBoard Plus"
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4

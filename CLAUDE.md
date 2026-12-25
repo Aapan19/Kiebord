@@ -75,7 +75,7 @@ Release pending after user review — no tag pushed yet.
    - `KEYSTORE_PASSWORD` = keystore password
    - `KEY_ALIAS` = `nboard`
    - `KEY_PASSWORD` = key password (same as keystore password)
-2. Push tag: `git tag v1.0.1 && git push origin v1.0.1`
+2. Push tag: `git tag v1.0.2 && git push origin v1.0.1`
 3. Release workflow runs automatically, builds signed APK, verifies
    signature, creates GitHub Release.
 4. Verify: `apksigner verify --print-certs` on the APK should show
