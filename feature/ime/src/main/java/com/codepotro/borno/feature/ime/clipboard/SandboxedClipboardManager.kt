@@ -77,7 +77,13 @@ class SandboxedClipboardManager internal constructor(
     @Volatile
     private var autoDeleteRecentClipsDurationHours: Int = 24
 
+    private var historyEnabledState by mutableStateOf(true)
+
+    /** When false nothing new is saved (text or screenshots); clips already saved stay until deleted. */
+    val historyEnabled: Boolean get() = historyEnabledState
+
     init {
+        loadHistoryEnabledFromPrefs()
         loadAutoDeletePolicyFromPrefs()
         if (isStorageUnlockedSafe()) {
             diskLoaded = loadClipsFromDiskSync()
@@ -196,6 +202,32 @@ class SandboxedClipboardManager internal constructor(
         }
     }
 
+    fun updateHistoryEnabled(enabled: Boolean) {
+        if (enabled == historyEnabledState) return
+        historyEnabledState = enabled
+        if (!enabled) quickPasteClip = null
+        val ctx = prefsContext ?: return
+        runCatching {
+            ctx.getSharedPreferences("kiebord_fast_cache", Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_HISTORY_ENABLED, enabled).apply()
+        }
+        // Screenshots taken while history was off must not be picked up afterwards.
+        if (enabled) appContext?.let { ScreenshotWatcher.skipExisting(it) }
+    }
+
+    private fun loadHistoryEnabledFromPrefs() {
+        val ctx = prefsContext ?: return
+        runCatching {
+            historyEnabledState = ctx.getSharedPreferences("kiebord_fast_cache", Context.MODE_PRIVATE)
+                .getBoolean(KEY_HISTORY_ENABLED, true)
+        }
+    }
+
+    /** Password managers and the system mark copies like passwords as sensitive (Android 13 flag). */
+    private fun isSensitiveClip(cm: ClipboardManager): Boolean = runCatching {
+        cm.primaryClipDescription?.extras?.getBoolean(EXTRA_IS_SENSITIVE, false) == true
+    }.getOrDefault(false)
+
     fun syncFromSystemClipboard(callingContext: Context? = null, forceNotify: Boolean = false) {
         try {
             reloadAfterUnlock()
@@ -205,6 +237,12 @@ class SandboxedClipboardManager internal constructor(
                 ?: (appContext?.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)
                 ?: systemClipboard
                 ?: return
+
+            if (isSensitiveClip(cm)) {
+                // Never stored, and no paste pop-up: the old one would be mistaken for this copy.
+                quickPasteClip = null
+                return
+            }
 
             val foundText = extractPrimaryClipText(cm, callingContext) ?: return
             val trimmed = foundText.trim()
@@ -248,7 +286,7 @@ class SandboxedClipboardManager internal constructor(
         timestamp: Long = System.currentTimeMillis()
     ): ClipboardEntry? {
         val trimmed = text.trim()
-        if (trimmed.isEmpty()) return null
+        if (trimmed.isEmpty() || !historyEnabled) return null
 
         val existingIndex = clips.indexOfFirst { it.text == trimmed }
         val entry = if (existingIndex >= 0) {
@@ -283,6 +321,10 @@ class SandboxedClipboardManager internal constructor(
         notifyQuickPaste: Boolean = true
     ): ClipboardEntry? {
         if (!File(imageDir, imageName).exists()) return null
+        if (!historyEnabled) {
+            File(imageDir, imageName).delete()
+            return null
+        }
         val entry = ClipboardEntry(text = "", timestamp = timestamp, imageName = imageName)
         val index = clips.indexOfFirst { it.timestamp < timestamp }.let { if (it < 0) clips.size else it }
         clips.add(index, entry)
@@ -688,6 +730,8 @@ class SandboxedClipboardManager internal constructor(
 
     companion object {
         internal const val MAX_UNPINNED_IMAGES = 30
+        private const val KEY_HISTORY_ENABLED = "clipboard_history_enabled"
+        private const val EXTRA_IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
         private const val DOUBLE_DELETE_WINDOW_MS = 800L
 
         @Volatile

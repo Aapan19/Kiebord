@@ -71,7 +71,7 @@ class ScreenshotWatcher(context: Context, private val manager: SandboxedClipboar
     private class Shot(val id: Long, val dateAdded: Long, val mime: String)
 
     private suspend fun importRecent(notify: Boolean) = scanLock.withLock {
-        if (!hasImageAccess(appContext) || !isUserUnlocked()) return@withLock
+        if (!manager.historyEnabled || !hasImageAccess(appContext) || !isUserUnlocked()) return@withLock
         val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val nowSec = System.currentTimeMillis() / 1000
         val since = maxOf(prefs.getLong(KEY_MARK, 0L), nowSec - RECENT_WINDOW_SEC)
@@ -180,6 +180,12 @@ class ScreenshotWatcher(context: Context, private val manager: SandboxedClipboar
         fun shouldAskFirstTime(context: Context): Boolean =
             !hasImageAccess(context) &&
                 !context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ASKED, false)
+
+        /** Treats every screenshot taken until now as already handled. */
+        fun skipExisting(context: Context) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_MARK, System.currentTimeMillis() / 1000).apply()
+        }
 
         fun markAsked(context: Context) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ASKED, true).apply()
