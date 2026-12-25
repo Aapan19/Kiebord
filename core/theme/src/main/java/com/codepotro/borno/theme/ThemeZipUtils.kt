@@ -2,7 +2,6 @@ package com.codepotro.borno.theme
 
 import com.codepotro.borno.theme.ThemeColorUtils.toKeyboardThemeSpec
 import kotlinx.serialization.json.Json
-import com.codepotro.borno.theme.ThemeColorUtils.toKeyboardThemeSpec
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull

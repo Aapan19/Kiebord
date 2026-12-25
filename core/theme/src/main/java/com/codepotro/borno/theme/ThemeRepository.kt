@@ -3,6 +3,7 @@ package com.codepotro.borno.theme
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import com.codepotro.borno.theme.ThemeColorUtils.toCustomThemeDef
 import com.codepotro.borno.theme.ThemeColorUtils.toKeyboardColorScheme
 import com.codepotro.borno.theme.ThemeColorUtils.toKeyboardThemeSpec
@@ -40,6 +41,10 @@ data class ParsedThemeBundle(
 )
 
 class ThemeRepository private constructor(private val context: Context) {
+
+    companion object {
+        private const val TAG = "ThemeRepository"
+    }
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -112,7 +117,9 @@ class ThemeRepository private constructor(private val context: Context) {
                     richThemes[key] = richSpec
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to load bundled themes", e)
+        }
     }
 
     private fun loadCustomThemes() {
@@ -141,13 +148,19 @@ class ThemeRepository private constructor(private val context: Context) {
                                     list.forEach { def ->
                                         customThemes[def.id] = def
                                     }
+                                }.onFailure { e ->
+                                    Log.w(TAG, "Failed to parse theme file: ${item.name}", e)
                                 }
                             }
                         }
                     }
-                } catch (_: Exception) {}
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to load custom theme: ${item.name}", e)
+                }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to list custom themes directory", e)
+        }
     }
 
     fun reloadCustomThemes() {
