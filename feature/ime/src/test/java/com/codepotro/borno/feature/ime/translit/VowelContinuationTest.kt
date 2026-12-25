@@ -17,6 +17,13 @@ class VowelContinuationTest {
     }
 
     @Test
+    fun findsTheWholeWordBeforeTheCursor() {
+        assertEquals("মৌরী", VowelContinuation.wordBeforeCursor("এক মৌরী"))
+        assertEquals("মৌরী", VowelContinuation.wordBeforeCursor("শেষ।মৌরী"))
+        assertEquals("", VowelContinuation.wordBeforeCursor("মৌরী "))
+    }
+
+    @Test
     fun takesOnlyWhatFollowsTheCarrier() {
         val engine = mapOf("kI" to "কী", "ko" to "ক")
         assertEquals("ী", VowelContinuation.resolve("I") { engine.getValue(it) })
