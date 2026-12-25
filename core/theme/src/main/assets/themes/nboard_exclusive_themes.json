@@ -1,0 +1,6783 @@
+{
+  "themes": [
+    {
+      "schemaVersion": 2,
+      "id": "nboard_exclusive_emerald",
+      "name": "Emerald",
+      "author": "NBoard",
+      "version": 4,
+      "isDark": true,
+      "background": {
+        "solidColor": "#FF000B09",
+        "gradient": {
+          "type": "radial",
+          "colors": [
+            "#FF002C28",
+            "#FF001613",
+            "#FF000605"
+          ],
+          "stops": [
+            0.0,
+            0.52,
+            1.0
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.27,
+          "radius": 0.9,
+          "meshPoints": null
+        },
+        "image": null
+      },
+      "characterKey": {
+        "background": "#FF023229",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF174E42",
+            "#FF0A4035",
+            "#FF002B22"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFF3F4EB",
+        "stroke": {
+          "color": "#FFF3F4EB",
+          "widthDp": 0.85,
+          "alpha": 0.18
+        },
+        "shadow": {
+          "color": "#AD000000",
+          "elevationDp": 2.3,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF0D4238",
+        "pressedForeground": "#FFF3F4EB",
+        "flatForeground": "#FFF3F4EB"
+      },
+      "functionalKey": {
+        "background": "#FF001F1A",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF043D36",
+            "#FF002C26",
+            "#FF001814"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFF3F4EB",
+        "stroke": {
+          "color": "#FFF3F4EB",
+          "widthDp": 0.85,
+          "alpha": 0.1
+        },
+        "shadow": {
+          "color": "#AD000000",
+          "elevationDp": 2.0,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF002D27",
+        "pressedForeground": "#FFF3F4EB",
+        "flatForeground": "#FFF3F4EB"
+      },
+      "actionKey": {
+        "background": "#FF0FCA69",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF91E7A9",
+            "#FF5BD885",
+            "#FF00BD61"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FF010E08",
+        "stroke": {
+          "color": "#FFEEFBF0",
+          "widthDp": 0.85,
+          "alpha": 0.62
+        },
+        "shadow": {
+          "color": "#AD000000",
+          "elevationDp": 3.0,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF00B15A",
+        "pressedForeground": "#FF010E08",
+        "flatForeground": "#FF010E08"
+      },
+      "spaceKey": {
+        "background": "#FFC2E3C8",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FFDDF0E1",
+            "#FFCEE9D3",
+            "#FFB0DAB9"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FF010E08",
+        "stroke": {
+          "color": "#FFEEFBF0",
+          "widthDp": 0.85,
+          "alpha": 0.7
+        },
+        "shadow": {
+          "color": "#AD000000",
+          "elevationDp": 2.9,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FFA2D2AC",
+        "pressedForeground": "#FF010E08",
+        "flatForeground": "#FF010E08"
+      },
+      "accentColor": "#FF99D5AB",
+      "shiftActiveColor": "#FF0FCA69",
+      "suggestionBackground": {
+        "solidColor": "#00000B09",
+        "gradient": null,
+        "image": null
+      },
+      "suggestionForeground": "#FFB4C8BD",
+      "moreKeysBackground": "#FF001612",
+      "guidelineColor": "#FF37B671",
+      "flatKeyLabelColor": "#FFF3F4EB",
+      "activeOptionHighlightColor": "#FFACE2B9",
+      "icons": {
+        "shift": null,
+        "shiftOneShot": null,
+        "capsLock": null,
+        "backspace": null,
+        "action": null,
+        "language": null,
+        "emoji": null,
+        "settings": null,
+        "voice": null,
+        "search": null,
+        "moreKeys": null
+      },
+      "perKeyOverrides": {
+        "a": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "r": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "c": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "h": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "u": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "DELETE": {
+          "background": "#FF001F1A",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF043D36",
+              "#FF002C26",
+              "#FF001814"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.1
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF002D27",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "SWITCH_LANGUAGE": {
+          "background": "#FF001F1A",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF043D36",
+              "#FF002C26",
+              "#FF001814"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.1
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF002D27",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "6": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "2": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "SYMBOLS": {
+          "background": "#FF001F1A",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF043D36",
+              "#FF002C26",
+              "#FF001814"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.1
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF002D27",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "ACTION": {
+          "background": "#FF0FCA69",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF91E7A9",
+              "#FF5BD885",
+              "#FF00BD61"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.62
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 3.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF00B15A",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "v": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "j": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "i": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "t": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "s": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "0": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "4": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "SHIFT": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "m": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "x": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "g": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "o": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "q": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "5": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        ",": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "w": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "y": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "d": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "k": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "b": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "8": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "p": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "SPACE": {
+          "background": "#FFC2E3C8",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDDF0E1",
+              "#FFCEE9D3",
+              "#FFB0DAB9"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.7
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.9,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA2D2AC",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "1": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "3": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "7": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "9": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "e": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "f": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        "l": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "z": {
+          "background": "#FF023229",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF174E42",
+              "#FF0A4035",
+              "#FF002B22"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.18
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.3,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF0D4238",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        },
+        "n": {
+          "background": "#FF00A564",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF7FD4A2",
+              "#FF41BC7D",
+              "#FF00995C"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF010E08",
+          "stroke": {
+            "color": "#FFEEFBF0",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.7,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF009258",
+          "pressedForeground": "#FF010E08",
+          "flatForeground": "#FF010E08"
+        },
+        ".": {
+          "background": "#FF164738",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF2D614F",
+              "#FF225544",
+              "#FF103F31"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F4EB",
+          "stroke": {
+            "color": "#FFF3F4EB",
+            "widthDp": 0.85,
+            "alpha": 0.26
+          },
+          "shadow": {
+            "color": "#AD000000",
+            "elevationDp": 2.5,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF245747",
+          "pressedForeground": "#FFF3F4EB",
+          "flatForeground": "#FFF3F4EB"
+        }
+      },
+      "backgroundImageBase64": null
+    },
+    {
+      "schemaVersion": 2,
+      "id": "nboard_exclusive_meridian",
+      "name": "Meridian",
+      "author": "NBoard",
+      "version": 3,
+      "isDark": true,
+      "background": {
+        "solidColor": "#FF070B12",
+        "gradient": {
+          "type": "radial",
+          "colors": [
+            "#FF141A23",
+            "#FF0C1118",
+            "#FF05070D"
+          ],
+          "stops": [
+            0.0,
+            0.52,
+            1.0
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.27,
+          "radius": 0.9,
+          "meshPoints": null
+        },
+        "image": null
+      },
+      "characterKey": {
+        "background": "#FF27303C",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF3C4655",
+            "#FF313A47",
+            "#FF232B36"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFF3F0E6",
+        "stroke": {
+          "color": "#FFF3F0E6",
+          "widthDp": 0.85,
+          "alpha": 0.2
+        },
+        "shadow": {
+          "color": "#8C000101",
+          "elevationDp": 2.0,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF343E4C",
+        "pressedForeground": "#FFF3F0E6",
+        "flatForeground": "#FFF3F0E6"
+      },
+      "functionalKey": {
+        "background": "#FF161C26",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF28313D",
+            "#FF1E2631",
+            "#FF121720"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFF3F0E6",
+        "stroke": {
+          "color": "#FFF3F0E6",
+          "widthDp": 0.85,
+          "alpha": 0.12
+        },
+        "shadow": {
+          "color": "#8C000101",
+          "elevationDp": 2.0,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF202834",
+        "pressedForeground": "#FFF3F0E6",
+        "flatForeground": "#FFF3F0E6"
+      },
+      "actionKey": {
+        "background": "#FFC29F5E",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FFDEC69C",
+            "#FFCEB078",
+            "#FFBA9550"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FF080F19",
+        "stroke": {
+          "color": "#FFF3F0E6",
+          "widthDp": 0.85,
+          "alpha": 0.32
+        },
+        "shadow": {
+          "color": "#8C000101",
+          "elevationDp": 2.2,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FFAB8435",
+        "pressedForeground": "#FF080F19",
+        "flatForeground": "#FF080F19"
+      },
+      "spaceKey": {
+        "background": "#FF1C232E",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF2F3946",
+            "#FF252D39",
+            "#FF181E28"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFF3F0E6",
+        "stroke": {
+          "color": "#FFF3F0E6",
+          "widthDp": 0.85,
+          "alpha": 0.16
+        },
+        "shadow": {
+          "color": "#8C000101",
+          "elevationDp": 2.2,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF27303C",
+        "pressedForeground": "#FFF3F0E6",
+        "flatForeground": "#FFF3F0E6"
+      },
+      "accentColor": "#FFD1B37D",
+      "shiftActiveColor": "#FFC29F5E",
+      "suggestionBackground": {
+        "solidColor": "#00070B12",
+        "gradient": null,
+        "image": null
+      },
+      "suggestionForeground": "#FFC4CBD5",
+      "moreKeysBackground": "#FF10151D",
+      "guidelineColor": "#FFC29F5E",
+      "flatKeyLabelColor": "#FFF3F0E6",
+      "activeOptionHighlightColor": "#FFDFC79D",
+      "icons": {
+        "shift": null,
+        "shiftOneShot": null,
+        "capsLock": null,
+        "backspace": null,
+        "action": null,
+        "language": null,
+        "emoji": null,
+        "settings": null,
+        "voice": null,
+        "search": null,
+        "moreKeys": null
+      },
+      "perKeyOverrides": {
+        "a": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "r": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "c": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "h": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "u": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "DELETE": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "SWITCH_LANGUAGE": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "6": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "2": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "SYMBOLS": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "ACTION": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "v": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "j": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "i": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "t": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "s": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "0": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "4": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "SHIFT": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "m": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "x": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "g": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "o": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "q": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "5": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        ",": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "w": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "y": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "d": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "k": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "b": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "8": {
+          "background": "#FFC29F5E",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFDEC69C",
+              "#FFCEB078",
+              "#FFBA9550"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.32
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFAB8435",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "p": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "SPACE": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "1": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "3": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "7": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "9": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "e": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "f": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "l": {
+          "background": "#FFE7D3B1",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF2E6D0",
+              "#FFEBDBBE",
+              "#FFE0C9A0"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF080F19",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.55
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BD8D",
+          "pressedForeground": "#FF080F19",
+          "flatForeground": "#FF080F19"
+        },
+        "z": {
+          "background": "#FF3F4A59",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF566172",
+              "#FF4A5565",
+              "#FF3A4453"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.24
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF4D5768",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        "n": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        },
+        ".": {
+          "background": "#FF27303C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3C4655",
+              "#FF313A47",
+              "#FF232B36"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FFF3F0E6",
+          "stroke": {
+            "color": "#FFF3F0E6",
+            "widthDp": 0.85,
+            "alpha": 0.2
+          },
+          "shadow": {
+            "color": "#8C000101",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF343E4C",
+          "pressedForeground": "#FFF3F0E6",
+          "flatForeground": "#FFF3F0E6"
+        }
+      },
+      "backgroundImageBase64": null
+    },
+    {
+      "schemaVersion": 2,
+      "id": "nboard_exclusive_orbit",
+      "name": "Orbit",
+      "author": "NBoard",
+      "version": 2,
+      "isDark": true,
+      "background": {
+        "solidColor": "#FF0E1116",
+        "gradient": null,
+        "image": null
+      },
+      "characterKey": {
+        "background": "#FF1A1F27",
+        "gradient": null,
+        "foreground": "#FFE8E5DD",
+        "stroke": null,
+        "shadow": null,
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF2C3542",
+        "pressedForeground": null,
+        "flatForeground": "#FFE8E5DD"
+      },
+      "functionalKey": {
+        "background": "#FF222932",
+        "gradient": null,
+        "foreground": "#FFA6B2C1",
+        "stroke": null,
+        "shadow": null,
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF33404E",
+        "pressedForeground": null,
+        "flatForeground": "#FFA6B2C1"
+      },
+      "actionKey": {
+        "background": "#FF4FB3A6",
+        "gradient": null,
+        "foreground": "#FF0D1516",
+        "stroke": null,
+        "shadow": null,
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FF63C4B7",
+        "pressedForeground": "#FF0D1516",
+        "flatForeground": "#FF0D1516"
+      },
+      "spaceKey": null,
+      "accentColor": "#FFE0C57E",
+      "shiftActiveColor": "#FF4FB3A6",
+      "suggestionBackground": {
+        "solidColor": "#00000000",
+        "gradient": null,
+        "image": null
+      },
+      "suggestionForeground": "#FFE8E5DD",
+      "moreKeysBackground": "#FFE8E5DD",
+      "guidelineColor": "#FFE0C57E",
+      "flatKeyLabelColor": "#FFE8E5DD",
+      "activeOptionHighlightColor": "#FFE0C57E",
+      "fontPath": null,
+      "icons": {
+        "shift": null,
+        "shiftOneShot": null,
+        "capsLock": null,
+        "backspace": null,
+        "action": null,
+        "language": null,
+        "emoji": null,
+        "settings": null,
+        "voice": null,
+        "search": null,
+        "moreKeys": null
+      },
+      "perKeyOverrides": {
+        "a": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "r": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "c": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "h": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "u": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "DELETE": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "SWITCH_LANGUAGE": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "6": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "2": {
+          "background": "#FFEAE4D8",
+          "gradient": null,
+          "foreground": "#FF141920",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFEAE4D8",
+          "pressedForeground": null,
+          "flatForeground": "#FF141920"
+        },
+        "SYMBOLS": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "ACTION": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "v": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "j": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "i": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "t": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "s": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "0": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "4": {
+          "background": "#FFBF7C6C",
+          "gradient": null,
+          "foreground": "#FF14181D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFBF7C6C",
+          "pressedForeground": null,
+          "flatForeground": "#FF14181D"
+        },
+        "SHIFT": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "m": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "x": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "g": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "o": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "q": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "5": {
+          "background": "#FF181D24",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF181D24",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        ",": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "w": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "y": {
+          "background": "#FF181D24",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF181D24",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "d": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "k": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "b": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "8": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "p": {
+          "background": "#FF3A536E",
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF3A536E",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "SPACE": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "1": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "3": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "7": {
+          "background": "#FFD8BE7E",
+          "gradient": null,
+          "foreground": "#FF17191D",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFD8BE7E",
+          "pressedForeground": null,
+          "flatForeground": "#FF17191D"
+        },
+        "9": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "e": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "f": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "l": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "z": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        "n": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        },
+        ".": {
+          "background": null,
+          "gradient": null,
+          "foreground": "#FFE8E5DD",
+          "stroke": null,
+          "shadow": null,
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FF2C3542",
+          "pressedForeground": null,
+          "flatForeground": "#FFE8E5DD"
+        }
+      },
+      "backgroundImageBase64": null
+    },
+    {
+      "schemaVersion": 2,
+      "id": "nboard_exclusive_orbit_retro",
+      "name": "Orbit Retro",
+      "author": "NBoard",
+      "version": 2,
+      "isDark": true,
+      "background": {
+        "solidColor": "#FF0A0D13",
+        "gradient": {
+          "type": "radial",
+          "colors": [
+            "#FF142034",
+            "#FF0C131F",
+            "#FF07090E"
+          ],
+          "stops": [
+            0.0,
+            0.52,
+            1.0
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.27,
+          "radius": 0.9,
+          "meshPoints": null
+        },
+        "image": null
+      },
+      "characterKey": {
+        "background": "#FF252F3C",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF3E4B5D",
+            "#FF2B3644",
+            "#FF222B38"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFFCF9F4",
+        "stroke": {
+          "color": "#FFD9E3F2",
+          "widthDp": 0.85,
+          "alpha": 0.22
+        },
+        "shadow": {
+          "color": "#7304080E",
+          "elevationDp": 2.0,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FFCA2D17",
+        "pressedForeground": null,
+        "flatForeground": "#FFFCF9F4"
+      },
+      "functionalKey": {
+        "background": "#FF1E2732",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF354354",
+            "#FF242F3C",
+            "#FF1B232D"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFFCF9F4",
+        "stroke": {
+          "color": "#FFC6D6EA",
+          "widthDp": 0.85,
+          "alpha": 0.18
+        },
+        "shadow": {
+          "color": "#7304080E",
+          "elevationDp": 2.0,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FFCA2D17",
+        "pressedForeground": "#FFFFFBF6",
+        "flatForeground": "#FFFFFBF6"
+      },
+      "actionKey": {
+        "background": "#FFD22F18",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FFF05437",
+            "#FFD7321A",
+            "#FFC02712"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFFFFAF5",
+        "stroke": {
+          "color": "#FFFFC7BC",
+          "widthDp": 0.85,
+          "alpha": 0.34
+        },
+        "shadow": {
+          "color": "#7304080E",
+          "elevationDp": 2.2,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FFA72212",
+        "pressedForeground": "#FFFFFBF6",
+        "flatForeground": "#FFFFFBF6"
+      },
+      "spaceKey": {
+        "background": "#FF222C39",
+        "gradient": {
+          "type": "linear",
+          "colors": [
+            "#FF425065",
+            "#FF2A3545",
+            "#FF1E2732"
+          ],
+          "stops": [
+            0.0,
+            0.045,
+            0.11
+          ],
+          "angle": 90.0,
+          "centerX": 0.5,
+          "centerY": 0.5,
+          "radius": 0.75,
+          "meshPoints": null
+        },
+        "foreground": "#FFFFFAF5",
+        "stroke": {
+          "color": "#FFA9BDD6",
+          "widthDp": 0.9,
+          "alpha": 0.3
+        },
+        "shadow": {
+          "color": "#7304080E",
+          "elevationDp": 2.2,
+          "radiusDp": 0.0,
+          "offsetX": 0.0,
+          "offsetY": 0.0
+        },
+        "cornerRadiusDp": 8.0,
+        "isPill": false,
+        "alpha": 1.0,
+        "skin": null,
+        "pressedBackground": "#FFCA2D17",
+        "pressedForeground": "#FFFFFBF6",
+        "flatForeground": "#FFFFFBF6"
+      },
+      "accentColor": "#FFE33E25",
+      "shiftActiveColor": "#FF4B9FFF",
+      "suggestionBackground": {
+        "solidColor": "#000A0D13",
+        "gradient": null,
+        "image": null
+      },
+      "suggestionForeground": "#FFD6DBE4",
+      "moreKeysBackground": "#FF19212D",
+      "guidelineColor": "#FFE33E25",
+      "flatKeyLabelColor": "#FFFFFBF6",
+      "activeOptionHighlightColor": "#FFFF5B40",
+      "icons": {
+        "shift": null,
+        "shiftOneShot": null,
+        "capsLock": null,
+        "backspace": null,
+        "action": null,
+        "language": null,
+        "emoji": null,
+        "settings": null,
+        "voice": null,
+        "search": null,
+        "moreKeys": null
+      },
+      "perKeyOverrides": {
+        "a": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "r": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "c": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "h": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "u": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "DELETE": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "SWITCH_LANGUAGE": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "6": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "2": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "SYMBOLS": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "ACTION": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "v": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "j": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "i": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "t": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "s": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "0": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "4": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "SHIFT": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "m": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "x": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "g": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "o": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "q": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "5": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        ",": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "w": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "y": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "d": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "k": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "b": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "8": {
+          "background": "#FFD22F18",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFF05437",
+              "#FFD7321A",
+              "#FFC02712"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFFFC7BC",
+            "widthDp": 0.85,
+            "alpha": 0.34
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFA72212",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFFFBF6"
+        },
+        "p": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "SPACE": {
+          "background": "#FF222C39",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF425065",
+              "#FF2A3545",
+              "#FF1E2732"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFA9BDD6",
+            "widthDp": 0.9,
+            "alpha": 0.3
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.2,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "1": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "3": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "7": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "9": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "e": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "f": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "l": {
+          "background": "#FFBDC3CC",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FFE6E9EE",
+              "#FFC0C6CF",
+              "#FFA7AFBB"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": "#FF131922",
+          "stroke": {
+            "color": "#FFFFFFFF",
+            "widthDp": 0.85,
+            "alpha": 0.5
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFF4ECE4",
+          "pressedForeground": "#FF131922",
+          "flatForeground": "#FF131922"
+        },
+        "z": {
+          "background": "#FF5E6875",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF818C9A",
+              "#FF606A77",
+              "#FF4D5663"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFE7EDF6",
+            "widthDp": 0.85,
+            "alpha": 0.28
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        "n": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        },
+        ".": {
+          "background": "#FF252F3C",
+          "gradient": {
+            "type": "linear",
+            "colors": [
+              "#FF3E4B5D",
+              "#FF2B3644",
+              "#FF222B38"
+            ],
+            "stops": [
+              0.0,
+              0.045,
+              0.11
+            ],
+            "angle": 90.0,
+            "centerX": 0.5,
+            "centerY": 0.5,
+            "radius": 0.75,
+            "meshPoints": null
+          },
+          "foreground": null,
+          "stroke": {
+            "color": "#FFD9E3F2",
+            "widthDp": 0.85,
+            "alpha": 0.22
+          },
+          "shadow": {
+            "color": "#7304080E",
+            "elevationDp": 2.0,
+            "radiusDp": 0.0,
+            "offsetX": 0.0,
+            "offsetY": 0.0
+          },
+          "cornerRadiusDp": null,
+          "isPill": null,
+          "alpha": 1.0,
+          "skin": null,
+          "pressedBackground": "#FFCA2D17",
+          "pressedForeground": "#FFFFFBF6",
+          "flatForeground": "#FFFCF9F4"
+        }
+      },
+      "backgroundImageBase64": null
+    }
+  ]
+}
