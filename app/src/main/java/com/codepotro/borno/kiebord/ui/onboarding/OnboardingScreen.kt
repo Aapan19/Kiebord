@@ -278,8 +278,8 @@ private fun WelcomeStep(
 
         // App Icon
         Image(
-            painter = painterResource(id = R.drawable.ic_launcher),
-            contentDescription = "KieBoard+ Logo",
+            painter = painterResource(id = R.mipmap.ic_launcher),
+            contentDescription = "NBoard Plus Logo",
             modifier = Modifier
                 .size(108.dp)
                 .clip(RoundedCornerShape(26.dp))

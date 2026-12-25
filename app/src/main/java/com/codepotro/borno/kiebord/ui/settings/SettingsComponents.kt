@@ -218,8 +218,8 @@ fun SettingsUnifiedTopBar(
         ) { mainState ->
             if (mainState) {
                 Image(
-                    painter = painterResource(R.drawable.ic_launcher),
-                    contentDescription = "KieBoard+ Logo",
+                    painter = painterResource(R.mipmap.ic_launcher),
+                    contentDescription = "NBoard Plus Logo",
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
@@ -414,17 +414,9 @@ private fun SettingsItemIcon(
 ) {
     if (icon == null && iconResId == null) return
 
-    val isAppIcon = iconResId == R.drawable.ic_launcher || iconResId == R.drawable.ic_launcher_foreground
+    val isAppIcon = iconResId == R.mipmap.ic_launcher || iconResId == R.drawable.ic_about_brand || iconResId == R.drawable.ic_settings_brand
 
-    if (iconResId == R.drawable.ic_borno_icon) {
-        Image(
-            painter = painterResource(iconResId),
-            contentDescription = null,
-            modifier = Modifier
-                .size(size)
-                .clip(RoundedCornerShape(50.dp))
-        )
-    } else if (isAppIcon) {
+    if (isAppIcon) {
         Image(
             painter = painterResource(iconResId!!),
             contentDescription = null,
