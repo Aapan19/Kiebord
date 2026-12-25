@@ -5,6 +5,24 @@ All notable changes to NBoard Plus are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] — 2026-12-25
+
+### Fixed
+- Keyboard toolbar icon: replaced broken scaled VectorDrawable with proper
+  24dp stroke-based ন mark matching other toolbar icons
+- Settings toolbar icon: tintable VectorDrawable matching other icons
+- Custom themes now applied immediately when keyboard becomes visible
+  (was only refreshing for adaptive themes)
+- Theme import: prevents silent overwrites on ID collision via
+  ensureUniqueThemeId()
+- About screen: Star CTA as card, Maintainer=ilimon, Jayed Ahsan Saad
+  moved to Contributor
+- All icons replaced with rebuilt v2 pack (launcher, adaptive, in-app,
+  notification)
+
+### Changed
+- Disabled resource shrinking (was stripping adaptive icon drawables)
+
 ## [1.0.3] — 2026-12-25
 
 ### Fixed
