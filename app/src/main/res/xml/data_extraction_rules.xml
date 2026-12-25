@@ -2,6 +2,9 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="kiebord_translator.xml" />
+        <exclude domain="file" path="kiebord_clipboard_v1.json" />
+        <exclude domain="file" path="kiebord_clipboard_v1.tmp" />
+        <exclude domain="file" path="clipboard_images/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="kiebord_translator.xml" />
