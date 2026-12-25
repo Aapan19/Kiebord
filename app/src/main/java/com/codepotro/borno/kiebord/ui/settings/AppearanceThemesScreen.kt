@@ -231,7 +231,48 @@ fun AppearanceThemesScreen(
             }
         }
 
-        // 2. Custom Themes Section (Right Below Originals!)
+        // 2. NBoard Exclusive Section
+        val nboardExclusiveThemes = allThemes.filter { it.category == ThemeCategory.NBOARD_EXCLUSIVE }
+        if (nboardExclusiveThemes.isNotEmpty()) {
+            Text(
+                text = "NBoard Exclusive",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                modifier = Modifier.padding(start = 18.dp, top = 22.dp, bottom = 14.dp)
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                nboardExclusiveThemes.chunked(3).forEach { rowThemes ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        rowThemes.forEach { themeOption ->
+                            val isSelected = preferences.theme == themeOption.id
+                            AbstractThemeCard(
+                                themeOption = themeOption,
+                                isSelected = isSelected,
+                                showKeyBorders = preferences.showKeyBorders,
+                                showKeyShadows = preferences.showKeyShadows,
+                                modifier = Modifier.weight(1f),
+                                onSelect = { previewThemeOption = themeOption }
+                            )
+                        }
+                        repeat(3 - rowThemes.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Custom Themes Section (Right Below Originals!)
         val customThemes = allThemes.filter { it.category == ThemeCategory.CUSTOM }
         Text(
             text = "Custom Themes",

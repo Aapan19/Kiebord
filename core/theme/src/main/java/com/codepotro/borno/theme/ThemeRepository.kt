@@ -9,6 +9,8 @@ import com.codepotro.borno.theme.ThemeColorUtils.toKeyboardColorScheme
 import com.codepotro.borno.theme.ThemeColorUtils.toKeyboardThemeSpec
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -23,6 +25,7 @@ enum class ThemeCategory(val title: String) {
     BORNO_AMOLED("Dark & AMOLED"),
     BORNO_AESTHETIC("Aesthetic"),
     BORNO_COLORS("Colors"),
+    NBOARD_EXCLUSIVE("NBoard Exclusive"),
     CUSTOM("Custom Themes")
 }
 
@@ -115,6 +118,25 @@ class ThemeRepository private constructor(private val context: Context) {
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to load bundled themes", e)
+        }
+        loadNboardExclusiveThemes()
+    }
+
+    private fun loadNboardExclusiveThemes() {
+        try {
+            val assetStream = context.assets.open("themes/nboard_exclusive_themes.json")
+            val content = assetStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val jsonElement = json.parseToJsonElement(content)
+            val themesArray = jsonElement.jsonObject["themes"]?.jsonArray ?: return
+            for (element in themesArray) {
+                val spec = json.decodeFromJsonElement<KeyboardThemeSpec>(element)
+                val def = spec.toCustomThemeDef()
+                val key = canonicalId(def.id)
+                bundledThemes[key] = def
+                richThemes[key] = spec
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to load NBoard Exclusive themes", e)
         }
     }
 
@@ -240,7 +262,7 @@ class ThemeRepository private constructor(private val context: Context) {
                 description = desc,
                 scheme = getColorScheme(cid, context),
                 isCustom = isCustomTheme,
-                category = if (isCustomTheme) ThemeCategory.CUSTOM else categorizeBornoTheme(spec.id)
+                category = if (isCustomTheme) ThemeCategory.CUSTOM else categoryForThemeId(spec.id)
             )
         }
         customThemes[cid]?.let { def ->
@@ -254,7 +276,7 @@ class ThemeRepository private constructor(private val context: Context) {
             )
         }
         bundledThemes[cid]?.let { def ->
-            val cat = categorizeBornoTheme(def.id)
+            val cat = categoryForThemeId(def.id)
             return ThemeOptionItem(
                 id = def.id,
                 name = def.name,
@@ -312,7 +334,7 @@ class ThemeRepository private constructor(private val context: Context) {
             val key = "borno_$numId"
             bundledThemes[key]?.let { def ->
                 if (seenIds.add(def.id)) {
-                    val cat = categorizeBornoTheme(def.id)
+                    val cat = categoryForThemeId(def.id)
                     val richSpec = richThemes[def.id]
                     val scheme = richSpec?.toKeyboardColorScheme() ?: def.toKeyboardColorScheme()
                     result.add(
@@ -326,6 +348,24 @@ class ThemeRepository private constructor(private val context: Context) {
                         )
                     )
                 }
+            }
+        }
+
+        // NBoard Exclusive themes
+        for ((key, def) in bundledThemes) {
+            if (key.startsWith("nboard_exclusive_") && seenIds.add(def.id)) {
+                val richSpec = richThemes[def.id]
+                val scheme = richSpec?.toKeyboardColorScheme() ?: def.toKeyboardColorScheme()
+                result.add(
+                    ThemeOptionItem(
+                        id = def.id,
+                        name = def.name,
+                        description = "NBoard Exclusive theme",
+                        scheme = scheme,
+                        isCustom = false,
+                        category = ThemeCategory.NBOARD_EXCLUSIVE
+                    )
+                )
             }
         }
 
@@ -347,6 +387,11 @@ class ThemeRepository private constructor(private val context: Context) {
         }
 
         return result
+    }
+
+    private fun categoryForThemeId(id: String): ThemeCategory {
+        if (id.startsWith("nboard_exclusive_")) return ThemeCategory.NBOARD_EXCLUSIVE
+        return categorizeBornoTheme(id)
     }
 
     private fun categorizeBornoTheme(id: String): ThemeCategory {
