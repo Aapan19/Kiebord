@@ -1505,7 +1505,8 @@ class KiebordService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
-        pendingCorrectionUndo = null
+        // Some apps restart input after every change; the text check in undoCorrection still applies.
+        if (!restarting) pendingCorrectionUndo = null
         if (!restarting) clearInlineSuggestions()
         currentEditorInfoState = attribute
         sessionInitializedInOnStartInput = false
@@ -2288,11 +2289,12 @@ class KiebordService : InputMethodService() {
         if (!preferencesState.undoCorrectionOnBackspace || !isMultilingualLayout(activeLayout.id) ||
             isTypingEnglishInBorno() || raw.isBlank() || !NativeEngine.isAvailable()
         ) return null
-        // A word the user picked from the suggestions before is their own choice, not a correction.
-        if (preferencesState.swadhinRememberSuggestionChoice &&
-            choiceRepoForActiveLayout()?.getChoice(raw) == committed
-        ) return null
-        return CorrectionUndo.of(raw, committed, NativeEngine.transliterate(activeLayout.id, raw))
+        // Swadhin brings back the next suggestion (a real word, e.g. চার্টা after চারটা);
+        // the other layouts, or a word without one, get the plain phonetic spelling.
+        val nextSuggestion = if (activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN) {
+            swadhinOrderedWords(raw).firstOrNull { it != committed }
+        } else null
+        return CorrectionUndo.of(raw, committed, NativeEngine.transliterate(activeLayout.id, raw), nextSuggestion)
     }
 
     /** Puts the uncorrected word back. False if the cursor has moved, so backspace deletes as usual. */
@@ -2304,7 +2306,7 @@ class KiebordService : InputMethodService() {
         ic.beginBatchEdit()
         try {
             ic.deleteSurroundingText(undo.lengthWithSpace, 0)
-            ic.commitText(undo.original, 1)
+            ic.commitText(undo.replacement, 1)
         } finally {
             ic.endBatchEdit()
         }
