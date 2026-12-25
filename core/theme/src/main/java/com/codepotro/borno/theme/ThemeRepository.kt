@@ -42,10 +42,6 @@ data class ParsedThemeBundle(
 
 class ThemeRepository private constructor(private val context: Context) {
 
-    companion object {
-        private const val TAG = "ThemeRepository"
-    }
-
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -772,6 +768,8 @@ class ThemeRepository private constructor(private val context: Context) {
     }
 
     companion object {
+        private const val TAG = "ThemeRepository"
+
         @Volatile
         private var instance: ThemeRepository? = null
 
