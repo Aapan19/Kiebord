@@ -101,6 +101,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** How many password-manager chips fit between the two fixed toolbar buttons. */
+private const val MAX_INLINE_SUGGESTIONS = 3
+
 class KiebordService : InputMethodService() {
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -1141,6 +1144,7 @@ class KiebordService : InputMethodService() {
                     recentEmojis = preferencesState.recentEmojis,
                     emojiSizeScale = preferencesState.emojiSizeScale,
                     showEmojiInSymbols = preferencesState.emojiInSymbols,
+                    inlineSuggestionViews = inlineSuggestionViews,
                     onEmojiRowToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowEmojiRow(enabled) }
                     },
@@ -1443,8 +1447,62 @@ class KiebordService : InputMethodService() {
         }
     }
 
+    /** Password-manager chips (Android 11+ inline autofill), drawn in the toolbar. */
+    private var inlineSuggestionViews by androidx.compose.runtime.mutableStateOf<List<View>>(emptyList())
+    /** Bumped on every new response or field, so late inflations of an older one are dropped. */
+    private var inlineSuggestionGeneration = 0
+
+    private fun clearInlineSuggestions() {
+        inlineSuggestionGeneration++
+        inlineSuggestionViews = emptyList()
+    }
+
+    private fun inlineChipHeightPx(): Int = (36 * resources.displayMetrics.density).toInt()
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    override fun onCreateInlineSuggestionsRequest(uiExtras: android.os.Bundle): android.view.inputmethod.InlineSuggestionsRequest? {
+        val density = resources.displayMetrics.density
+        val height = inlineChipHeightPx()
+        val minWidth = (48 * density).toInt()
+        // Room left between the two fixed toolbar buttons, shared by the chips so none overlaps them.
+        val maxWidth = ((resources.displayMetrics.widthPixels - 100 * density) / MAX_INLINE_SUGGESTIONS)
+            .toInt().coerceAtLeast(minWidth)
+        val styles = androidx.autofill.inline.UiVersions.newStylesBuilder()
+            .addStyle(androidx.autofill.inline.v1.InlineSuggestionUi.newStyleBuilder().build())
+            .build()
+        val spec = android.widget.inline.InlinePresentationSpec.Builder(
+            android.util.Size(minWidth, height), android.util.Size(maxWidth, height)
+        ).setStyle(styles).build()
+        return android.view.inputmethod.InlineSuggestionsRequest.Builder(listOf(spec))
+            .setMaxSuggestionCount(MAX_INLINE_SUGGESTIONS)
+            .build()
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    override fun onInlineSuggestionsResponse(response: android.view.inputmethod.InlineSuggestionsResponse): Boolean {
+        val suggestions = response.inlineSuggestions.take(MAX_INLINE_SUGGESTIONS)
+        if (suggestions.isEmpty()) {
+            clearInlineSuggestions()
+            return true
+        }
+        val generation = ++inlineSuggestionGeneration
+        val views = arrayOfNulls<View>(suggestions.size)
+        var pending = suggestions.size
+        val size = android.util.Size(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, inlineChipHeightPx())
+        suggestions.forEachIndexed { index, suggestion ->
+            suggestion.inflate(this, size, mainExecutor) { view ->
+                if (generation == inlineSuggestionGeneration) {
+                    views[index] = view
+                    if (--pending == 0) inlineSuggestionViews = views.filterNotNull()
+                }
+            }
+        }
+        return true
+    }
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        if (!restarting) clearInlineSuggestions()
         currentEditorInfoState = attribute
         sessionInitializedInOnStartInput = false
         if (::hardwareKeyboardDetector.isInitialized) {
@@ -1690,6 +1748,7 @@ class KiebordService : InputMethodService() {
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        clearInlineSuggestions()
         isSpacebarTrackpadActive = false
         isDeleteLongPressActive = false
         cursorMoveRecomposeJob?.cancel()

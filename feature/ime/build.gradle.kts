@@ -137,6 +137,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.androidx.emoji2.emojipicker)
     implementation(libs.androidx.emoji2)
+    implementation(libs.androidx.autofill)
 
     if (hasMlKit) implementation("com.google.mlkit:translate:17.0.3")
 

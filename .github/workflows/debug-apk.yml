@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature-autofill-suggestions
       - fix-clipboard-privacy
       - feature-emoji-size-symbols-row
       - fix2-gemini-timeout-kona
