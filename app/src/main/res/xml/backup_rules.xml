@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translator settings hold API keys: never include them in cloud or device-transfer backups. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="kiebord_translator.xml" />
+</full-backup-content>
