@@ -27,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
-import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -63,7 +62,6 @@ private val GITHUB_REPO_URL = "https://github.com/" + com.codepotro.borno.kiebor
 private val GITHUB_ISSUES_URL = "$GITHUB_REPO_URL/issues"
 private val RELEASES_PAGE_URL = "$GITHUB_REPO_URL/releases"
 private val LATEST_RELEASE_API = "https://api.github.com/repos/" + com.codepotro.borno.kiebord.BuildConfig.REPO_SLUG + "/releases/latest"
-private const val SUPPORT_URL = "https://jayed.me/support-kiebord"
 
 /** Result of asking GitHub for the newest release. */
 private sealed class UpdateResult {
@@ -580,14 +578,18 @@ fun AboutScreen(
                 contentColor = colors.textPrimary,
                 onClick = { openUrl(context, GITHUB_ISSUES_URL) }
             )
+        }
 
-            // Support button with warm golden yellow branding
-            AboutCircularButton(
-                icon = Icons.Outlined.Coffee,
-                label = "Support",
-                containerColor = Color(0xFFFFAF02),
-                contentColor = Color(0xFF1F1200),
-                onClick = { openUrl(context, SUPPORT_URL) }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Star CTA
+        TextButton(
+            onClick = { openUrl(context, GITHUB_REPO_URL) }
+        ) {
+            Text(
+                text = "Enjoying NBoard Plus? Star on GitHub →",
+                fontSize = 13.sp,
+                color = colors.accent
             )
         }
 

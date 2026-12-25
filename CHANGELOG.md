@@ -5,6 +5,15 @@ All notable changes to NBoard Plus are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- De-brand sweep: removed promo/support/donation links (jayed.me support button, README support section)
+- Repointed all functional URLs from `ilimon/Kiebord` → `ilimon/NBoard`
+- Disabled upstream CLA workflow (`cla.yml` → `cla.yml.disabled`); GPL-3.0 governs contributions
+- Added Star CTA (AboutScreen + README)
+- Rewrote README Overview/Features to describe NBoard Plus instead of upstream Kiebord
+
 ## [1.0.0] — 2026-12-25
 
 ### Added

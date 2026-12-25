@@ -5,7 +5,7 @@ plugins {
 }
 
 // The About page links follow the repository this app is built from (GitHub Actions sets GITHUB_REPOSITORY).
-val repoSlug = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) } ?: "ilimon/Kiebord"
+val repoSlug = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) } ?: "ilimon/NBoard"
 
 android {
     namespace = "com.codepotro.borno.kiebord"
