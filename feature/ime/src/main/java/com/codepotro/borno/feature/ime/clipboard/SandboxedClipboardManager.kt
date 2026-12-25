@@ -57,7 +57,6 @@ class SandboxedClipboardManager internal constructor(
 
     var quickPasteClip by mutableStateOf<ClipboardEntry?>(null)
 
-    private val otpPattern = Regex("^\\b\\d{4,8}\\b$")
     private val storageFile by lazy { File(filesDir, "kiebord_clipboard_v1.json") }
     internal val imageDir by lazy { File(filesDir, "clipboard_images") }
     private var lastDeleteKeyTime = 0L
@@ -287,6 +286,11 @@ class SandboxedClipboardManager internal constructor(
     ): ClipboardEntry? {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || !historyEnabled) return null
+        if (ClipboardSensitiveDetector.isSensitive(trimmed)) {
+            // Sensitive content (OTP, card number, password-like): never stored.
+            quickPasteClip = null
+            return null
+        }
 
         val existingIndex = clips.indexOfFirst { it.text == trimmed }
         val entry = if (existingIndex >= 0) {
@@ -623,7 +627,7 @@ class SandboxedClipboardManager internal constructor(
     }
 
     private fun isPotentialOtp(text: String): Boolean {
-        return otpPattern.matches(text) || (text.length in 4..8 && text.all { it.isDigit() })
+        return ClipboardSensitiveDetector.isOtp(text)
     }
 
     private fun writeClipsToFileDirect(snapshot: List<ClipboardEntry>) {

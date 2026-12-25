@@ -399,5 +399,33 @@ class SandboxedClipboardManagerTest {
         manager.purgeExpiredClips()
         assertFalse(manager.clips.any { it.text == "Another old clip" })
     }
+
+    @Test
+    fun testSensitiveContentIsNotSaved() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+
+        // OTP — should be rejected
+        assertNull(manager.addClip("1234"))
+        assertEquals(0, manager.clips.size)
+        assertNull(manager.quickPasteClip)
+
+        // Card number (Luhn valid) — should be rejected
+        assertNull(manager.addClip("4111111111111111"))
+        assertEquals(0, manager.clips.size)
+
+        // Password-like — should be rejected
+        assertNull(manager.addClip("MyP@ssw0rd!"))
+        assertEquals(0, manager.clips.size)
+
+        // Token with prefix — should be rejected
+        assertNull(manager.addClip("sk-1234567890abcdefghij"))
+        assertEquals(0, manager.clips.size)
+
+        // Normal text — should be accepted
+        val entry = manager.addClip("Normal text here")
+        assertNotNull(entry)
+        assertEquals(1, manager.clips.size)
+        assertEquals("Normal text here", manager.clips[0].text)
+    }
 }
 
