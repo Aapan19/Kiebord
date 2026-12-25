@@ -211,6 +211,7 @@ class KiebordPreferencesRepository private constructor(
         val SUGGESTIONS_ENABLED = booleanPreferencesKey("pref_suggestions_enabled")
         val NEXT_WORD_PREDICTION = booleanPreferencesKey("pref_next_word_prediction")
         val PHONETIC_AUTO_CORRECT = booleanPreferencesKey("pref_phonetic_auto_correct")
+        val UNDO_CORRECTION_ON_BACKSPACE = booleanPreferencesKey("pref_undo_correction_on_backspace")
         val MULTILINGUAL_TYPING = booleanPreferencesKey("pref_multilingual_typing")
         val ANIMATIONS_ENABLED = booleanPreferencesKey("pref_animations_enabled")
         val BENGALI_SMART_PHONETIC = booleanPreferencesKey("pref_bengali_smart_phonetic")
@@ -335,6 +336,7 @@ class KiebordPreferencesRepository private constructor(
                 suggestionsEnabled = prefs[PreferencesKeys.SUGGESTIONS_ENABLED] ?: true,
                 nextWordPrediction = prefs[PreferencesKeys.NEXT_WORD_PREDICTION] ?: false,
                 phoneticAutoCorrect = prefs[PreferencesKeys.PHONETIC_AUTO_CORRECT] ?: true,
+                undoCorrectionOnBackspace = prefs[PreferencesKeys.UNDO_CORRECTION_ON_BACKSPACE] ?: true,
                 multilingualTyping = prefs[PreferencesKeys.MULTILINGUAL_TYPING] ?: false,
                 animationsEnabled = prefs[PreferencesKeys.ANIMATIONS_ENABLED] ?: true,
                 bengaliSmartPhonetic = prefs[PreferencesKeys.BENGALI_SMART_PHONETIC] ?: true,
@@ -711,6 +713,10 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateMultilingualTyping(enabled: Boolean) {
         context.kiebordDataStore.edit { it[PreferencesKeys.MULTILINGUAL_TYPING] = enabled }
+    }
+
+    suspend fun updateUndoCorrectionOnBackspace(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.UNDO_CORRECTION_ON_BACKSPACE] = enabled }
     }
 
     suspend fun updatePhoneticAutoCorrect(enabled: Boolean) {
