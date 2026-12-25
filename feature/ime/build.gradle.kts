@@ -4,11 +4,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// Editions (build with -Pedition=full|medium|lite, default full):
+// Editions (build with -Pedition=full|medium|lite, default medium):
 //   full   = ML Kit + Bergamot offline engines + online engines
-//   medium = Bergamot offline engine + online engines (no ML Kit)
+//   medium = Bergamot offline engine + online engines (no ML Kit) — DEFAULT
 //   lite   = online engines only (no ML Kit, no Bergamot)
-val edition = (project.findProperty("edition") as String?) ?: if (project.hasProperty("lite")) "medium" else "full"
+val edition = (project.findProperty("edition") as String?) ?: "medium"
 require(edition in listOf("full", "medium", "lite")) { "edition must be full, medium or lite" }
 val hasMlKit = edition == "full"
 val hasBergamot = edition != "lite"
