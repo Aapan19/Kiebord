@@ -16,7 +16,7 @@ because it uses a different `applicationId`.
 Jayed Ahsan Saad / Codepotro
   └── Kiebord (original, GPL-3.0, CLA)
         └── Aapan19/Kiebord ("KieBoard+")
-              └── ilimon/Kiebord ("NBoard Plus")
+              └── ilimon/NBoard ("NBoard Plus")
 ```
 
 All original attribution, license (GPL-3.0), and CLA terms are preserved.

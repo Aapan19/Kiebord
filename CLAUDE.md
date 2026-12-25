@@ -65,7 +65,7 @@ See FORK.md for full attribution chain.
 - Backup is in `.keys/EXPORT.txt` (gitignored) — retrieve before sandbox dies.
 
 ## How to release
-1. Set 4 GitHub Secrets on `ilimon/Kiebord`:
+1. Set 4 GitHub Secrets on `ilimon/NBoard`:
    - `KEYSTORE_B64` = base64 of PKCS12 keystore
    - `KEYSTORE_PASSWORD` = keystore password
    - `KEY_ALIAS` = `nboard`

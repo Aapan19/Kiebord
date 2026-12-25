@@ -14,8 +14,8 @@
   </tr>
 </table>
 
-[![CI Build](https://github.com/ilimon/Kiebord/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ilimon/Kiebord/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/ilimon/Kiebord?include_prereleases&label=Latest%20Release)](https://github.com/ilimon/Kiebord/releases)
+[![CI Build](https://github.com/ilimon/NBoard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ilimon/NBoard/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/ilimon/NBoard?include_prereleases&label=Latest%20Release)](https://github.com/ilimon/NBoard/releases)
 [![Android](https://img.shields.io/badge/Platform-Android%207.0%2B%20(API%2024%2B)-blue)](https://developer.android.com)
 [![Rust](https://img.shields.io/badge/Engine-Rust%20NDK-orange)](https://www.rust-lang.org)
 [![Kotlin](https://img.shields.io/badge/UI-Jetpack%20Compose-purple)](https://developer.android.com/jetpack/compose)
@@ -38,7 +38,7 @@ NBoard Plus keeps the features of the original Kiebord and adds:
 
 It installs as a separate app (`io.github.ilimon.nboard`), so it can sit beside the original.
 
-**Download:** [Releases](https://github.com/ilimon/Kiebord/releases). Most phones need the `arm64-v8a` Full APK. Medium has no ML Kit, Lite is online translation only, and older 32-bit phones use the `armeabi-v7a` Full APK.
+**Download:** [Releases](https://github.com/ilimon/NBoard/releases). Most phones need the `arm64-v8a` Full APK. Medium has no ML Kit, Lite is online translation only, and older 32-bit phones use the `armeabi-v7a` Full APK.
 
 Some features listed here may be newer than the latest release.
 
@@ -113,7 +113,7 @@ kiebord/
 
 Clone the repository:
 ```bash
-git clone https://github.com/ilimon/Kiebord.git
+git clone https://github.com/ilimon/NBoard.git
 cd Kiebord
 ```
 
