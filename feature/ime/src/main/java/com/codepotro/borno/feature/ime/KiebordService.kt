@@ -2183,7 +2183,9 @@ class KiebordService : InputMethodService() {
         var wasComposing = false
         if (translitMgr.isComposing) {
             val word = translitMgr.currentTransliteration.trim()
-            if (canLearnFromCurrentEditor() && word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
+            if (canLearnFromCurrentEditor() && !isContinuingWord(translitMgr) &&
+                word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+            ) {
                 val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                 userDictionaryRepo.recordWord(word, prevWord)
             }
@@ -2283,6 +2285,9 @@ class KiebordService : InputMethodService() {
             } catch (_: Exception) {}
         }
     }
+
+    private fun isContinuingWord(manager: TransliterationManager): Boolean =
+        (manager as? GenericTransliterationManager)?.isContinuingWord == true
 
     /** Undo entry for a phonetic word, or null when space did not change its plain spelling. */
     private fun phoneticCorrectionUndo(raw: String, committed: String): CorrectionUndo? {
@@ -2407,7 +2412,8 @@ class KiebordService : InputMethodService() {
                             val translitMgr = getTransliterationManager()
                             val word = translitMgr.currentTransliteration.trim().trimEnd { isPunctuationChar(it) }
                             if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && !activeLayout.noLearnedWords && !primaryAlphaLayout.noLearnedWords &&
-                                translitMgr.isComposing && word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+                                translitMgr.isComposing && !isContinuingWord(translitMgr) &&
+                                word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
                             ) {
                                 val prevWord = getPrecedingWord(excludeComposing = true)
                                 userDictionaryRepo.recordWord(word, prevWord)
@@ -2819,18 +2825,19 @@ class KiebordService : InputMethodService() {
                     // Swadhin already put the personal dictionary in its candidate order, so the text box
                     // and the committed word are the same.
                     val skipShortcut = activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN && !isTypingEnglishInBorno()
-                    val shortcutMatch = if (raw.isNotBlank() && !skipShortcut) {
+                    val continuing = isContinuingWord(translitMgr)
+                    val shortcutMatch = if (raw.isNotBlank() && !skipShortcut && !continuing) {
                         personalDictionaryRepo.getShortcutMatches(raw, "bn").firstOrNull()?.word
                     } else null
                     val committed = shortcutMatch ?: translitMgr.currentTransliteration
                     val cleanCommitted = committed.trim().trimEnd { isPunctuationChar(it) }
                     if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && !activeLayout.noLearnedWords && !primaryAlphaLayout.noLearnedWords &&
-                        cleanCommitted.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+                        !continuing && cleanCommitted.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
                     ) {
                         val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                         userDictionaryRepo.recordWord(cleanCommitted, prevWord)
                     }
-                    val undo = phoneticCorrectionUndo(raw, committed)
+                    val undo = if (continuing) null else phoneticCorrectionUndo(raw, committed)
                     ic.commitText(committed + " ", 1)
                     translitMgr.reset()
                     pendingCorrectionUndo = undo
@@ -4782,6 +4789,11 @@ class KiebordService : InputMethodService() {
             nextWordManualShiftActive = false
             val translitMgr = getTransliterationManager()
             if (translitMgr.isComposing) {
+                // Only the end of a word is being composed, so whole-word suggestions would be wrong.
+                if (isContinuingWord(translitMgr)) {
+                    activeSuggestions = emptyList()
+                    return
+                }
                 val raw = translitMgr.currentRawInput
                 val typingEnglish = isTypingEnglishInBorno()
                 val translit = if (typingEnglish) {

@@ -45,8 +45,19 @@ open class GenericTransliterationManager(
                 (PhoneticAutoCorrect.lookup(buffer.toString()) != null ||
                         (layoutId == "bn_swadhin" && PhoneticAutoCorrect.lookupSwadhinAlias(buffer.toString()) != null))
 
-    protected fun resolveTransliteration(raw: String): String =
-        if (keepRawProvider?.invoke() == true) raw else transliterationFor(raw)
+    private var continuationStarted = false
+
+    /** True while the composed letters continue a word already in the text (see [VowelContinuation]). */
+    val isContinuingWord: Boolean
+        get() = continuationStarted && buffer.isNotEmpty()
+
+    protected fun resolveTransliteration(raw: String): String {
+        if (keepRawProvider?.invoke() == true) return raw
+        if (continuationStarted) {
+            VowelContinuation.resolve(raw) { NativeEngine.transliterate(layoutId, it) }?.let { return it }
+        }
+        return transliterationFor(raw)
+    }
 
     /** The Bengali result for [raw], even while raw English is being kept. */
     fun transliterationFor(raw: String): String {
@@ -94,6 +105,12 @@ open class GenericTransliterationManager(
         }
 
         val ic = inputConnectionProvider() ?: return false
+        if (buffer.isEmpty()) {
+            continuationStarted = keepRawProvider?.invoke() != true &&
+                (layoutId == "bn_swadhin" || layoutId == "bn_borno_phonetic" || layoutId == "bn_avro") &&
+                VowelContinuation.applies(ic.getTextBeforeCursor(1, 0), char) &&
+                VowelContinuation.resolve(char) { NativeEngine.transliterate(layoutId, it) } != null
+        }
         buffer.append(char)
         val transliterated = resolveTransliteration(buffer.toString())
         cachedTransliteration = transliterated
@@ -149,6 +166,7 @@ open class GenericTransliterationManager(
     override fun setCustomComposing(text: String) {
         val ic = inputConnectionProvider()
         ic?.setComposingText(text, 1)
+        continuationStarted = false
         buffer.clear()
         buffer.append(text)
         cachedTransliteration = text
