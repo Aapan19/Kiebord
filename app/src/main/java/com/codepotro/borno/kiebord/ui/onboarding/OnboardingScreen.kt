@@ -278,7 +278,7 @@ private fun WelcomeStep(
 
         // App Icon
         Image(
-            painter = painterResource(id = R.mipmap.ic_launcher),
+            painter = painterResource(id = R.drawable.ic_launcher_foreground),
             contentDescription = "NBoard Plus Logo",
             modifier = Modifier
                 .size(108.dp)
