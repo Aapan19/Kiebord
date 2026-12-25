@@ -185,6 +185,8 @@ class KiebordPreferencesRepository private constructor(
         val RECENT_EMOJIS = stringPreferencesKey("pref_recent_emojis")
         val EMOJI_SIZE_STEP = intPreferencesKey("pref_emoji_size_step")
         val EMOJI_IN_SYMBOLS = booleanPreferencesKey("pref_emoji_in_symbols")
+        val SPLIT_KEYBOARD = booleanPreferencesKey("pref_split_keyboard")
+        val SPLIT_GAP_STEP = intPreferencesKey("pref_split_gap_step")
 
         val VIBRATE_ON_KEYPRESS = booleanPreferencesKey("pref_vibrate_on_keypress")
         val VIBRATION_TYPE = stringPreferencesKey("pref_vibration_type")
@@ -287,6 +289,8 @@ class KiebordPreferencesRepository private constructor(
                 recentEmojis = prefs[PreferencesKeys.RECENT_EMOJIS]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
                 emojiSizeStep = (prefs[PreferencesKeys.EMOJI_SIZE_STEP] ?: KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP).coerceIn(0, KiebordPreferences.EMOJI_SIZE_SCALES.lastIndex),
                 emojiInSymbols = prefs[PreferencesKeys.EMOJI_IN_SYMBOLS] ?: true,
+                splitKeyboard = prefs[PreferencesKeys.SPLIT_KEYBOARD] ?: false,
+                splitGapStep = (prefs[PreferencesKeys.SPLIT_GAP_STEP] ?: 1).coerceIn(0, 2),
 
                 vibrateOnKeypress = prefs[PreferencesKeys.VIBRATE_ON_KEYPRESS] ?: false,
                 vibrationType = prefs[PreferencesKeys.VIBRATION_TYPE] ?: KiebordPreferences.VIBRATION_TYPE_HAPTIC,
@@ -366,7 +370,7 @@ class KiebordPreferencesRepository private constructor(
                     val validActionNames = listOf(
                         "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING",
                         "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "TRADITIONAL_MODE",
-                        "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "TRANSLATE", "SHARE_BORNO"
+                        "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "TRANSLATE", "SPLIT_KEYBOARD", "SHARE_BORNO"
                     )
                     prefs[PreferencesKeys.PINNED_TOOLS]?.let { raw ->
                         raw.split(",").filter { it in validActionNames }.distinct()
@@ -374,11 +378,11 @@ class KiebordPreferencesRepository private constructor(
                 },
                 drawerTools = run {
                     val defaultPinned = listOf("EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS")
-                    val defaultDrawer = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE")
+                    val defaultDrawer = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "SPLIT_KEYBOARD")
                     val coreActionNames = listOf(
                         "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING",
                         "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "TRADITIONAL_MODE",
-                        "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "TRANSLATE"
+                        "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "TRANSLATE", "SPLIT_KEYBOARD"
                     )
                     val validActionNames = coreActionNames + "SHARE_BORNO"
                     val pinnedList = prefs[PreferencesKeys.PINNED_TOOLS]?.let { raw ->
@@ -699,6 +703,14 @@ class KiebordPreferencesRepository private constructor(
         context.kiebordDataStore.edit { it[PreferencesKeys.NEXT_WORD_PREDICTION] = enabled }
     }
 
+    suspend fun updateSplitKeyboard(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SPLIT_KEYBOARD] = enabled }
+    }
+
+    suspend fun updateSplitGapStep(step: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SPLIT_GAP_STEP] = step.coerceIn(0, 2) }
+    }
+
     suspend fun updateEmojiSizeStep(step: Int) {
         context.kiebordDataStore.edit { it[PreferencesKeys.EMOJI_SIZE_STEP] = step.coerceIn(0, KiebordPreferences.EMOJI_SIZE_SCALES.lastIndex) }
     }
@@ -808,7 +820,7 @@ class KiebordPreferencesRepository private constructor(
         val coreActionNames = listOf(
             "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING",
             "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "TRADITIONAL_MODE",
-            "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "TRANSLATE"
+            "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "TRANSLATE", "SPLIT_KEYBOARD"
         )
         val validActionNames = coreActionNames + "SHARE_BORNO"
         val sanitizedPinned = pinned.filter { it in validActionNames }.distinct()

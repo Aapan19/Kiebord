@@ -25,6 +25,10 @@ data class KiebordPreferences(
     val emojiSizeStep: Int = DEFAULT_EMOJI_SIZE_STEP,
     /** Show the last used emoji in the toolbar while the symbols keyboard (?123) is open. */
     val emojiInSymbols: Boolean = true,
+    /** Two halves with a gap, on wide screens only. */
+    val splitKeyboard: Boolean = false,
+    /** 0 = small gap, 1 = medium, 2 = large. */
+    val splitGapStep: Int = 1,
 
     // Preferences & Haptics
     val vibrateOnKeypress: Boolean = false,
@@ -87,7 +91,7 @@ data class KiebordPreferences(
 
     // Toolbar rearrangement persistence
     val pinnedTools: List<String> = listOf("EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS"),
-    val drawerTools: List<String> = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE"),
+    val drawerTools: List<String> = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "SPLIT_KEYBOARD"),
 
     // Voice Typing
     val voiceTypingEnabled: Boolean = true,
