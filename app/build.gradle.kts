@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.ilimon.nboard"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         buildConfigField("String", "REPO_SLUG", "\"$repoSlug\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -26,11 +26,23 @@ android {
     signingConfigs {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_FILE")
-            if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
+            val isCi = System.getenv("CI") == "true"
+            if (keystorePath.isNullOrBlank() || !file(keystorePath).exists()) {
+                if (isCi) {
+                    throw GradleException(
+                        "KEYSTORE_FILE is missing or invalid in CI — refusing to build unsigned release APK. " +
+                        "Set KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD env vars."
+                    )
+                }
+                // Local non-CI fallback: leave storeFile null (debug signing)
+            } else {
                 storeFile = file(keystorePath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
+                // Enable v1 (JAR) signing alongside v2 for compatibility with
+                // tools that only verify v1 signatures (e.g. some file managers).
+                enableV1Signing = true
             }
         }
     }
@@ -54,7 +66,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
+            val releaseSigning = signingConfigs.getByName("release")
+            if (System.getenv("CI") == "true" && releaseSigning.storeFile == null) {
+                throw GradleException(
+                    "Release signingConfig has no storeFile in CI — refusing to build unsigned APK."
+                )
+            }
+            signingConfig = releaseSigning.takeIf { it.storeFile != null }
         }
         debug {
         }
