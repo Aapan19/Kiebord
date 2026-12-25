@@ -855,7 +855,7 @@ impl<'a> BinaryDict<'a> {
             _ => 1.1f32,
         };
         let mut heap: BinaryHeap<State> = BinaryHeap::with_capacity(256);
-        let mut candidates: HashMap<String, (f32, u8)> = HashMap::new();
+        let mut candidates: HashMap<String, (f32, u8)> = HashMap::with_capacity(limit * 3);
 
         let root_mf = self.max_subtree_freq(0) as f32;
         heap.push(State {
