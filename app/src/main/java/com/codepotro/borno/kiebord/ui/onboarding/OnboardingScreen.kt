@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -276,20 +275,29 @@ private fun WelcomeStep(
     ) {
         Spacer(modifier = Modifier.weight(1f))
 
-        // App Icon
-        Image(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
-            contentDescription = "NBoard Plus Logo",
-            modifier = Modifier
-                .size(108.dp)
-                .clip(RoundedCornerShape(26.dp))
+        // Hero brand mark
+        Icon(
+            painter = painterResource(id = R.drawable.ic_nboard_mark),
+            contentDescription = "NBoard Plus",
+            tint = colors.accent,
+            modifier = Modifier.size(72.dp)
         )
 
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Morph Greeting Text (from Borno's GreetingAnimator)
         MorphGreetingText(
             textColor = if (colors.isDark) Color.White else Color.Black
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Tagline
+        Text(
+            text = "Privacy-first typing for Bangla & English",
+            fontSize = 14.sp,
+            color = colors.textSecondary,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
 
         Spacer(modifier = Modifier.weight(1.2f))
