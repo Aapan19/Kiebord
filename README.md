@@ -141,13 +141,6 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../feature/ime/src/main/jn
 
 ---
 
-## Support the Original Author
-
-If you find Kiebord helpful, you can support its ongoing maintenance and development:
-* [Support Kiebord](https://jayed.me/support-kiebord)
-
----
-
 ## Organization & Maintainer
 
 * **Organization**: [Codepotro](https://codepotro.com)
