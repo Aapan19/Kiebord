@@ -1,33 +1,65 @@
-# KieBoard+ fork - agent notes
+# NBoard Plus — Agent Notes
 
 ## What this is
 Android IME. Kotlin + Jetpack Compose UI, Rust core (borno-engine) over JNI,
 dynamic JSON layouts, .bornolang language packs. License GPL-3.0.
-Fork goal: stable, privacy-hardened personal fork of KieBoard+ with
-cursor-aware suggestions and fewer upstream bugs.
 
-## Build & test - VERIFIED COMMANDS
+**Brand:** NBoard Plus (`io.github.ilimon.nboard`), fork of KieBoard+
+(Aapan19/Kiebord), fork of original Kiebord (JayedAhsan/Kiebord).
+See FORK.md for full attribution chain.
+
+## Build & test — VERIFIED COMMANDS
 - Debug APK: `./gradlew assembleDebug`
 - Unit tests: `./gradlew testDebugUnitTest`
 - Instrumented: `./gradlew connectedAndroidTest`
-- Rust: `cargo test --manifest-path native/borno-engine/Cargo.toml`
-- Rust Android: `cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../feature/ime/src/main/jniLibs build --release`
-- Toolchain: SDK 35, NDK 26.2.11394342, JDK 17/21, Rust 1.75+, AGP 9.0.1, Kotlin 2.2.10
+- Rust tests: `cargo test --manifest-path native/borno-engine/Cargo.toml`
+- Rust benchmarks: `cargo bench --manifest-path native/borno-engine/Cargo.toml`
+- Rust Android build: `cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../feature/ime/src/main/jniLibs build --release`
+- Toolchain: SDK 36, NDK 26.2.11394342, JDK 17, Rust 1.100+, AGP 9.0.1, Kotlin 2.2.10
+
+## CI / Release Workflows
+- **CI** (`.github/workflows/ci.yml`): Runs on push to main, PRs, and
+  workflow_dispatch. Two jobs: `kotlin` (./gradlew testDebugUnitTest) and
+  `rust` (cargo test). Both must pass.
+- **Release** (`.github/workflows/release.yml`): Triggered on `v*` tags or
+  workflow_dispatch. Decodes KEYSTORE_B64 secret, builds signed APK,
+  verifies with apksigner, creates GitHub Release.
 
 ## Code map
 - Input path: `feature/ime/src/main/java/com/codepotro/borno/feature/ime/KiebordService.kt`
-- Rust FFI entry points: `feature/ime/src/main/java/com/codepotro/borno/feature/ime/NativeEngine.kt` (Kotlin side), `native/borno-engine/src/lib.rs` (Rust JNI exports)
-- Suggestion ranking: `native/borno-engine/src/dictionary/mod.rs` (`get_suggestions`, `predict_next_words`); Kotlin wrapper in `NativeEngine.querySuggestions()` / `queryNextWords()`
-- Layout loader: `core/data/src/main/java/com/codepotro/borno/data/layout/LayoutRepository.kt`
-- Language pack loader: `core/data/src/main/java/com/codepotro/borno/data/langpack/LanguagePackRepository.kt`
-- Clipboard handling: `feature/ime/src/main/java/com/codepotro/borno/feature/ime/clipboard/SandboxedClipboardManager.kt`
+- Rust FFI entry points: `feature/ime/.../NativeEngine.kt` (Kotlin), `native/borno-engine/src/lib.rs` (Rust JNI)
+- Suggestion ranking: `native/borno-engine/src/dictionary/mod.rs`; cursor-aware prefix in `ComposingWordUtils.suggestionPrefix()`
+- Layout loader: `core/data/.../layout/LayoutRepository.kt`
+- Language pack loader: `core/data/.../langpack/LanguagePackRepository.kt`
+- Clipboard handling: `feature/ime/.../clipboard/SandboxedClipboardManager.kt` + `ClipboardSensitiveDetector.kt`
+- Quick-action resolver: `feature/ime/.../action/QuickActionResolver.kt`
 - Settings screens: `app/src/main/java/com/codepotro/borno/kiebord/ui/settings/`
+
+## Signing
+- **SHA-256 fingerprint:** `94:31:83:76:1F:A7:0D:F7:9C:67:00:A8:62:6A:F7:62:2C:20:63:7C:E0:92:6F:C4:FA:61:B7:CC:26:CD:4C:BE`
+- **Alias:** `nboard`
+- Keystore stored as GitHub Secret `KEYSTORE_B64` (PKCS12 format)
+- Passwords in secrets: `KEYSTORE_PASSWORD`, `KEY_PASSWORD`
+- **Never commit keystore files, passwords, or base64 blobs.**
+- Backup is in `.keys/EXPORT.txt` (gitignored) — retrieve before sandbox dies.
+
+## How to release
+1. Set 4 GitHub Secrets on `ilimon/Kiebord`:
+   - `KEYSTORE_B64` = base64 of PKCS12 keystore
+   - `KEYSTORE_PASSWORD` = keystore password
+   - `KEY_ALIAS` = `nboard`
+   - `KEY_PASSWORD` = key password (same as keystore password)
+2. Push tag: `git tag v1.0.0 && git push origin v1.0.0`
+3. Release workflow runs automatically, builds signed APK, verifies
+   signature, creates GitHub Release.
+4. Verify: `apksigner verify --print-certs` on the APK should show
+   SHA-256 fingerprint matching the value above.
 
 ## Conventions
 - Minimal diffs. No drive-by reformatting.
 - One logical change per commit. Message states WHY.
 - Tests: JUnit4 for Kotlin, built-in `#[cfg(test)]` for Rust.
-- New strings go in `app/src/main/res/values/strings.xml`; do not hardcode UI text.
+- New strings go in `app/src/main/res/values/strings.xml`.
 
 ## Hard rules
 - No telemetry. No network call without explicit user opt-in.
@@ -36,10 +68,10 @@ cursor-aware suggestions and fewer upstream bugs.
 - Stop and ask before: dependency swaps, schema migrations of layouts or
   packs, any licensing-relevant change, any change to the IME's
   network permissions.
+- Never commit keystore files, passwords, or base64-encoded secrets.
 
 ## Known upstream issues still open here
-- Cursor-aware suggestions
-- Auto-caps after keyboard reopen
-- Symbols page with dedicated number row
-- Shift-hold during gesture typing
-- Quick-action customization toggles
+- Auto-caps after keyboard reopen (test coverage added, behavior verified)
+- Symbols page with dedicated number row (wired, needs UI verification)
+- Shift-hold during gesture typing (casing applied, needs device verification)
+- Quick-action customization (wired, settings screen not connected to nav)
