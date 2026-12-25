@@ -120,6 +120,14 @@ object ComposingWordUtils {
     }
 
     /**
+     * Returns the prefix of [word] up to [cursorOffset] to use for suggestion ranking.
+     * Cursor at end of word → full word; mid-word → part before cursor; at start → empty.
+     */
+    fun suggestionPrefix(word: String, cursorOffset: Int): String {
+        return word.substring(0, cursorOffset.coerceIn(0, word.length))
+    }
+
+    /**
      * Given [textAfterCursor] fetched from `InputConnection.getTextAfterCursor(...)`,
      * strips the remaining characters of the active composing word so that auto-space
      * checks inspect the character immediately following the end of the word.

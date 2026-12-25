@@ -90,6 +90,36 @@ class ComposingWordUtilsTest {
     }
 
     @Test
+    fun suggestionPrefix_cursorAtEnd_returnsFullWord() {
+        assertEquals("Dinosaor", ComposingWordUtils.suggestionPrefix("Dinosaor", 8))
+        assertEquals("hello", ComposingWordUtils.suggestionPrefix("hello", 5))
+    }
+
+    @Test
+    fun suggestionPrefix_cursorMidWord_returnsPartBeforeCursor() {
+        assertEquals("Dino", ComposingWordUtils.suggestionPrefix("Dinosaor", 4))
+        assertEquals("Din", ComposingWordUtils.suggestionPrefix("Dinosaor", 3))
+        assertEquals("Di", ComposingWordUtils.suggestionPrefix("Dinosaor", 2))
+        assertEquals("D", ComposingWordUtils.suggestionPrefix("Dinosaor", 1))
+    }
+
+    @Test
+    fun suggestionPrefix_cursorAtStart_returnsEmpty() {
+        assertEquals("", ComposingWordUtils.suggestionPrefix("Dinosaor", 0))
+    }
+
+    @Test
+    fun suggestionPrefix_cursorOutOfBounds_clampsToValidRange() {
+        assertEquals("Dinosaor", ComposingWordUtils.suggestionPrefix("Dinosaor", 100))
+        assertEquals("", ComposingWordUtils.suggestionPrefix("Dinosaor", -5))
+    }
+
+    @Test
+    fun suggestionPrefix_emptyWord_returnsEmpty() {
+        assertEquals("", ComposingWordUtils.suggestionPrefix("", 0))
+    }
+
+    @Test
     fun textAfterComposingWord_stripsRemainingWordTail() {
         // Cursor at Dino|saor at end of field
         assertEquals("", ComposingWordUtils.textAfterComposingWord("saor", 8, 4))

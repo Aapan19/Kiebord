@@ -5039,22 +5039,24 @@ class KiebordService : InputMethodService() {
         }
 
         val config = resolveSuggestionConfig(activeLayout)
-        val prefix = config.cleanPrefix(composingBuffer.toString())
-        if (prefix.isNotEmpty()) {
+        val fullWord = composingBuffer.toString()
+        val fullPrefix = config.cleanPrefix(fullWord)
+        val typedPrefix = config.cleanPrefix(ComposingWordUtils.suggestionPrefix(fullWord, composingCursorOffset))
+        if (typedPrefix.isNotEmpty()) {
             rawNextWordPredictions = emptyList()
             nextWordManualShiftActive = false
-            val queryPrefix = if (containsLatinText(prefix)) prefix.lowercase() else prefix
-            val personalShortcuts = personalDictionaryRepo.getShortcutMatches(prefix, config.dictLang)
+            val queryPrefix = if (containsLatinText(typedPrefix)) typedPrefix.lowercase() else typedPrefix
+            val personalShortcuts = personalDictionaryRepo.getShortcutMatches(typedPrefix, config.dictLang)
             val shortcutWords = personalShortcuts.map { it.word }.distinct()
-            val personalPrefixes = personalDictionaryRepo.getPrefixMatches(prefix, config.dictLang, 4)
-            val otherPersonalWords = personalPrefixes.map { it.word }.filter { it !in shortcutWords && it != prefix }.distinct()
+            val personalPrefixes = personalDictionaryRepo.getPrefixMatches(typedPrefix, config.dictLang, 4)
+            val otherPersonalWords = personalPrefixes.map { it.word }.filter { it !in shortcutWords && it != typedPrefix }.distinct()
 
             val personalWords = (personalShortcuts + personalPrefixes).distinctBy { it.id }.map { it.word }
 
             val learned = if (preferencesState.learnedWordsEnabled) {
-                val direct = userDictionaryRepo.getCompletions(prefix, 4, config.isValidCandidate)
-                val lower = if (containsLatinText(prefix) && prefix != prefix.lowercase()) {
-                    userDictionaryRepo.getCompletions(prefix.lowercase(), 4, config.isValidCandidate)
+                val direct = userDictionaryRepo.getCompletions(typedPrefix, 4, config.isValidCandidate)
+                val lower = if (containsLatinText(typedPrefix) && typedPrefix != typedPrefix.lowercase()) {
+                    userDictionaryRepo.getCompletions(typedPrefix.lowercase(), 4, config.isValidCandidate)
                 } else emptyList()
                 (direct + lower).distinct()
             } else emptyList()
@@ -5062,12 +5064,12 @@ class KiebordService : InputMethodService() {
                 .filter(config.isValidCandidate)
 
             val rawMergedWords = if (shortcutWords.isNotEmpty()) {
-                (shortcutWords + listOf(prefix) + otherPersonalWords + learned + matches).distinct().take(12)
+                (shortcutWords + listOf(fullPrefix) + otherPersonalWords + learned + matches).distinct().take(12)
             } else {
                 (personalWords + learned + matches).distinct().take(12)
             }
 
-            val mergedWords = rawMergedWords.map { formatSuggestionCandidateCase(it, prefix) }.distinct()
+            val mergedWords = rawMergedWords.map { formatSuggestionCandidateCase(it, typedPrefix) }.distinct()
 
             val candidateList = if (mergedWords.isNotEmpty()) {
                 mergedWords.mapIndexed { i, w ->
@@ -5075,12 +5077,12 @@ class KiebordService : InputMethodService() {
                     SuggestionCandidate(
                         text = w,
                         isPrimary = i == 0,
-                        rawInput = prefix,
+                        rawInput = typedPrefix,
                         isLearned = isPersonal
                     )
                 }.toMutableList()
             } else {
-                val formattedPrefix = formatSuggestionCandidateCase(prefix, prefix)
+                val formattedPrefix = formatSuggestionCandidateCase(fullPrefix, fullPrefix)
                 if (config.isValidCandidate(formattedPrefix)) {
                     mutableListOf(SuggestionCandidate(text = formattedPrefix, isPrimary = true))
                 } else mutableListOf()
@@ -5088,7 +5090,7 @@ class KiebordService : InputMethodService() {
 
             val isEnglishLayout = config.dictLang == "en" || activeLayout.language == "en" || (!isBanglaLayout(activeLayout) && activeLayout.id.startsWith("en"))
             if (isEnglishLayout) {
-                insertEmojiSuggestions(candidateList, prefix)
+                insertEmojiSuggestions(candidateList, typedPrefix)
             }
 
             activeSuggestions = filterAndMarkCandidates(candidateList)
