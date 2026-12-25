@@ -26,16 +26,7 @@ android {
     signingConfigs {
         create("release") {
             val keystorePath = System.getenv("KEYSTORE_FILE")
-            val isCi = System.getenv("CI") == "true"
-            if (keystorePath.isNullOrBlank() || !file(keystorePath).exists()) {
-                if (isCi) {
-                    throw GradleException(
-                        "KEYSTORE_FILE is missing or invalid in CI — refusing to build unsigned release APK. " +
-                        "Set KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD env vars."
-                    )
-                }
-                // Local non-CI fallback: leave storeFile null (debug signing)
-            } else {
+            if (!keystorePath.isNullOrBlank() && file(keystorePath).exists()) {
                 storeFile = file(keystorePath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
@@ -44,6 +35,7 @@ android {
                 // tools that only verify v1 signatures (e.g. some file managers).
                 enableV1Signing = true
             }
+            // Local non-CI fallback: leave storeFile null (debug signing)
         }
     }
 
@@ -67,9 +59,13 @@ android {
                 "proguard-rules.pro"
             )
             val releaseSigning = signingConfigs.getByName("release")
-            if (System.getenv("CI") == "true" && releaseSigning.storeFile == null) {
+            val isReleaseTask = gradle.startParameter.taskNames.any {
+                it.contains("release", ignoreCase = true) && !it.contains("debug", ignoreCase = true)
+            }
+            if (System.getenv("CI") == "true" && isReleaseTask && releaseSigning.storeFile == null) {
                 throw GradleException(
-                    "Release signingConfig has no storeFile in CI — refusing to build unsigned APK."
+                    "Release signingConfig has no storeFile in CI release build — refusing to build unsigned APK. " +
+                    "Set KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD env vars."
                 )
             }
             signingConfig = releaseSigning.takeIf { it.storeFile != null }
