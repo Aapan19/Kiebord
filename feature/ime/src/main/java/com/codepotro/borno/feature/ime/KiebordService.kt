@@ -979,6 +979,11 @@ class KiebordService : InputMethodService() {
                     showEmojiKey = preferencesState.showEmojiKey,
                     defaultShowEmojiRow = preferencesState.showEmojiRow,
                     recentEmojis = preferencesState.recentEmojis,
+                    defaultSplitKeyboard = preferencesState.splitKeyboard,
+                    splitGapStep = preferencesState.splitGapStep,
+                    onSplitKeyboardToggle = { enabled ->
+                        serviceScope.launch { preferencesRepo.updateSplitKeyboard(enabled) }
+                    },
                     onEmojiRowToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowEmojiRow(enabled) }
                     },

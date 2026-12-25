@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.VerticalSplit
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
@@ -132,6 +133,7 @@ fun ToolsDrawerView(
             ToolbarAction.REDO to DrawerTool(ToolbarAction.REDO, iconResId = R.drawable.ic_redo, label = "Redo"),
             ToolbarAction.NUMBER_PAD to DrawerTool(ToolbarAction.NUMBER_PAD, icon = Icons.Outlined.Dialpad, label = "Number Pad"),
             ToolbarAction.EMOJI_ROW_TOGGLE to DrawerTool(ToolbarAction.EMOJI_ROW_TOGGLE, icon = Icons.Outlined.Mood, label = "Emoji row"),
+            ToolbarAction.SPLIT_KEYBOARD to DrawerTool(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, label = "Split"),
             ToolbarAction.SHARE_BORNO to DrawerTool(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, label = "Share Borno")
         )
     }

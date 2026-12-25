@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.VerticalSplit
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
@@ -80,7 +81,8 @@ enum class ToolbarAction {
     REDO,
     NUMBER_PAD,
     EMOJI_ROW_TOGGLE,
-    SHARE_BORNO
+    SHARE_BORNO,
+    SPLIT_KEYBOARD
 }
 
 data class ToolbarItem(
@@ -115,6 +117,7 @@ fun ReorderableToolbar(
     isTraditionalModeActive: Boolean = false,
     isNumberPadActive: Boolean = false,
     isEmojiRowActive: Boolean = false,
+    isSplitActive: Boolean = false,
     isCustomizeMode: Boolean = false,
     scaleFactor: Float = 1.0f,
     isToolEnabled: (ToolbarAction) -> Boolean = { true },
@@ -168,6 +171,7 @@ fun ReorderableToolbar(
             ToolbarAction.REDO to ToolbarItem(ToolbarAction.REDO, iconResId = R.drawable.ic_redo, description = "Redo"),
             ToolbarAction.NUMBER_PAD to ToolbarItem(ToolbarAction.NUMBER_PAD, icon = Icons.Outlined.Dialpad, description = "Number Pad"),
             ToolbarAction.EMOJI_ROW_TOGGLE to ToolbarItem(ToolbarAction.EMOJI_ROW_TOGGLE, icon = Icons.Outlined.Mood, description = "Emoji Row"),
+            ToolbarAction.SPLIT_KEYBOARD to ToolbarItem(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, description = "Split Keyboard"),
             ToolbarAction.SHARE_BORNO to ToolbarItem(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, description = "Share Borno")
         )
     }
@@ -221,6 +225,7 @@ fun ReorderableToolbar(
                         ToolbarAction.TRADITIONAL_MODE -> isTraditionalModeActive
                         ToolbarAction.NUMBER_PAD -> isNumberPadActive
                         ToolbarAction.EMOJI_ROW_TOGGLE -> isEmojiRowActive
+                        ToolbarAction.SPLIT_KEYBOARD -> isSplitActive
                         else -> false
                     }
                     val isDraggingThisItem = draggingAction == action

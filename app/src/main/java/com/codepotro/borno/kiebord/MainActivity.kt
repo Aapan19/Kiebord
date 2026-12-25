@@ -608,6 +608,12 @@ fun KiebordSettingsApp(
                     is SettingsScreen.Preferences -> {
                         PreferencesScreen(
                             preferences = preferences,
+                            onUpdateSplitKeyboard = { enabled ->
+                                scope.launch { preferencesRepo.updateSplitKeyboard(enabled) }
+                            },
+                            onUpdateSplitGapStep = { step ->
+                                scope.launch { preferencesRepo.updateSplitGapStep(step) }
+                            },
                             onUpdateVibrate = { enabled ->
                                 scope.launch { preferencesRepo.updateVibrateOnKeypress(enabled) }
                             },
