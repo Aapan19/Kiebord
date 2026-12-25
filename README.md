@@ -1,4 +1,5 @@
-# Kiebord (Borno Community Edition)
+# KieBoard+
+**A community fork of [Kiebord (Borno Community Edition)](https://github.com/JayedAhsan/Kiebord) by [Jayed Ahsan Saad](https://jayed.me).**
 <p align="center">
 <img width="128" height="128" alt="Kiebord" src="https://github.com/user-attachments/assets/346d3099-7f42-462a-931c-959a216ebccc" />
 </p>
@@ -11,9 +12,9 @@
   </tr>
 </table>
 
-[![CI Build](https://github.com/JayedAhsan/Kiebord/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/JayedAhsan/Kiebord/actions/workflows/publish.yml)
-[![Latest Release](https://img.shields.io/github/v/release/JayedAhsan/Kiebord?include_prereleases&label=Latest%20Release)](https://github.com/JayedAhsan/Kiebord/releases)
-[![Android](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2024%2B)-blue)](https://developer.android.com)
+[![CI Build](https://github.com/Aapan19/Kiebord/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/Aapan19/Kiebord/actions/workflows/publish.yml)
+[![Latest Release](https://img.shields.io/github/v/release/Aapan19/Kiebord?include_prereleases&label=Latest%20Release)](https://github.com/Aapan19/Kiebord/releases)
+[![Android](https://img.shields.io/badge/Platform-Android%207.0%2B%20(API%2024%2B)-blue)](https://developer.android.com)
 [![Rust](https://img.shields.io/badge/Engine-Rust%20NDK-orange)](https://www.rust-lang.org)
 [![Kotlin](https://img.shields.io/badge/UI-Jetpack%20Compose-purple)](https://developer.android.com/jetpack/compose)
 [![License](https://img.shields.io/badge/License-GPL%203.0-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -21,6 +22,24 @@
 <a href="https://origintech.live/products/kiebord" target="_blank"><img src="https://origintech.live/badge.svg" alt="Kiebord — featured on Origin Tech" width="200" height="44"></a>
 
 A free, open-source input method editor (IME) for Android built with Jetpack Compose and a native Rust engine.
+
+---
+## What KieBoard+ adds
+
+KieBoard+ keeps the features of the original Kiebord and adds:
+
+* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking.
+* **Translator:** on-device (ML Kit, Bergamot) and online engines, using your own API keys.
+* **Multilingual Typing** for স্বাধীন, বর্ণ ফোনেটিক and অভ্র.
+* **Learned-word backup and restore.**
+* **Clipboard:** recent screenshots, pinning, a history on/off switch, and no saving of clips marked sensitive.
+* **Emoji:** size setting and last-used emoji while the symbols keyboard is open.
+
+It installs as a separate app (`com.codepotro.borno.kiebord.plus`), so it can sit beside the original.
+
+**Download:** [Releases](https://github.com/Aapan19/Kiebord/releases). Most phones need the `arm64-v8a` Full APK. Medium has no ML Kit, Lite is online translation only, and older 32-bit phones use the `armeabi-v7a` Full APK.
+
+Some features listed here may be newer than the latest release.
 
 ---
 ## Overview
@@ -39,7 +58,7 @@ Kiebord comes with the essential features you need for everyday typing, without 
 
 | Language | Layouts |
 |---|---|
-| Bangla | Borno Phonetic, Avro Phonetic, Borno Easy, National (BSTI), Probhat, Khipro, Unijoy *(Extension)* |
+| Bangla | স্বাধীন (Swadhin), Borno Phonetic, Avro Phonetic, Borno Easy, National (BSTI), Probhat, Khipro, Unijoy *(Extension)* |
 | English | QWERTY, Borno Math |
 | Arabic | Arabic (with dedicated Harakat / diacritics row) |
 | Turkish *(Extension)* | Türkçe (Q), Türkçe (Compact), Türkçe (F) |
@@ -92,7 +111,7 @@ kiebord/
 
 Clone the repository:
 ```bash
-git clone https://github.com/JayedAhsan/Kiebord.git
+git clone https://github.com/Aapan19/Kiebord.git
 cd Kiebord
 ```
 
@@ -120,7 +139,7 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../feature/ime/src/main/jn
 
 ---
 
-## Support & Sponsor
+## Support the Original Author
 
 If you find Kiebord helpful, you can support its ongoing maintenance and development:
 * [Support Kiebord](https://jayed.me/support-kiebord)
@@ -131,6 +150,7 @@ If you find Kiebord helpful, you can support its ongoing maintenance and develop
 
 * **Organization**: [Codepotro](https://codepotro.com)
 * **Lead Maintainer**: [Jayed Ahsan Saad](https://jayed.me) ([@JayedAhsan](https://github.com/JayedAhsan))
+* **KieBoard+ Contributor**: Shahjalal Aapan ([@Aapan19](https://github.com/Aapan19))
 
 ---
 
