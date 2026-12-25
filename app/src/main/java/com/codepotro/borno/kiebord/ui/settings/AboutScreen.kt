@@ -506,7 +506,7 @@ fun AboutScreen(
                 subtitle = "Jayed Ahsan Saad",
                 icon = Icons.Outlined.Person,
                 position = GroupPosition.TOP,
-                onClick = { openUrl(context, "https://jayed.me") }
+                onClick = { openUrl(context, "https://github.com/JayedAhsan") }
             )
 
             SettingsNavigationItem(
