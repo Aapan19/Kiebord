@@ -4464,7 +4464,13 @@ class KiebordService : InputMethodService() {
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 if (candidates.isNotEmpty()) {
                     val primary = candidates.first()
-                    val primaryText = primary.text.trim()
+                    // Apply shift state casing to the gesture result
+                    val casedText = if (activeLayout.hasShiftKey()) {
+                        com.codepotro.borno.feature.ime.action.SuggestionCasingUtils.formatCandidate(primary.text.trim(), "", shiftState)
+                    } else {
+                        primary.text.trim()
+                    }
+                    val primaryText = casedText
                     val activeLang = activeLayout.language.ifEmpty {
                         if (activeLayout.id.startsWith("bn")) "bn"
                         else if (activeLayout.id.startsWith("en")) "en"
@@ -4486,6 +4492,10 @@ class KiebordService : InputMethodService() {
                     lastGestureCommittedWord = textToCommit
                     isGestureAlternativeActive = true
                     ic?.commitText(textToCommit, 1)
+                    // ONE_SHOT shift reverts after gesture commit
+                    if (shiftState == ShiftState.ONE_SHOT) {
+                        shiftState = ShiftState.UNSHIFTED
+                    }
                     if (shouldInsertSpace) {
                         lastSpaceTapTime = SystemClock.uptimeMillis()
                     }
@@ -4506,7 +4516,13 @@ class KiebordService : InputMethodService() {
         val lang = getGestureLanguage(activeLayout)
         val rawCandidates = gestureDecoder.decodeGesture(trail, centroids, keyWidthPx, lang, emptyList())
         val candidates = filterCandidatesForLayout(rawCandidates)
-        return candidates.firstOrNull()?.text?.trim()
+        val raw = candidates.firstOrNull()?.text?.trim() ?: return null
+        // Apply shift state casing for consistent live preview
+        return if (activeLayout.hasShiftKey()) {
+            com.codepotro.borno.feature.ime.action.SuggestionCasingUtils.formatCandidate(raw, "", shiftState)
+        } else {
+            raw
+        }
     }
 
     private fun markLearnedCandidates(candidates: List<SuggestionCandidate>): List<SuggestionCandidate> {
