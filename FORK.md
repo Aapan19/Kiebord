@@ -5,7 +5,7 @@
 **NBoard Plus** (`io.github.ilimon.nboard`) is a personal fork of
 [KieBoard+](https://github.com/Aapan19/Kiebord), which is itself a fork of
 the original [Kiebord](https://github.com/JayedAhsan/Kiebord) by
-[Jayed Ahsan Saad](https://jayed.me) / [Codepotro](https://codepotro.com).
+Jayed Ahsan Saad / [Codepotro](https://codepotro.com).
 
 It installs as a separate app alongside the original Kiebord and KieBoard+
 because it uses a different `applicationId`.

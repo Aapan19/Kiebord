@@ -1,5 +1,5 @@
 # NBoard Plus
-**A community fork of [Kiebord (Borno Community Edition)](https://github.com/JayedAhsan/Kiebord) by [Jayed Ahsan Saad](https://jayed.me).**
+**A community fork of Kiebord (Borno Community Edition).**
 
 > See [FORK.md](FORK.md) for fork-specific changes, attribution chain, and backport candidates.
 <p align="center">
@@ -88,7 +88,7 @@ NBoard Plus comes with the essential features you need for everyday typing, with
 ## Project Structure
 
 ```
-kiebord/
+nboard/
 ├── app/                  # Application entry point, onboarding, and settings UI
 ├── core/
 │   ├── common/           # Shared models (KeyDef, KeyType, etc.)
@@ -118,7 +118,7 @@ kiebord/
 Clone the repository:
 ```bash
 git clone https://github.com/ilimon/NBoard.git
-cd Kiebord
+cd NBoard
 ```
 
 Build the debug APK:
@@ -147,8 +147,8 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../feature/ime/src/main/jn
 
 ## Organization & Maintainer
 
-* **Organization**: [Codepotro](https://codepotro.com)
-* **Lead Maintainer**: [Jayed Ahsan Saad](https://jayed.me) ([@JayedAhsan](https://github.com/JayedAhsan))
+* **Organization**: Codepotro
+* **Lead Maintainer**: Jayed Ahsan Saad ([@JayedAhsan](https://github.com/JayedAhsan))
 * **NBoard Plus Maintainer**: ilimon ([@ilimon](https://github.com/ilimon))
 
 ---
@@ -157,4 +157,4 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../../feature/ime/src/main/jn
 
 This project is licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See the `LICENSE` file for the full license text.
 
-All contributions to the original Kiebord project are subject to the [Contributor License Agreement (CLA)](CLA.md), granting **Codepotro** dual-licensing rights for the Borno keyboard ecosystem.
+GPL-3.0 governs contributions to this fork. No CLA is required.
