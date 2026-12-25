@@ -164,7 +164,7 @@ fun SettingsUnifiedTopBar(
 ) {
     val colors = LocalSettingsColors.current
     val title = when (screen) {
-        is SettingsScreen.Main -> "KieBoard+"
+        is SettingsScreen.Main -> "NBoard Plus"
         is SettingsScreen.AppearanceThemes -> "Appearance & Themes"
         is SettingsScreen.ThemeDesigner -> "Theme Studio"
         is SettingsScreen.KeyboardLayouts -> "Keyboard Layouts"
@@ -179,7 +179,7 @@ fun SettingsUnifiedTopBar(
         is SettingsScreen.Api -> "API"
         is SettingsScreen.VoiceTyping -> "Voice Typing"
         is SettingsScreen.BackupRestore -> "Backup & Restore"
-        is SettingsScreen.About -> "About KieBoard+"
+        is SettingsScreen.About -> "About NBoard Plus"
         is SettingsScreen.Onboarding -> "Setup Wizard"
     }
 
@@ -250,7 +250,7 @@ fun SettingsUnifiedTopBar(
             Column {
                 if (isMain) {
                     MorphGreetingText(
-                        words = listOf("KieBoard+"),
+                        words = listOf("NBoard Plus"),
                         textColor = colors.textPrimary,
                         fontSize = 28.sp,
                         height = 36.dp,

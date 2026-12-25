@@ -93,9 +93,9 @@ fun SettingsMainScreen(
                     )
                     Text(
                         text = if (!isImeEnabled) {
-                            "Enable KieBoard+ in Android system settings to begin typing."
+                            "Enable NBoard Plus in Android system settings to begin typing."
                         } else {
-                            "KieBoard+ is enabled, but not set as your active input method."
+                            "NBoard Plus is enabled, but not set as your active input method."
                         },
                         fontSize = 13.sp,
                         lineHeight = 18.sp,

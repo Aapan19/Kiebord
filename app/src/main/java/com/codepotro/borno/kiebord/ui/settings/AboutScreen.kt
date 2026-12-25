@@ -489,7 +489,7 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "KieBoard+ is a FREE, Open Source IME for Android",
+                text = "NBoard Plus is a FREE, Open Source IME for Android",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.textSecondary,
