@@ -20,7 +20,7 @@ object ClipboardSensitiveDetector {
 
     // Common password/token prefixes
     private val tokenPrefixPattern = Regex(
-        "(?i)^(sk|pk|api|token|secret|key|bearer|auth)[-_].{16,}"
+        "(?i)^(sk|pk|api|token|secret|key|bearer|auth)[-_\\s].{16,}"
     )
 
     /**

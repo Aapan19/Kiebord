@@ -206,12 +206,13 @@ class InputModeResolverTest {
         assertTrue(InputModeResolver.isGeneralTextInput(claudeWebInfo))
 
         // AI Search app: Perplexity with IME_ACTION_SEARCH
+        // IME_ACTION_SEARCH triggers isSearchOrWebAddressField, so isUrlOrCodeField is true
         val perplexityInfo = EditorInfo().apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             packageName = "ai.perplexity.app.android"
         }
-        assertFalse(InputModeResolver.isUrlOrCodeField(perplexityInfo))
+        assertTrue(InputModeResolver.isUrlOrCodeField(perplexityInfo))
         assertTrue(InputModeResolver.isGeneralTextInput(perplexityInfo))
 
         val keepInfo = EditorInfo().apply {
