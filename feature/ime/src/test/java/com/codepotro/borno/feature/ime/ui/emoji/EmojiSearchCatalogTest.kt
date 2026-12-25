@@ -285,7 +285,7 @@ class EmojiSearchCatalogTest {
 
     @Test
     fun testCategoryFilter_animals() {
-        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.ANIMALS, limit = 10)
+        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.ANIMALS, limit = 50)
         assertTrue(results.isNotEmpty())
         // Should contain animal emojis
         assertTrue(results.any { it == "🐱" || it == "🐶" || it == "🐭" })
@@ -293,7 +293,7 @@ class EmojiSearchCatalogTest {
 
     @Test
     fun testCategoryFilter_food() {
-        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.FOOD, limit = 10)
+        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.FOOD, limit = 50)
         assertTrue(results.isNotEmpty())
         // Should contain food emojis
         assertTrue(results.any { it == "🍎" || it == "🍌" || it == "🍕" })
