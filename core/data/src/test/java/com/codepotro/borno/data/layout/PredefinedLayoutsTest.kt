@@ -451,6 +451,31 @@ class PredefinedLayoutsTest {
     }
 
     @Test
+    fun testResolveSymbolsLayout_withNumberRow() {
+        // English layout → symbols_1
+        val enLayout = PredefinedLayouts.EnglishQwerty
+        val withNumberRow = PredefinedLayouts.resolveSymbolsLayout(enLayout, hasNumberRow = true)
+        assertEquals("symbols_1", withNumberRow.id)
+        // Should have 5 rows (number row + 4 symbol rows)
+        assertEquals(5, withNumberRow.rows.size)
+
+        val withoutNumberRow = PredefinedLayouts.resolveSymbolsLayout(enLayout, hasNumberRow = false)
+        assertEquals("symbols_1", withoutNumberRow.id)
+        assertEquals(4, withoutNumberRow.rows.size)
+
+        // Bengali layout → bn_swadhin_symbols (no number row variant exists, returns base)
+        val bnLayout = PredefinedLayouts.BengaliSwadhin
+        val bnWithNumberRow = PredefinedLayouts.resolveSymbolsLayout(bnLayout, hasNumberRow = true)
+        assertEquals("bn_swadhin_symbols", bnWithNumberRow.id)
+
+        // Borno Easy → bn_easy_symbols (has a WithNumberRow variant)
+        val easyLayout = PredefinedLayouts.BengaliBornoEasy
+        val easyWithNumberRow = PredefinedLayouts.resolveSymbolsLayout(easyLayout, hasNumberRow = true)
+        assertEquals("bn_easy_symbols", easyWithNumberRow.id)
+        assertEquals(5, easyWithNumberRow.rows.size)
+    }
+
+    @Test
     fun testJsonSerializationWithCustomSymbolsLayout() {
         val jsonString = """
             {

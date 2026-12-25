@@ -1945,7 +1945,7 @@ class KiebordService : InputMethodService() {
         activeLayout = if (!isSymbolsMode) {
             primaryAlphaLayout
         } else {
-            PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout)
+            PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout, preferencesState.showNumberRow)
         }
         updateAutoCapitalizationState()
         try {
@@ -2896,7 +2896,7 @@ class KiebordService : InputMethodService() {
                             isSymbolsMode = true
                             symbolModeAutoReturn.onEnterSymbolsMode()
                         }
-                        activeLayout = PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout)
+                        activeLayout = PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout, preferencesState.showNumberRow)
                     }
                     "=\\<", "=<" -> {
                         if (!isSymbolsMode) {
@@ -2930,7 +2930,7 @@ class KiebordService : InputMethodService() {
                             primaryAlphaLayout = activeLayout
                             isSymbolsMode = true
                             symbolModeAutoReturn.onEnterSymbolsMode()
-                            activeLayout = PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout)
+                            activeLayout = PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout, preferencesState.showNumberRow)
                         }
                     }
                 }

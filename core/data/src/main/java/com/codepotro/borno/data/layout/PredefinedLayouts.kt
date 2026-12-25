@@ -1167,8 +1167,16 @@ object PredefinedLayouts {
         }
     }
 
-    fun resolveSymbolsLayout(layout: KeyboardLayoutDef): KeyboardLayoutDef {
-        return layout.effectiveSymbolsLayout() ?: if (layout.language == "bn") BengaliSymbols else Symbols
+    fun resolveSymbolsLayout(layout: KeyboardLayoutDef, hasNumberRow: Boolean = false): KeyboardLayoutDef {
+        val base = layout.effectiveSymbolsLayout() ?: if (layout.language == "bn") BengaliSymbols else Symbols
+        if (!hasNumberRow) return base
+        // When a dedicated number row is enabled, use the WithNumberRow variant
+        return when (base.id) {
+            "symbols_1" -> SymbolsWithNumberRow
+            "symbols_2" -> SymbolsMoreWithNumberRow
+            "bn_easy_symbols" -> BengaliBornoEasySymbolsWithNumberRow
+            else -> base
+        }
     }
 
     val allPredefined: List<KeyboardLayoutDef> by lazy {
