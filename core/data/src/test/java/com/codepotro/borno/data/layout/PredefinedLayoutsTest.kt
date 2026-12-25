@@ -13,7 +13,8 @@ class PredefinedLayoutsTest {
     fun testLayoutDisplayNames() {
         assertEquals("English", PredefinedLayouts.displayName("en_qwerty"))
         assertEquals("জাতীয় (BSTI)", PredefinedLayouts.displayName("bn_national"))
-        assertEquals("বর্ণ ফোনেটিক", PredefinedLayouts.displayName("bn_swadhin"))
+        assertEquals("স্বাধীন", PredefinedLayouts.displayName("bn_swadhin"))
+        assertEquals("বর্ণ ফোনেটিক", PredefinedLayouts.displayName("bn_borno_phonetic"))
         assertEquals("অভ্র", PredefinedLayouts.displayName("bn_avro"))
         assertEquals("প্রভাত", PredefinedLayouts.displayName("bn_probhat"))
         assertEquals("Arabic", PredefinedLayouts.displayName("ar_arabic"))
@@ -468,11 +469,11 @@ class PredefinedLayoutsTest {
         val bnWithNumberRow = PredefinedLayouts.resolveSymbolsLayout(bnLayout, hasNumberRow = true)
         assertEquals("bn_swadhin_symbols", bnWithNumberRow.id)
 
-        // Borno Easy → bn_easy_symbols (has a WithNumberRow variant)
+        // Borno Easy → bn_easy_symbols (has a WithNumberRow variant with 7 rows)
         val easyLayout = PredefinedLayouts.BengaliBornoEasy
         val easyWithNumberRow = PredefinedLayouts.resolveSymbolsLayout(easyLayout, hasNumberRow = true)
         assertEquals("bn_easy_symbols", easyWithNumberRow.id)
-        assertEquals(5, easyWithNumberRow.rows.size)
+        assertEquals(7, easyWithNumberRow.rows.size)
     }
 
     @Test
