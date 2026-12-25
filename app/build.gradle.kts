@@ -5,7 +5,7 @@ plugins {
 }
 
 // The About page links follow the repository this app is built from (GitHub Actions sets GITHUB_REPOSITORY).
-val repoSlug = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) } ?: "Aapan19/Kiebord"
+val repoSlug = System.getenv("GITHUB_REPOSITORY")?.takeIf { it.matches(Regex("[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")) } ?: "ilimon/Kiebord"
 
 android {
     namespace = "com.codepotro.borno.kiebord"
@@ -13,11 +13,11 @@ android {
     ndkVersion = "26.2.11394342"
 
     defaultConfig {
-        applicationId = "com.codepotro.borno.kiebord.plus"
+        applicationId = "io.github.ilimon.nboard"
         minSdk = 24
         targetSdk = 36
-        versionCode = 34
-        versionName = "1.0.3"
+        versionCode = 1
+        versionName = "1.0.0"
         buildConfigField("String", "REPO_SLUG", "\"$repoSlug\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
