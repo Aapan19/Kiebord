@@ -254,6 +254,7 @@ fun KeyboardRootView(
     showEmojiKey: Boolean = false,
     defaultShowEmojiRow: Boolean = false,
     recentEmojis: List<String> = emptyList(),
+    inlineSuggestionViews: List<android.view.View> = emptyList(),
     onEmojiRowToggle: ((Boolean) -> Unit)? = null,
     onRecordRecentEmoji: ((String) -> Unit)? = null,
     defaultTraditionalMode: Boolean = false,
@@ -1469,6 +1470,29 @@ fun KeyboardRootView(
                                 .weight(1f)
                                 .fillMaxHeight()
                         )
+                    } else if (inlineSuggestionViews.isNotEmpty() && !isToolbarOptionsVisible && !isToolsDrawerOpen) {
+                        // Password-manager suggestions. The fixed buttons at both ends stay.
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            inlineSuggestionViews.forEach { chip ->
+                                androidx.compose.runtime.key(chip) {
+                                    androidx.compose.ui.viewinterop.AndroidView(
+                                        factory = {
+                                            (chip.parent as? android.view.ViewGroup)?.removeView(chip)
+                                            chip
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        if (trailingBalanceWidth > 0.dp) {
+                            Spacer(modifier = Modifier.width(trailingBalanceWidth))
+                        }
                     } else if (displayedSuggestions.isNotEmpty() && !isToolbarOptionsVisible && !isToolsDrawerOpen) {
                         SuggestionStripView(
                             candidates = displayedSuggestions,
