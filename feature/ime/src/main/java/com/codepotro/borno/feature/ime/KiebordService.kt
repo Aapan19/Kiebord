@@ -1523,10 +1523,10 @@ class KiebordService : InputMethodService() {
         if (!::voiceInputManager.isInitialized || !voiceInputManager.isListening) {
             voiceSessionTracker.reset()
         }
-        if (KiebordPreferences.isAdaptiveTheme(preferencesState.theme)) {
-            val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark)
-        }
+        // Always refresh color scheme from current preference — custom
+        // imported themes may have changed while the keyboard was hidden.
+        val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark)
         syncNavigationBarAppearance()
         val isPass = InputModeResolver.isPasswordField(info)
         if (!isPass) {

@@ -217,12 +217,11 @@ fun SettingsUnifiedTopBar(
             label = "TopBarIconTransition"
         ) { mainState ->
             if (mainState) {
-                Image(
-                    painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = "NBoard Plus Logo",
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                Icon(
+                    painter = painterResource(R.drawable.ic_nboard_mark),
+                    contentDescription = "NBoard Plus",
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(28.dp)
                 )
             } else {
                 IconButton(

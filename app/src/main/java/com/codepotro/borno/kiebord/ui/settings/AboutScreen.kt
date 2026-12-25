@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Policy
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -503,9 +504,17 @@ fun AboutScreen(
         SettingsGroup {
             SettingsNavigationItem(
                 title = "Maintainer",
-                subtitle = "Jayed Ahsan Saad",
+                subtitle = "ilimon",
                 icon = Icons.Outlined.Person,
                 position = GroupPosition.TOP,
+                onClick = { openUrl(context, "https://github.com/ilimon") }
+            )
+
+            SettingsNavigationItem(
+                title = "Contributor",
+                subtitle = "Jayed Ahsan Saad",
+                icon = Icons.Outlined.Person,
+                position = GroupPosition.MIDDLE,
                 onClick = { openUrl(context, "https://github.com/JayedAhsan") }
             )
 
@@ -551,6 +560,18 @@ fun AboutScreen(
             )
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        SettingsGroup {
+            SettingsNavigationItem(
+                title = "Star on GitHub",
+                subtitle = "Enjoying NBoard Plus? Show your support",
+                icon = Icons.Outlined.Star,
+                position = GroupPosition.TOP,
+                onClick = { openUrl(context, GITHUB_REPO_URL) }
+            )
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
 
         // Circular Action Buttons with text labels below
@@ -577,19 +598,6 @@ fun AboutScreen(
                 containerColor = colors.iconBackground,
                 contentColor = colors.textPrimary,
                 onClick = { openUrl(context, GITHUB_ISSUES_URL) }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Star CTA
-        TextButton(
-            onClick = { openUrl(context, GITHUB_REPO_URL) }
-        ) {
-            Text(
-                text = "Enjoying NBoard Plus? Star on GitHub →",
-                fontSize = 13.sp,
-                color = colors.accent
             )
         }
 

@@ -526,26 +526,51 @@ class ThemeRepository private constructor(private val context: Context) {
         }
     }
 
+    private fun ensureUniqueThemeId(baseId: String): String {
+        if (!customThemes.containsKey(baseId)) return baseId
+        var candidate = "${baseId}_${System.currentTimeMillis()}"
+        var counter = 1
+        while (customThemes.containsKey(candidate)) {
+            candidate = "${baseId}_${System.currentTimeMillis()}_$counter"
+            counter++
+        }
+        return candidate
+    }
+
     fun importTheme(jsonContent: String): Result<List<ThemeOptionItem>> {
         val parseResult = parseThemeFile(jsonContent)
         return parseResult.map { list ->
             val importedItems = mutableListOf<ThemeOptionItem>()
             for (def in list) {
-                val richSpec = richThemes[def.id]
+                val originalId = def.id
+                val uniqueId = ensureUniqueThemeId(originalId)
+                val idChanged = uniqueId != originalId
+                
+                var richSpec = richThemes[originalId]
+                var finalDef = def
+                if (idChanged) {
+                    richThemes.remove(originalId)
+                    finalDef = def.copy(id = uniqueId)
+                    richSpec = richSpec?.copy(id = uniqueId)
+                    if (richSpec != null) {
+                        richThemes[uniqueId] = richSpec
+                    }
+                }
+                
                 val versionTag = if (richSpec?.schemaVersion == 2) "v2" else "v1"
-                val file = File(customThemesDir, "${def.id}.bornotheme")
+                val file = File(customThemesDir, "${uniqueId}.bornotheme")
                 if (richSpec != null) {
                     file.writeText(json.encodeToString(KeyboardThemeSpec.serializer(), richSpec.copy(schemaVersion = 2)), Charsets.UTF_8)
                 } else {
-                    file.writeText(json.encodeToString(CustomThemeDef.serializer(), def), Charsets.UTF_8)
+                    file.writeText(json.encodeToString(CustomThemeDef.serializer(), finalDef), Charsets.UTF_8)
                 }
-                customThemes[def.id] = def
-                val scheme = richSpec?.toKeyboardColorScheme() ?: def.toKeyboardColorScheme()
-                schemeCache[def.id] = scheme
+                customThemes[uniqueId] = finalDef
+                val scheme = richSpec?.toKeyboardColorScheme() ?: finalDef.toKeyboardColorScheme()
+                schemeCache[uniqueId] = scheme
                 importedItems.add(
                     ThemeOptionItem(
-                        id = def.id,
-                        name = def.name,
+                        id = uniqueId,
+                        name = finalDef.name,
                         description = "Custom Borno theme ($versionTag)",
                         scheme = scheme,
                         isCustom = true,
@@ -558,7 +583,9 @@ class ThemeRepository private constructor(private val context: Context) {
     }
 
     fun importRichTheme(spec: KeyboardThemeSpec): ThemeOptionItem {
-        val versionedSpec = spec.copy(schemaVersion = 2)
+        val originalId = spec.id
+        val uniqueId = ensureUniqueThemeId(originalId)
+        val versionedSpec = if (uniqueId != originalId) spec.copy(id = uniqueId, schemaVersion = 2) else spec.copy(schemaVersion = 2)
         richThemes[versionedSpec.id] = versionedSpec
         val fileNameStem = versionedSpec.fileBaseName().ifEmpty { versionedSpec.id }
         val file = File(customThemesDir, "$fileNameStem.bornothemepack")
@@ -630,14 +657,16 @@ class ThemeRepository private constructor(private val context: Context) {
 
     fun importStagedTheme(themeId: String, stagingDir: File): Result<ThemeOptionItem> {
         return runCatching {
-            val destDir = File(customThemesDir, themeId)
+            val spec = ThemeZipUtils.discoverAndNormalizeThemePackage(stagingDir, json)
+            val uniqueId = ensureUniqueThemeId(spec.id)
+            val versionedSpec = if (uniqueId != spec.id) spec.copy(id = uniqueId, schemaVersion = 2) else spec.copy(schemaVersion = 2)
+            
+            val destDir = File(customThemesDir, uniqueId)
             if (destDir.exists()) destDir.deleteRecursively()
             destDir.mkdirs()
             stagingDir.copyRecursively(destDir, overwrite = true)
             try { stagingDir.deleteRecursively() } catch (_: Exception) {}
 
-            val spec = ThemeZipUtils.discoverAndNormalizeThemePackage(destDir, json)
-            val versionedSpec = spec.copy(schemaVersion = 2)
             richThemes[versionedSpec.id] = versionedSpec
             val def = versionedSpec.toCustomThemeDef()
             customThemes[versionedSpec.id] = def
