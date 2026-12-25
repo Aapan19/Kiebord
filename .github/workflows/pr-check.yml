@@ -14,15 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - 68819cf
-          - main
-          - pr/multilingual-typing
-          - pr/learned-words-backup
-          - pr/translator
-          - pr/clipboard-standalone
-          - pr/emoji-size
-          - pr/split-keyboard
-          - pr/inline-autofill
+          - "68819cf0c14c211611d39788b784241f9d95fb24"
     steps:
       - uses: actions/checkout@v4
         with:
