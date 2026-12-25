@@ -5,6 +5,15 @@ All notable changes to NBoard Plus are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] — 2026-12-25
+
+### Fixed
+- Fixed launch crash: Compose `painterResource(R.mipmap.ic_launcher)` resolved
+  to adaptive icon XML on API 26+, which does not render reliably in Compose.
+  Changed to `R.drawable.ic_launcher_foreground` (plain VectorDrawable).
+- Disabled `isShrinkResources` — resource shrinking could strip vector
+  drawables referenced only by the adaptive icon XML.
+
 ## [1.0.2] — 2026-12-25
 
 ### Fixed

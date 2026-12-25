@@ -218,7 +218,7 @@ fun SettingsUnifiedTopBar(
         ) { mainState ->
             if (mainState) {
                 Image(
-                    painter = painterResource(R.mipmap.ic_launcher),
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
                     contentDescription = "NBoard Plus Logo",
                     modifier = Modifier
                         .size(48.dp)
@@ -414,7 +414,7 @@ private fun SettingsItemIcon(
 ) {
     if (icon == null && iconResId == null) return
 
-    val isAppIcon = iconResId == R.mipmap.ic_launcher || iconResId == R.drawable.ic_about_brand || iconResId == R.drawable.ic_settings_brand
+    val isAppIcon = iconResId == R.drawable.ic_launcher_foreground || iconResId == R.drawable.ic_about_brand || iconResId == R.drawable.ic_settings_brand
 
     if (isAppIcon) {
         Image(
