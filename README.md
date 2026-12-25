@@ -20,6 +20,9 @@
 [![Rust](https://img.shields.io/badge/Engine-Rust%20NDK-orange)](https://www.rust-lang.org)
 [![Kotlin](https://img.shields.io/badge/UI-Jetpack%20Compose-purple)](https://developer.android.com/jetpack/compose)
 [![License](https://img.shields.io/badge/License-GPL%203.0-green.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
+Enjoying NBoard Plus? [Star on GitHub ⭐](https://github.com/ilimon/NBoard)
+
 ---
 
 A free, open-source input method editor (IME) for Android built with Jetpack Compose and a native Rust engine.

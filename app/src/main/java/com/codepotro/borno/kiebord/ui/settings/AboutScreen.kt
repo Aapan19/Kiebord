@@ -580,6 +580,19 @@ fun AboutScreen(
             )
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Star CTA
+        TextButton(
+            onClick = { openUrl(context, GITHUB_REPO_URL) }
+        ) {
+            Text(
+                text = "Enjoying NBoard Plus? Star on GitHub →",
+                fontSize = 13.sp,
+                color = colors.accent
+            )
+        }
+
         Spacer(modifier = Modifier.height(32.dp))
     }
 }
