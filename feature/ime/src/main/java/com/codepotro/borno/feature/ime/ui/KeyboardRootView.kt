@@ -267,6 +267,7 @@ fun KeyboardRootView(
     onResizerValuesChange: ((isLandscape: Boolean, heightScale: Float, chinPaddingDp: Float, horizontalMarginDp: Float) -> Unit)? = null,
     defaultShowNumberRow: Boolean = false,
     extraRowOverrides: Map<String, Boolean> = emptyMap(),
+    quickActionOverrides: Map<String, String?> = emptyMap(),
     onNumberRowToggle: ((Boolean) -> Unit)? = null,
     showKeyBorders: Boolean = true,
     showKeyShadows: Boolean = true,
@@ -2155,8 +2156,13 @@ fun KeyboardRootView(
                     val handleMoreKeysCommit: () -> Unit = {
                         val state = moreKeysState
                         if (state != null) {
-                            val selectedChar = state.items.getOrNull(selectedMoreKeyIndex)
+                            val rawSelectedChar = state.items.getOrNull(selectedMoreKeyIndex)
                                 ?: state.items.firstOrNull()
+                            val selectedChar = if (rawSelectedChar != null) {
+                                com.codepotro.borno.feature.ime.action.QuickActionResolver.resolve(
+                                    rawSelectedChar, quickActionOverrides
+                                )
+                            } else null
                             if (!selectedChar.isNullOrEmpty()) {
                                 when (selectedChar) {
                                     "ACTION_EMOJI", "action:emoji", "EMOJI" -> {

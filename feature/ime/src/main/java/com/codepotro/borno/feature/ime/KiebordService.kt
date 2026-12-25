@@ -1125,6 +1125,7 @@ class KiebordService : InputMethodService() {
                     },
                     defaultShowNumberRow = preferencesState.showNumberRow,
                     extraRowOverrides = preferencesState.extraRowOverrides,
+                    quickActionOverrides = preferencesState.quickActionOverrides,
                     onNumberRowToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowNumberRow(enabled) }
                     },
