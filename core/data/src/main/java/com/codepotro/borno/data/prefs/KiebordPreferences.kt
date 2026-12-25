@@ -65,6 +65,7 @@ data class KiebordPreferences(
     val suggestionsEnabled: Boolean = true,
     val nextWordPrediction: Boolean = false,
     val phoneticAutoCorrect: Boolean = true,
+    val undoCorrectionOnBackspace: Boolean = true,
     val multilingualTyping: Boolean = false,
     val animationsEnabled: Boolean = true,
     val bengaliSmartPhonetic: Boolean = true,

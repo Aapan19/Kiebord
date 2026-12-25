@@ -271,6 +271,9 @@ class KiebordService : InputMethodService() {
 
     private val multilingualState = MultilingualState()
 
+    /** Set only between a space that changed a word and the very next key. */
+    private var pendingCorrectionUndo: CorrectionUndo? = null
+
     /** Swadhin and the original বর্ণ ফোনেটিক share keys, English/Bangla mixing and the phonetic suggestion strip. */
     private fun isBornoFamilyLayout(id: String): Boolean =
         id == KiebordPreferences.LAYOUT_BN_SWADHIN || id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC
@@ -1502,6 +1505,8 @@ class KiebordService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        // Some apps restart input after every change; the text check in undoCorrection still applies.
+        if (!restarting) pendingCorrectionUndo = null
         if (!restarting) clearInlineSuggestions()
         currentEditorInfoState = attribute
         sessionInitializedInOnStartInput = false
@@ -1749,6 +1754,7 @@ class KiebordService : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         clearInlineSuggestions()
+        pendingCorrectionUndo = null
         isSpacebarTrackpadActive = false
         isDeleteLongPressActive = false
         cursorMoveRecomposeJob?.cancel()
@@ -2278,6 +2284,36 @@ class KiebordService : InputMethodService() {
         }
     }
 
+    /** Undo entry for a phonetic word, or null when space did not change its plain spelling. */
+    private fun phoneticCorrectionUndo(raw: String, committed: String): CorrectionUndo? {
+        if (!preferencesState.undoCorrectionOnBackspace || !isMultilingualLayout(activeLayout.id) ||
+            isTypingEnglishInBorno() || raw.isBlank() || !NativeEngine.isAvailable()
+        ) return null
+        // Swadhin brings back the next suggestion (a real word, e.g. চার্টা after চারটা);
+        // the other layouts, or a word without one, get the plain phonetic spelling.
+        val nextSuggestion = if (activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN) {
+            swadhinOrderedWords(raw).firstOrNull { it != committed }
+        } else null
+        return CorrectionUndo.of(raw, committed, NativeEngine.transliterate(activeLayout.id, raw), nextSuggestion)
+    }
+
+    /** Puts the uncorrected word back. False if the cursor has moved, so backspace deletes as usual. */
+    private fun undoCorrection(ic: InputConnection, undo: CorrectionUndo): Boolean {
+        if (composingBuffer.isNotEmpty() || getTransliterationManager().isComposing) return false
+        if (!ic.getSelectedText(0).isNullOrEmpty()) return false
+        if (!undo.matches(ic.getTextBeforeCursor(undo.lengthWithSpace, 0))) return false
+        suppressRecomposeUntilMs = SystemClock.uptimeMillis() + 250L
+        ic.beginBatchEdit()
+        try {
+            ic.deleteSurroundingText(undo.lengthWithSpace, 0)
+            ic.commitText(undo.replacement, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
+        updateSuggestions()
+        return true
+    }
+
     private fun handleKeyTap(key: KeyDef) {
         isSpacebarTrackpadActive = false
         isDeleteLongPressActive = false
@@ -2290,6 +2326,9 @@ class KiebordService : InputMethodService() {
             voiceInputManager.stop()
         }
         val ic = currentInputConnection ?: return
+
+        val correctionUndo = pendingCorrectionUndo
+        pendingCorrectionUndo = null
 
         if (key.type != KeyType.DELETE) {
             lastGestureCommittedWord = ""
@@ -2558,6 +2597,7 @@ class KiebordService : InputMethodService() {
             }
             KeyType.DELETE -> {
                 clipboardManager.onDeleteKey()
+                if (correctionUndo != null && undoCorrection(ic, correctionUndo)) return
                 val editorInfo = currentEditorInfoState ?: currentInputEditorInfo
                 val isPass = InputModeResolver.isPasswordField(editorInfo)
                 val isDirect = isPass || InputModeResolver.isDirectCommit(editorInfo) || PredefinedLayouts.isNumberLayout(activeLayout.id)
@@ -2790,8 +2830,10 @@ class KiebordService : InputMethodService() {
                         val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                         userDictionaryRepo.recordWord(cleanCommitted, prevWord)
                     }
+                    val undo = phoneticCorrectionUndo(raw, committed)
                     ic.commitText(committed + " ", 1)
                     translitMgr.reset()
+                    pendingCorrectionUndo = undo
                     lastSpaceTapTime = SystemClock.uptimeMillis()
                 } else if (composingBuffer.isNotEmpty()) {
                     if (composingCursorOffset < composingBuffer.length) {
@@ -2816,6 +2858,10 @@ class KiebordService : InputMethodService() {
                         }
                         ic.commitText(committed + " ", 1)
                         clearComposingState()
+                        if (preferencesState.undoCorrectionOnBackspace && shortcutMatch != null) {
+                            pendingCorrectionUndo =
+                                CorrectionUndo.of(raw, committed, BengaliBstiEngine.cleanPending(raw))
+                        }
                         lastSpaceTapTime = SystemClock.uptimeMillis()
                     }
                 } else {

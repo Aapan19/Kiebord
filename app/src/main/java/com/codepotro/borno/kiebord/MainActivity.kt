@@ -753,6 +753,9 @@ fun KiebordSettingsApp(
                             onUpdatePhoneticAutoCorrect = { enabled ->
                                 scope.launch { preferencesRepo.updatePhoneticAutoCorrect(enabled) }
                             },
+                            onUpdateUndoCorrectionOnBackspace = { enabled ->
+                                scope.launch { preferencesRepo.updateUndoCorrectionOnBackspace(enabled) }
+                            },
                             onUpdateBengaliSmartPhonetic = { enabled ->
                                 scope.launch { preferencesRepo.updateBengaliSmartPhonetic(enabled) }
                             },
