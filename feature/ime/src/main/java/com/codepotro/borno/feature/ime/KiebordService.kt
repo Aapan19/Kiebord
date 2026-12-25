@@ -3836,6 +3836,8 @@ class KiebordService : InputMethodService() {
                 true
             }
             TextAction.CUT -> {
+                // A password must never reach the clipboard.
+                if (InputModeResolver.isPasswordField(currentEditorInfoState ?: currentInputEditorInfo)) return true
                 selectionAnchor = null
                 selectionCursor = null
                 finishComposing()
@@ -3869,6 +3871,7 @@ class KiebordService : InputMethodService() {
                 true
             }
             TextAction.COPY -> {
+                if (InputModeResolver.isPasswordField(currentEditorInfoState ?: currentInputEditorInfo)) return true
                 selectionAnchor = null
                 selectionCursor = null
                 finishComposing()

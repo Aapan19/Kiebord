@@ -56,6 +56,21 @@ class SandboxedClipboardManagerTest {
     }
 
     @Test
+    fun testHistoryOffSavesNothingNewButKeepsSavedClips() {
+        val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
+        manager.addClip("Saved before")
+
+        manager.updateHistoryEnabled(false)
+        assertNull(manager.addClip("Copied while off"))
+        assertNull(manager.quickPasteClip)
+        assertEquals(1, manager.clips.size)
+
+        manager.updateHistoryEnabled(true)
+        assertNotNull(manager.addClip("Copied after"))
+        assertEquals(2, manager.clips.size)
+    }
+
+    @Test
     fun testDeleteClipsBatch() {
         val manager = SandboxedClipboardManager(filesDir = tempFolder.root)
 
