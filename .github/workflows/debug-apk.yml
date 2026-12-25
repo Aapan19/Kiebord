@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix-vowel-after-delete
       - feature-undo-autocorrect
       - feature-autofill-suggestions
       - fix-clipboard-privacy
