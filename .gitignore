@@ -16,6 +16,10 @@ native/borno-engine/target/
 *.aab
 *.keystore
 *.jks
+*.p12
+*.b64
+.keys/
+keystore.properties
 *.log
 .kotlin/
 assets-src/*
