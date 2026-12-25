@@ -8,6 +8,11 @@ dynamic JSON layouts, .bornolang language packs. License GPL-3.0.
 (Aapan19/Kiebord), fork of original Kiebord (JayedAhsan/Kiebord).
 See FORK.md for full attribution chain.
 
+**Repo:** `ilimon/NBoard` (renamed from `ilimon/Kiebord`).
+De-brand sweep completed: promo removed, URLs repointed, CLA workflow
+disabled (`cla.yml.disabled`). Star CTA in AboutScreen + README.
+Release pending after user review — no tag pushed yet.
+
 ## Branding assets
 - **Source SVGs & brand docs:** `docs/brand/` (mark.svg, wordmark.svg,
   lockups, brand-sheet.svg, palette.svg/png, adaptive icon sources, art sources)

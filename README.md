@@ -48,15 +48,16 @@ Some features listed here may be newer than the latest release.
 ---
 ## Overview
 
-Kiebord is the result of over 6 years of development on Borno Keyboard, heavily relying on its foundational transliteration architecture while introducing improved gesture typing, spatial touch modeling, and optimized runtime performance.
-
-The codebase represents an extensive modernization from legacy Java and C++ into modern Kotlin, Jetpack Compose, and a pure Rust core (`borno-engine`), with every migration step manually audited, refined, and verified.
+NBoard Plus is a privacy-hardened fork of Kiebord, an open-source input
+method editor for Android. Built with Jetpack Compose and a pure Rust
+core (`borno-engine`), with cursor-aware suggestions, clipboard
+sensitive-data detection, and emoji fuzzy search.
 
 ---
 
 ## Features
 
-Kiebord comes with the essential features you need for everyday typing, without bloat or complicated configuration menus. Additional capabilities will be implemented gradually.
+NBoard Plus comes with the essential features you need for everyday typing, without bloat or complicated configuration menus. Additional capabilities will be implemented gradually.
 
 ### Supported Layouts
 
