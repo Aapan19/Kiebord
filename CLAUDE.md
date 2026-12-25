@@ -101,3 +101,10 @@ Release pending after user review — no tag pushed yet.
 - Symbols page with dedicated number row (wired, needs UI verification)
 - Shift-hold during gesture typing (casing applied, needs device verification)
 - Quick-action customization (wired, settings screen not connected to nav)
+
+## Lightweight Polish (feature/lightweight-polish branch)
+- **ShortcutRegistry**: `feature/ime/.../action/ShortcutRegistry.kt` — maps action tokens to TextAction
+- **SpacebarFont**: `feature/ime/.../ui/SpacebarFont.kt` — Hadi font for Bengali labels, default for Latin
+- **NBoard Exclusive themes**: `core/theme/src/main/assets/themes/nboard_exclusive_themes.json` — 4 built-in themes
+- **ThemeCategory.NBOARD_EXCLUSIVE**: New category, section between Originals and Custom Themes
+- Draft PR: https://github.com/ilimon/NBoard/pull/10 (NOT merged)
