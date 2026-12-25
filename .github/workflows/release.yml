@@ -61,7 +61,6 @@ jobs:
 
       - name: Build Release APK
         env:
-          KEYSTORE_FILE: ${{ env.KEYSTORE_FILE }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -78,7 +77,17 @@ jobs:
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           echo "Verifying: $APK"
-          $ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs "$APK"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          echo "Using apksigner: $APKSIGNER"
+          OUTPUT=$($APKSIGNER verify --print-certs "$APK")
+          echo "$OUTPUT"
+          EXPECTED_FPR="943183761fa70df79c6700a8626af7622c20637ce0926fc4fa61b7cc26cd4cbe"
+          if ! echo "$OUTPUT" | grep -qi "$EXPECTED_FPR"; then
+            echo "::error::APK fingerprint mismatch. Expected: $EXPECTED_FPR"
+            echo "::error::Actual output: $OUTPUT"
+            exit 1
+          fi
+          echo "Fingerprint verified: $EXPECTED_FPR"
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
