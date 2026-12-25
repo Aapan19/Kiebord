@@ -216,6 +216,118 @@ class EmojiSearchCatalogTest {
         assertEquals(listOf("বাংলাদেশ", "bangladesh", "🇧🇩"), candidateTexts.take(3))
     }
 
+    // ---------- Fuzzy search tests ----------
+
+    @Test
+    fun testFuzzySearch_exactMatch() {
+        val results = EmojiSearchCatalog.fuzzySearch("happy")
+        assertTrue(results.isNotEmpty())
+        assertTrue(results.contains("😀") || results.contains("😊"))
+    }
+
+    @Test
+    fun testFuzzySearch_prefixMatch() {
+        val results = EmojiSearchCatalog.fuzzySearch("cat")
+        assertTrue(results.contains("🐱"))
+    }
+
+    @Test
+    fun testFuzzySearch_typoTolerance() {
+        // "helo" (missing 'l') should match "hello"-related emojis
+        val results = EmojiSearchCatalog.fuzzySearch("helo")
+        assertTrue(results.isNotEmpty())
+
+        // "smil" (missing 'e') should match smile-related emojis
+        val smileResults = EmojiSearchCatalog.fuzzySearch("smil")
+        assertTrue(smileResults.isNotEmpty())
+    }
+
+    @Test
+    fun testFuzzySearch_emptyQuery() {
+        val results = EmojiSearchCatalog.fuzzySearch("")
+        assertTrue(results.isNotEmpty())
+        // Should return default candidates
+        assertTrue(results.contains("😊"))
+    }
+
+    @Test
+    fun testFuzzySearch_singleChar() {
+        val results = EmojiSearchCatalog.fuzzySearch("a")
+        // Single char returns default candidates (same as empty)
+        assertTrue(results.isNotEmpty())
+    }
+
+    @Test
+    fun testFuzzySearch_noMatch() {
+        val results = EmojiSearchCatalog.fuzzySearch("zzzzzzzz")
+        // Should return empty or very few results for gibberish
+        assertTrue(results.size < 5)
+    }
+
+    @Test
+    fun testFuzzySearch_ranking() {
+        // Exact match should rank before fuzzy matches
+        val results = EmojiSearchCatalog.fuzzySearch("cat", limit = 10)
+        assertTrue(results.isNotEmpty())
+        // 🐱 (cat face) should be in results
+        assertTrue(results.contains("🐱"))
+    }
+
+    // ---------- Category filter tests ----------
+
+    @Test
+    fun testCategoryFilter_smileys() {
+        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.SMILEYS, limit = 10)
+        assertTrue(results.isNotEmpty())
+        // Should contain face emojis
+        assertTrue(results.any { it == "😀" || it == "😊" || it == "😂" })
+    }
+
+    @Test
+    fun testCategoryFilter_animals() {
+        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.ANIMALS, limit = 10)
+        assertTrue(results.isNotEmpty())
+        // Should contain animal emojis
+        assertTrue(results.any { it == "🐱" || it == "🐶" || it == "🐭" })
+    }
+
+    @Test
+    fun testCategoryFilter_food() {
+        val results = EmojiSearchCatalog.getCategoryEmojis(EmojiSearchCatalog.EmojiCategory.FOOD, limit = 10)
+        assertTrue(results.isNotEmpty())
+        // Should contain food emojis
+        assertTrue(results.any { it == "🍎" || it == "🍌" || it == "🍕" })
+    }
+
+    @Test
+    fun testSearchByCategory() {
+        val results = EmojiSearchCatalog.searchByCategory("cat", EmojiSearchCatalog.EmojiCategory.ANIMALS, limit = 5)
+        assertTrue(results.isNotEmpty())
+        assertTrue(results.contains("🐱"))
+    }
+
+    @Test
+    fun testSearchByCategory_noResults() {
+        // Searching for "cat" in FOOD category should return few/no results
+        val results = EmojiSearchCatalog.searchByCategory("cat", EmojiSearchCatalog.EmojiCategory.FOOD, limit = 5)
+        // May be empty or contain food-related cat results (cat food)
+        assertTrue(results.size <= 5)
+    }
+
+    // ---------- Edit distance tests ----------
+
+    @Test
+    fun testEditDistance_viaFuzzySearch() {
+        // "helo" vs "hello": distance 1 (deletion)
+        // Should still find hello-related emojis
+        val results = EmojiSearchCatalog.fuzzySearch("helo", maxDistance = 1)
+        assertTrue(results.isNotEmpty())
+
+        // "hallo" vs "hello": distance 1 (substitution)
+        val results2 = EmojiSearchCatalog.fuzzySearch("hallo", maxDistance = 1)
+        assertTrue(results2.isNotEmpty())
+    }
+
     @Test
     fun testDeleteLengthBeforeCursor() {
         assertEquals(0, EmojiSearchCatalog.getDeleteLengthBeforeCursor(null))

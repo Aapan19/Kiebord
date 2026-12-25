@@ -212,6 +212,142 @@ object EmojiSearchCatalog {
         return findExactMatches(keyword, 1).firstOrNull()
     }
 
+    /** Emoji categories inferred from keyword sets. */
+    enum class EmojiCategory(val displayName: String, val keywords: Set<String>) {
+        SMILEYS("Smileys & People", setOf("face", "smile", "happy", "joy", "grin", "smiley", "laugh", "cry", "sad", "angry", "love", "kiss", "wink", "thinking", "surprised", "sleepy", "sick", "cool", "nerd", "clown", "ghost", "alien", "robot")),
+        ANIMALS("Animals & Nature", setOf("animal", "cat", "dog", "bird", "fish", "lion", "tiger", "bear", "monkey", "elephant", "mouse", "horse", "sheep", "frog", "chicken", "duck", "penguin", "owl", "butterfly", "bug", "snake", "turtle", "whale", "dolphin", "shark", "octopus", "crab", "lobster", "shrimp", "squid", "starfish", "coral", "flower", "tree", "cactus", "mushroom", "leaf", "maple", "fallen", "autumn")),
+        FOOD("Food & Drink", setOf("food", "fruit", "apple", "banana", "orange", "grape", "strawberry", "watermelon", "mango", "pineapple", "coconut", "avocado", "bread", "cheese", "egg", "milk", "coffee", "tea", "beer", "wine", "cocktail", "pizza", "burger", "fries", "hotdog", "sandwich", "taco", "burrito", "noodles", "rice", "cake", "cookie", "chocolate", "candy", "lollipop", "ice cream", "donut", "cupcake", "honey", "peanut")),
+        ACTIVITIES("Activities", setOf("sport", "soccer", "football", "basketball", "tennis", "baseball", "volleyball", "hockey", "golf", "swimming", "running", "cycling", "gym", "yoga", "dance", "music", "guitar", "piano", "drum", "violin", "trophy", "medal", "game", "chess", "dart", "bowling")),
+        TRAVEL("Travel & Places", setOf("travel", "car", "taxi", "bus", "train", "plane", "ship", "boat", "bike", "motorcycle", "scooter", "truck", "rocket", "house", "home", "office", "school", "hospital", "hotel", "restaurant", "cafe", "airport", "station", "map", "compass", "mountain", "beach", "desert", "island", "forest", "river", "lake", "ocean", "sun", "moon", "star", "cloud", "rain", "snow", "fire")),
+        OBJECTS("Objects", setOf("phone", "computer", "laptop", "keyboard", "mouse", "camera", "tv", "radio", "clock", "watch", "ring", "gem", "money", "dollar", "euro", "pound", "yen", "bitcoin", "card", "gift", "balloon", "cake", "candle", "book", "pen", "pencil", "paper", "clipboard", "calendar", "tool", "hammer", "wrench", "screwdriver", "key", "lock", "magnet", "battery", "bulb", "flashlight")),
+        SYMBOLS("Symbols", setOf("heart", "broken", "fire", "star", "sparkle", "zap", "boom", "snowflake", "rainbow", "check", "cross", "warning", "question", "exclamation", "arrow", "number", "keycap", "hundred", "poop", "skull", "crossbones"));
+
+        companion object {
+            fun fromKeywords(keywords: Array<String>): EmojiCategory? {
+                var best: EmojiCategory? = null
+                var bestScore = 0
+                for (cat in entries) {
+                    val score = keywords.count { kw -> cat.keywords.any { catKw -> kw.contains(catKw) || catKw.contains(kw) } }
+                    if (score > bestScore) {
+                        bestScore = score
+                        best = cat
+                    }
+                }
+                return if (bestScore >= 2) best else null
+            }
+        }
+    }
+
+    /** Levenshtein edit distance between two strings (case-insensitive). */
+    private fun editDistance(a: String, b: String): Int {
+        val s1 = a.lowercase()
+        val s2 = b.lowercase()
+        val m = s1.length
+        val n = s2.length
+        if (m == 0) return n
+        if (n == 0) return m
+
+        val dp = Array(m + 1) { IntArray(n + 1) }
+        for (i in 0..m) dp[i][0] = i
+        for (j in 0..n) dp[0][j] = j
+
+        for (i in 1..m) {
+            for (j in 1..n) {
+                val cost = if (s1[i - 1] == s2[j - 1]) 0 else 1
+                dp[i][j] = minOf(
+                    dp[i - 1][j] + 1,      // deletion
+                    dp[i][j - 1] + 1,      // insertion
+                    dp[i - 1][j - 1] + cost // substitution
+                )
+            }
+        }
+        return dp[m][n]
+    }
+
+    /**
+     * Fuzzy search with typo tolerance.
+     * - Exact match: distance 0
+     * - Prefix match: keyword starts with query
+     * - Fuzzy match: edit distance <= maxDistance (default 1 for short queries, 2 for longer)
+     * Results are ranked: exact > prefix > fuzzy (sorted by distance).
+     */
+    fun fuzzySearch(query: String, maxDistance: Int = -1, limit: Int = 20): List<String> {
+        val q = query.trim().lowercase()
+        if (q.length < 2) return defaultCandidates
+
+        if (!isLoaded) ensureLoadedInternal()
+        if (allEntries.isEmpty()) return emptyList()
+
+        val maxDist = if (maxDistance < 0) {
+            if (q.length <= 4) 1 else 2
+        } else maxDistance
+
+        data class ScoredEmoji(val emoji: String, val score: Int, val distance: Int)
+
+        val scored = ArrayList<ScoredEmoji>()
+        for (entry in allEntries) {
+            var bestScore = Int.MAX_VALUE
+            var bestDist = Int.MAX_VALUE
+            for (kw in entry.keywords) {
+                when {
+                    kw == q -> {
+                        bestScore = 0
+                        bestDist = 0
+                        break
+                    }
+                    kw.startsWith(q) || kw.split('_', ' ').any { it.startsWith(q) } -> {
+                        if (bestScore > 1) { bestScore = 1; bestDist = 0 }
+                    }
+                    kw.contains(q) -> {
+                        if (bestScore > 2) { bestScore = 2; bestDist = 0 }
+                    }
+                    else -> {
+                        val dist = editDistance(q, kw)
+                        val wordDist = kw.split('_', ' ').minOfOrNull { editDistance(q, it) } ?: Int.MAX_VALUE
+                        val minDist = minOf(dist, wordDist)
+                        if (minDist <= maxDist && bestScore > 3) {
+                            bestScore = 3
+                            bestDist = minDist
+                        }
+                    }
+                }
+            }
+            if (bestScore < Int.MAX_VALUE) {
+                scored.add(ScoredEmoji(entry.emoji, bestScore, bestDist))
+            }
+        }
+
+        // Sort: by score tier, then by distance, then alphabetically
+        scored.sortWith(compareBy<ScoredEmoji> { it.score }.thenBy { it.distance }.thenBy { it.emoji })
+
+        val seen = HashSet<String>()
+        val result = ArrayList<String>(minOf(limit, scored.size))
+        for (s in scored) {
+            if (seen.add(s.emoji)) {
+                result.add(s.emoji)
+                if (result.size >= limit) break
+            }
+        }
+        return result
+    }
+
+    /** Search within a specific category only. */
+    fun searchByCategory(query: String, category: EmojiCategory, limit: Int = 20): List<String> {
+        val all = fuzzySearch(query, limit = Int.MAX_VALUE)
+        return all.filter { emoji ->
+            val entry = allEntries.firstOrNull { it.emoji == emoji } ?: return@filter false
+            EmojiCategory.fromKeywords(entry.keywords) == category
+        }.take(limit)
+    }
+
+    /** Get all emojis in a category. */
+    fun getCategoryEmojis(category: EmojiCategory, limit: Int = 50): List<String> {
+        if (!isLoaded) ensureLoadedInternal()
+        return allEntries.filter { entry ->
+            EmojiCategory.fromKeywords(entry.keywords) == category
+        }.map { it.emoji }.take(limit)
+    }
+
     fun search(query: String): List<String> {
         val q = query.trim().lowercase()
         if (q.length < 2) return defaultCandidates
