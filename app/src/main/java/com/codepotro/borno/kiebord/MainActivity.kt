@@ -628,6 +628,12 @@ fun KiebordSettingsApp(
                             onUpdateEmojiSizeStep = { step ->
                                 scope.launch { preferencesRepo.updateEmojiSizeStep(step) }
                             },
+                            onUpdateSplitKeyboard = { enabled ->
+                                scope.launch { preferencesRepo.updateSplitKeyboard(enabled) }
+                            },
+                            onUpdateSplitGapStep = { step ->
+                                scope.launch { preferencesRepo.updateSplitGapStep(step) }
+                            },
                             onUpdateEmojiInSymbols = { enabled ->
                                 scope.launch { preferencesRepo.updateEmojiInSymbols(enabled) }
                             },

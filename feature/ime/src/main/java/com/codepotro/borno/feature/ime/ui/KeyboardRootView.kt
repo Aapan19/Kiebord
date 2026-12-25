@@ -282,6 +282,9 @@ fun KeyboardRootView(
     showEmojiInSymbols: Boolean = true,
     inlineSuggestionViews: List<android.view.View> = emptyList(),
     onEmojiRowToggle: ((Boolean) -> Unit)? = null,
+    defaultSplitKeyboard: Boolean = false,
+    splitGapStep: Int = 1,
+    onSplitKeyboardToggle: ((Boolean) -> Unit)? = null,
     onRecordRecentEmoji: ((String) -> Unit)? = null,
     defaultTraditionalMode: Boolean = false,
     onTraditionalModeToggle: ((Boolean) -> Unit)? = null,
@@ -415,7 +418,8 @@ fun KeyboardRootView(
         ToolbarAction.TRADITIONAL_MODE,
         ToolbarAction.UNDO,
         ToolbarAction.REDO,
-        ToolbarAction.EMOJI_ROW_TOGGLE
+        ToolbarAction.EMOJI_ROW_TOGGLE,
+        ToolbarAction.SPLIT_KEYBOARD
     )
     var pinnedTools by remember(initialPinnedTools) {
         val pinned = (initialPinnedTools ?: defaultPinned).filter { it != ToolbarAction.SHARE_BORNO }.distinct()
@@ -599,6 +603,7 @@ fun KeyboardRootView(
     var isSuggestionsExpanded by remember { mutableStateOf(false) }
     var showNumberRow by remember(defaultShowNumberRow) { mutableStateOf(defaultShowNumberRow) }
     var showEmojiRow by remember(defaultShowEmojiRow) { mutableStateOf(defaultShowEmojiRow) }
+    var splitKeyboard by remember(defaultSplitKeyboard) { mutableStateOf(defaultSplitKeyboard) }
     var showSecondaryKeys by remember(defaultShowSecondaryKeys) { mutableStateOf(defaultShowSecondaryKeys) }
     var showKeyPopups by remember(defaultShowKeyPopups) { mutableStateOf(defaultShowKeyPopups) }
     var traditionalMode by remember(defaultTraditionalMode) { mutableStateOf(defaultTraditionalMode) }
@@ -853,7 +858,12 @@ fun KeyboardRootView(
     val isMoreSymbolsLayout = displayLayout.isMoreSymbolsLayout()
     val baseAlphaLayout = if (isSymbolLayout) (if (isSlidingSymbolMode) layout else primaryAlphaLayout) else displayLayout
 
-    val (keyboardRows, coreRowStartIndex) = remember(displayLayout, baseAlphaLayout, showNumberRow, extraRowOverrides, isShiftActive, isBornoEasyKarMode, bornoEasyTypedCluster, showGlobeKey) {
+    // Split only where two thumbs are far apart: landscape or a wide screen, with the keyboard docked.
+    val isWideScreen = isLandscape || configuration.screenWidthDp >= 600
+    val isSplitActive = splitKeyboard && isWideScreen && !isFloating && oneHandedSide == "OFF" && !isNumberLayout
+    val splitGapDp = (configuration.screenWidthDp * when (splitGapStep) { 0 -> 0.10f; 2 -> 0.26f; else -> 0.18f }).dp
+
+    val (keyboardRows, coreRowStartIndex) = remember(displayLayout, baseAlphaLayout, showNumberRow, extraRowOverrides, isShiftActive, isBornoEasyKarMode, bornoEasyTypedCluster, showGlobeKey, isSplitActive) {
         val numberRow: List<KeyRow> = if (showNumberRow && !isNumberLayout && !isMoreSymbolsLayout) {
             val baseRow = displayLayout.numberRow
                 ?: (if (isSymbolLayout) baseAlphaLayout.numberRow else null)
@@ -903,7 +913,8 @@ fun KeyboardRootView(
         } else {
             allRows
         }
-        Pair(finalRows, numberRow.size + extraRowsToRender.size)
+        val shownRows = if (isSplitActive) finalRows.map(SplitKeyboard::splitSpace) else finalRows
+        Pair(shownRows, numberRow.size + extraRowsToRender.size)
     }
 
     val isQwertyBasedLayout = displayLayout.isQwertyBased()
@@ -1229,6 +1240,15 @@ fun KeyboardRootView(
                 showEmojiRow = !showEmojiRow
                 onEmojiRowToggle?.invoke(showEmojiRow)
             }
+            ToolbarAction.SPLIT_KEYBOARD -> {
+                splitKeyboard = !splitKeyboard
+                onSplitKeyboardToggle?.invoke(splitKeyboard)
+                // Nothing moves on a narrow or floating keyboard, so say why.
+                if (splitKeyboard && (!isWideScreen || isFloating || oneHandedSide != "OFF")) {
+                    val reason = if (!isWideScreen) "it shows in landscape" else "it shows on the docked, full-width keyboard"
+                    android.widget.Toast.makeText(context, "Split keyboard on: $reason", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             ToolbarAction.TRANSLATE -> {
                 isToolsDrawerOpen = false
                 isToolbarOptionsVisible = false
@@ -1242,6 +1262,7 @@ fun KeyboardRootView(
         when (action) {
             ToolbarAction.NUMBER_ROW_TOGGLE -> showNumberRow
             ToolbarAction.EMOJI_ROW_TOGGLE -> showEmojiRow
+            ToolbarAction.SPLIT_KEYBOARD -> splitKeyboard
             ToolbarAction.SECONDARY_KEYS_TOGGLE -> showSecondaryKeys
             ToolbarAction.KEY_POPUP_TOGGLE -> showKeyPopups
             ToolbarAction.TRADITIONAL_MODE -> traditionalMode
@@ -1849,6 +1870,7 @@ fun KeyboardRootView(
                             isTraditionalModeActive = traditionalMode,
                             isNumberPadActive = isNumberPadActive,
                             isEmojiRowActive = showEmojiRow,
+                            isSplitActive = splitKeyboard,
                             isCustomizeMode = isToolsDrawerOpen,
                             scaleFactor = scaleFactor,
                             onDraggingStateChange = { action, fingerPos ->
@@ -2297,7 +2319,11 @@ fun KeyboardRootView(
                         }
 
                         var charIdx = 0
+                        val splitAt = if (isSplitActive) SplitKeyboard.gapIndex(row) else -1
                         row.keys.forEachIndexed { keyIndex, key ->
+                            if (keyIndex == splitAt) {
+                                Spacer(modifier = Modifier.width(splitGapDp).fillMaxHeight())
+                            }
                             val effectiveKey = resolveEffectiveKey(
                                 key = key,
                                 displayLayout = displayLayout,

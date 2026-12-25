@@ -48,6 +48,8 @@ fun PreferencesScreen(
     onUpdateAnimations: (Boolean) -> Unit = {},
     onUpdateEmojiSizeStep: (Int) -> Unit = {},
     onUpdateEmojiInSymbols: (Boolean) -> Unit = {},
+    onUpdateSplitKeyboard: (Boolean) -> Unit = {},
+    onUpdateSplitGapStep: (Int) -> Unit = {},
     onUpdateVibrate: (Boolean) -> Unit,
     onUpdateVibrationType: (String) -> Unit = {},
     onUpdateVibrationStrength: (Int) -> Unit,
@@ -289,6 +291,31 @@ fun PreferencesScreen(
                     valueLabel = volumeLabel,
                     position = GroupPosition.BOTTOM,
                     onValueChange = { onUpdateSoundVolume(it.toInt()) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingsCategoryHeader(title = "Split Keyboard")
+
+        SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+            SettingsToggleItem(
+                title = "Split Keyboard",
+                subtitle = "Two halves for both thumbs, in landscape and on large screens",
+                checked = preferences.splitKeyboard,
+                position = if (preferences.splitKeyboard) GroupPosition.TOP else GroupPosition.ALONE,
+                onCheckedChange = onUpdateSplitKeyboard
+            )
+            if (preferences.splitKeyboard) {
+                SettingsSliderItem(
+                    title = "Middle gap",
+                    subtitle = "Space between the two halves",
+                    value = preferences.splitGapStep.toFloat(),
+                    valueRange = 0f..2f,
+                    steps = 1,
+                    valueLabel = listOf("Small", "Medium", "Large")[preferences.splitGapStep],
+                    position = GroupPosition.BOTTOM,
+                    onValueChange = { onUpdateSplitGapStep(it.roundToInt()) }
                 )
             }
         }
