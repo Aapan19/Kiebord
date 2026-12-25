@@ -254,6 +254,8 @@ fun KeyboardRootView(
     showEmojiKey: Boolean = false,
     defaultShowEmojiRow: Boolean = false,
     recentEmojis: List<String> = emptyList(),
+    emojiSizeScale: Float = 1f,
+    showEmojiInSymbols: Boolean = true,
     onEmojiRowToggle: ((Boolean) -> Unit)? = null,
     onRecordRecentEmoji: ((String) -> Unit)? = null,
     defaultTraditionalMode: Boolean = false,
@@ -1325,7 +1327,8 @@ fun KeyboardRootView(
                     emojiSearchQuery = ""
                 },
                 height = toolbarHeight + keyboardContentHeight,
-                showKeyBorders = showKeyBorders
+                showKeyBorders = showKeyBorders,
+                sizeScale = emojiSizeScale
             )
         } else {
             if (isEmojiSearchOpen) {
@@ -1364,6 +1367,7 @@ fun KeyboardRootView(
                     scaleFactor = scaleFactor,
                     colorScheme = colorScheme,
                     vibrationEnabled = vibrationEnabled,
+                    sizeScale = emojiSizeScale,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = topBarStartInset, end = topBarEndInset)
@@ -1637,6 +1641,24 @@ fun KeyboardRootView(
                                 }
                             }
                         }
+                        if (trailingBalanceWidth > 0.dp) {
+                            Spacer(modifier = Modifier.width(trailingBalanceWidth))
+                        }
+                    } else if (showEmojiInSymbols && isSymbolLayout && !isGesturing && !isToolbarOptionsVisible && !isToolsDrawerOpen) {
+                        // ?123 is open: the last used emoji take the toolbar's middle. The fixed buttons at both ends stay.
+                        com.codepotro.borno.feature.ime.ui.emoji.SymbolsEmojiStrip(
+                            recentEmojis = recentEmojis,
+                            onEmojiClick = { emoji ->
+                                onKeyTap(KeyDef(label = emoji, commitText = emoji, type = KeyType.CHARACTER))
+                                onRecordRecentEmoji?.invoke(emoji)
+                            },
+                            scaleFactor = scaleFactor,
+                            sizeScale = emojiSizeScale,
+                            vibrationEnabled = vibrationEnabled,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        )
                         if (trailingBalanceWidth > 0.dp) {
                             Spacer(modifier = Modifier.width(trailingBalanceWidth))
                         }
