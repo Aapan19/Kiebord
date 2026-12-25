@@ -3,7 +3,7 @@
 
 > See [FORK.md](FORK.md) for fork-specific changes, attribution chain, and backport candidates.
 <p align="center">
-<img width="128" height="128" alt="Kiebord" src="https://github.com/user-attachments/assets/346d3099-7f42-462a-931c-959a216ebccc" />
+<img width="128" height="128" alt="NBoard Plus" src="docs/brand/mark.svg" />
 </p>
 
 

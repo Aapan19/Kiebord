@@ -28,6 +28,10 @@ See `CLA.md` and `LICENSE` for details.
 - `applicationId`: `io.github.ilimon.nboard` (was `com.codepotro.borno.kiebord.plus`)
 - App name: "NBoard Plus" (was "KieBoard+")
 - Version: 1.0.0 (versionCode 1)
+- Visual identity: NBoard Plus brand pack in `docs/brand/` (SVGs, palette,
+  brand sheet). Android resources use vector drawables
+  (`ic_launcher_foreground/background/monochrome`) + raster PNGs per density.
+  Source: `app/src/main/res/`
 
 ### Features added/fixed in this fork
 - **Cursor-aware suggestions**: Suggestions rank against the word before
@@ -53,6 +57,7 @@ See `CLA.md` and `LICENSE` for details.
 
 ### Fork-only changes (should not go upstream)
 - Rebranding (applicationId, app name, version)
+- NBoard Plus visual identity (`docs/brand/`, launcher icons, in-app assets)
 - Release signing configuration
 - CHANGELOG.md for v1.0.0
 
