@@ -11,21 +11,6 @@ pub mod translit;
 use translit::swadhin_phonetic::SwadhinPhonetic;
 
 #[no_mangle]
-pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_transliterateBorno(
-    mut env: JNIEnv,
-    _class: JClass,
-    input: JString,
-) -> jstring {
-    let input_str: String = match env.get_string(&input) {
-        Ok(s) => s.into(),
-        Err(_) => return env.new_string("").unwrap().into_raw(),
-    };
-
-    let result = SwadhinPhonetic::convert(&input_str);
-    env.new_string(result).unwrap().into_raw()
-}
-
-#[no_mangle]
 pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_getSuggestions(
     mut env: JNIEnv,
     _class: JClass,
@@ -450,13 +435,5 @@ pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_isWord(
     } else {
         0
     }
-}
-
-#[no_mangle]
-pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_ping(
-    _env: JNIEnv,
-    _class: JClass,
-) -> jboolean {
-    1
 }
 

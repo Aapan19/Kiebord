@@ -17,9 +17,6 @@ object NativeEngine {
 
     fun isAvailable(): Boolean = isLoaded
 
-    @JvmStatic
-    external fun ping(): Boolean
-
     data class DictionaryMetadata(
         val name: String,
         val author: String,
@@ -34,9 +31,6 @@ object NativeEngine {
 
     @JvmStatic
     external fun getDictionaryMetadata(langOrPath: String): String
-
-    @JvmStatic
-    external fun transliterateBorno(input: String): String
 
     @JvmStatic
     external fun transliterate(layoutId: String, input: String): String
