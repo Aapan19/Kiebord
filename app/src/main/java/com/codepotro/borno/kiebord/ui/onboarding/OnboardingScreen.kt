@@ -278,8 +278,8 @@ private fun WelcomeStep(
 
         // App Icon
         Image(
-            painter = painterResource(id = R.drawable.ic_launcher),
-            contentDescription = "KieBoard+ Logo",
+            painter = painterResource(id = R.mipmap.ic_launcher),
+            contentDescription = "NBoard Plus Logo",
             modifier = Modifier
                 .size(108.dp)
                 .clip(RoundedCornerShape(26.dp))
@@ -354,7 +354,7 @@ private fun EnableStep(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Enable KieBoard+",
+            text = "Enable NBoard Plus",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = colors.textPrimary
@@ -363,7 +363,7 @@ private fun EnableStep(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "Turn on KieBoard+ in your device's language and input settings to activate keyboard services.",
+            text = "Turn on NBoard Plus in your device's language and input settings to activate keyboard services.",
             fontSize = 13.sp,
             lineHeight = 18.sp,
             color = colors.textSecondary
@@ -386,7 +386,7 @@ private fun EnableStep(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "1. Tap 'Enable in Settings' below\n2. Find 'KieBoard+' in the keyboard list\n3. Toggle the switch to ON\n4. Return to this screen to continue",
+                    text = "1. Tap 'Enable in Settings' below\n2. Find 'NBoard Plus' in the keyboard list\n3. Toggle the switch to ON\n4. Return to this screen to continue",
                     fontSize = 13.sp,
                     lineHeight = 22.sp,
                     color = colors.textSecondary
@@ -399,7 +399,7 @@ private fun EnableStep(
         // Morph Action Button
         MorphActionButton(
             text = "Enable in Settings",
-            successText = "KieBoard+ Enabled!",
+            successText = "NBoard Plus Enabled!",
             icon = Icons.Outlined.Settings,
             isCompleted = isImeEnabled,
             onClick = onOpenSettings,
@@ -439,7 +439,7 @@ private fun SelectStep(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Select KieBoard+",
+            text = "Select NBoard Plus",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = colors.textPrimary
@@ -448,7 +448,7 @@ private fun SelectStep(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "Choose KieBoard+ as your active input method so you can type in all your favorite apps.",
+            text = "Choose NBoard Plus as your active input method so you can type in all your favorite apps.",
             fontSize = 13.sp,
             lineHeight = 18.sp,
             color = colors.textSecondary
@@ -470,7 +470,7 @@ private fun SelectStep(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
-                    text = "1. Tap 'Switch Input Method' below\n2. Select 'KieBoard+' from the list\n",
+                    text = "1. Tap 'Switch Input Method' below\n2. Select 'NBoard Plus' from the list\n",
                     fontSize = 13.sp,
                     lineHeight = 22.sp,
                     color = colors.textSecondary
@@ -483,7 +483,7 @@ private fun SelectStep(
         // Morph Action Button
         MorphActionButton(
             text = "Switch Input Method",
-            successText = "KieBoard+ Selected!",
+            successText = "NBoard Plus Selected!",
             icon = Icons.Outlined.SwapHoriz,
             isCompleted = isImeSelected,
             onClick = onSwitchIme,

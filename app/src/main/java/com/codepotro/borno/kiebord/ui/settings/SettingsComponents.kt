@@ -164,7 +164,7 @@ fun SettingsUnifiedTopBar(
 ) {
     val colors = LocalSettingsColors.current
     val title = when (screen) {
-        is SettingsScreen.Main -> "KieBoard+"
+        is SettingsScreen.Main -> "NBoard Plus"
         is SettingsScreen.AppearanceThemes -> "Appearance & Themes"
         is SettingsScreen.ThemeDesigner -> "Theme Studio"
         is SettingsScreen.KeyboardLayouts -> "Keyboard Layouts"
@@ -179,7 +179,7 @@ fun SettingsUnifiedTopBar(
         is SettingsScreen.Api -> "API"
         is SettingsScreen.VoiceTyping -> "Voice Typing"
         is SettingsScreen.BackupRestore -> "Backup & Restore"
-        is SettingsScreen.About -> "About KieBoard+"
+        is SettingsScreen.About -> "About NBoard Plus"
         is SettingsScreen.Onboarding -> "Setup Wizard"
     }
 
@@ -218,8 +218,8 @@ fun SettingsUnifiedTopBar(
         ) { mainState ->
             if (mainState) {
                 Image(
-                    painter = painterResource(R.drawable.ic_launcher),
-                    contentDescription = "KieBoard+ Logo",
+                    painter = painterResource(R.mipmap.ic_launcher),
+                    contentDescription = "NBoard Plus Logo",
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
@@ -250,7 +250,7 @@ fun SettingsUnifiedTopBar(
             Column {
                 if (isMain) {
                     MorphGreetingText(
-                        words = listOf("KieBoard+"),
+                        words = listOf("NBoard Plus"),
                         textColor = colors.textPrimary,
                         fontSize = 28.sp,
                         height = 36.dp,
@@ -414,17 +414,9 @@ private fun SettingsItemIcon(
 ) {
     if (icon == null && iconResId == null) return
 
-    val isAppIcon = iconResId == R.drawable.ic_launcher || iconResId == R.drawable.ic_launcher_foreground
+    val isAppIcon = iconResId == R.mipmap.ic_launcher || iconResId == R.drawable.ic_about_brand || iconResId == R.drawable.ic_settings_brand
 
-    if (iconResId == R.drawable.ic_borno_icon) {
-        Image(
-            painter = painterResource(iconResId),
-            contentDescription = null,
-            modifier = Modifier
-                .size(size)
-                .clip(RoundedCornerShape(50.dp))
-        )
-    } else if (isAppIcon) {
+    if (isAppIcon) {
         Image(
             painter = painterResource(iconResId!!),
             contentDescription = null,

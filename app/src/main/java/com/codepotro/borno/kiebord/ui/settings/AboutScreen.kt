@@ -464,15 +464,15 @@ fun AboutScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
-                contentDescription = "KieBoard+ Logo",
+                painter = painterResource(R.drawable.ic_about_brand),
+                contentDescription = "NBoard Plus Logo",
                 modifier = Modifier.size(84.dp)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "KieBoard+",
+                text = "NBoard Plus",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary
@@ -489,7 +489,7 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(14.dp))
 
             Text(
-                text = "KieBoard+ is a FREE, Open Source IME for Android",
+                text = "NBoard Plus is a FREE, Open Source IME for Android",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.textSecondary,

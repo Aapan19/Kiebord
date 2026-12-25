@@ -296,7 +296,7 @@ fun BackupRestoreScreen(
             }
             withContext(Dispatchers.Main) {
                 if (backup == null) {
-                    pendingError = "This is not a KieBoard+ learned words backup file."
+                    pendingError = "This is not a NBoard Plus learned words backup file."
                 } else {
                     Toast.makeText(context, "Restored ${backup.itemCount} learned words", Toast.LENGTH_SHORT).show()
                 }

@@ -8,6 +8,27 @@ dynamic JSON layouts, .bornolang language packs. License GPL-3.0.
 (Aapan19/Kiebord), fork of original Kiebord (JayedAhsan/Kiebord).
 See FORK.md for full attribution chain.
 
+## Branding assets
+- **Source SVGs & brand docs:** `docs/brand/` (mark.svg, wordmark.svg,
+  lockups, brand-sheet.svg, palette.svg/png, adaptive icon sources, art sources)
+- **Android launcher icons:** `app/src/main/res/`
+  - Adaptive: `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml`
+    referencing `drawable/ic_launcher_foreground.xml`,
+    `ic_launcher_background.xml`, `ic_launcher_monochrome.xml`
+  - Legacy PNGs: `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png`
+    (+ `_round.png` variants)
+- **In-app branding:** `drawable-xxxhdpi/ic_about_brand.png` (240px),
+  `ic_settings_brand.png` (96px), with `-night` variants
+- **Notification icon:** `drawable-xxxhdpi/ic_stat_nboard.png` (96px,
+  white-on-transparent)
+- **IME subtype icon:** `feature/ime/src/main/res/drawable/ic_kiebord_top.xml`
+  (vector, ন mark)
+- **Store assets:** `store/` (icon-512.png, feature-graphic.png, release-banner.png)
+- **Social preview:** `.github/social-preview.png` (1280x640)
+- **Palette:** ink-navy `#0F1A24`, paper `#F6F1E7`, coral `#F2603B`, emerald `#0E8A6E`
+- **Safe zone:** foreground content fits 66dp circle on 108dp canvas (verified
+  in brand README: farthest point 30.97dp from center, limit 33dp)
+
 ## Build & test — VERIFIED COMMANDS
 - Debug APK: `./gradlew assembleDebug`
 - Unit tests: `./gradlew testDebugUnitTest`
