@@ -60,6 +60,7 @@ import com.codepotro.borno.feature.ime.hardware.HardwareKeyEventProcessor
 import com.codepotro.borno.feature.ime.hardware.HardwareKeyboardDetector
 import com.codepotro.borno.feature.ime.ui.hardware.HardwareKeyboardBar
 import com.codepotro.borno.feature.ime.lifecycle.KeyboardViewLifecycleOwner
+import com.codepotro.borno.feature.ime.translit.VowelContinuation
 import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
 import com.codepotro.borno.feature.ime.translit.SwadhinTransliterationManager
 import com.codepotro.borno.feature.ime.translit.MultilingualState
@@ -4326,21 +4327,24 @@ class KiebordService : InputMethodService() {
             userDictionaryRepo.recordWord(candidateText, prevWord)
         }
         val translitMgr = getTransliterationManager()
-        if (isMultilingualActive() && translitMgr.isComposing) {
+        val continuing = isContinuingWord(translitMgr)
+        if (isMultilingualActive() && translitMgr.isComposing && !continuing) {
             multilingualState.onSuggestionPicked(candidateText, candidate.isEnglishCandidate)
         }
         if (canLearnFromCurrentEditor() &&
             !candidate.isEnglishCandidate &&
             preferencesState.swadhinRememberSuggestionChoice &&
             choiceRepoForActiveLayout() != null &&
-            translitMgr.isComposing
+            translitMgr.isComposing && !continuing
         ) {
             val raw = translitMgr.currentRawInput.trim()
             if (raw.length > SwadhinSuggestionChoiceRepository.MIN_RAW_LENGTH && candidateText.isNotEmpty() && candidateText != raw) {
                 choiceRepoForActiveLayout()?.recordChoice(raw, candidateText)
             }
         }
-        if (translitMgr.isComposing) {
+        if (continuing) {
+            replaceContinuedWord(ic, translitMgr, textToCommit)
+        } else if (translitMgr.isComposing) {
             if (prefAutoSpaceEnabled) {
                 translitMgr.commitCustom(textToCommit)
             } else {
@@ -4667,6 +4671,40 @@ class KiebordService : InputMethodService() {
     }
 
     /** Suggestions for Avro and the original বর্ণ ফোনেটিক. Same behaviour as the upstream project (JayedAhsan/Kiebord). */
+    private fun continuedWord(): String =
+        VowelContinuation.wordBeforeCursor(currentInputConnection?.getTextBeforeCursor(64, 0))
+
+    /** The word as it stands now, then known words that start with it. */
+    private fun buildContinuedWordSuggestions(): List<SuggestionCandidate> {
+        val word = continuedWord()
+        if (word.isEmpty()) return emptyList()
+        val words = LinkedHashSet<String>()
+        words.add(word)
+        for (entry in personalDictionaryRepo.getPrefixMatches(word, "bn", 3)) words.add(entry.word)
+        if (preferencesState.learnedWordsEnabled) {
+            words.addAll(userDictionaryRepo.getCompletions(word, 5) { !containsLatinText(it) })
+        }
+        words.addAll(NativeEngine.querySuggestions(word, "bn_exact", 12).filter { !containsLatinText(it) })
+        return filterAndMarkCandidates(
+            words.take(12).mapIndexed { i, w -> SuggestionCandidate(text = w, isPrimary = i == 0) }
+        )
+    }
+
+    /** A tapped suggestion replaces the whole word, not only the letters being composed. */
+    private fun replaceContinuedWord(ic: InputConnection, manager: TransliterationManager, text: String) {
+        val composed = manager.currentTransliteration
+        val word = continuedWord()
+        val stemLength = if (word.endsWith(composed)) word.length - composed.length else 0
+        ic.beginBatchEdit()
+        try {
+            manager.commitCustom("")
+            if (stemLength > 0) ic.deleteSurroundingText(stemLength, 0)
+            ic.commitText(text, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
+    }
+
     private fun buildOriginalPhoneticSuggestions(raw: String, translit: String): List<SuggestionCandidate> {
         val isPhonetic = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO_PHONETIC
         val primaryWord = if (translit.isNotEmpty() && !containsLatinText(translit)) translit else ""
@@ -4789,9 +4827,9 @@ class KiebordService : InputMethodService() {
             nextWordManualShiftActive = false
             val translitMgr = getTransliterationManager()
             if (translitMgr.isComposing) {
-                // Only the end of a word is being composed, so whole-word suggestions would be wrong.
+                // Only the end of a word is being composed, so suggest for the whole word instead.
                 if (isContinuingWord(translitMgr)) {
-                    activeSuggestions = emptyList()
+                    activeSuggestions = buildContinuedWordSuggestions()
                     return
                 }
                 val raw = translitMgr.currentRawInput

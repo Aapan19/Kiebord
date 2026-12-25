@@ -14,6 +14,15 @@ internal object VowelContinuation {
         return key.length == 1 && key[0] in VOWEL_KEYS && isConsonant(previous)
     }
 
+    /**
+     * The whole Bengali word that ends at the cursor: the part already in the text plus the letters
+     * being composed. Punctuation such as । ends a word.
+     */
+    fun wordBeforeCursor(textBefore: CharSequence?): String =
+        textBefore?.toString().orEmpty().takeLastWhile {
+            it in '\u0980'..'\u09FF' || it == '\u200C' || it == '\u200D'
+        }
+
     private fun isConsonant(c: Char): Boolean =
         c in '\u0995'..'\u09B9' || c == '\u09BC' || c == '\u09DC' || c == '\u09DD' || c == '\u09DF'
 
