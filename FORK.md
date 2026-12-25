@@ -19,8 +19,20 @@ Jayed Ahsan Saad / Codepotro
               └── ilimon/NBoard ("NBoard Plus")
 ```
 
-All original attribution, license (GPL-3.0), and CLA terms are preserved.
-See `CLA.md` and `LICENSE` for details.
+All original attribution, license (GPL-3.0), and CLA terms are preserved
+for upstream reference. See `CLA.md` and `LICENSE` for details.
+
+## Contributions
+
+GPL-3.0 governs contributions to this fork. No CLA is required.
+The upstream CLA workflow (`.github/workflows/cla.yml`) is disabled
+(`cla.yml.disabled`) as it references the upstream Codepotro CLA.
+
+## De-brand sweep
+
+De-brand sweep completed: promo/support/donation links removed, functional
+URLs repointed to `ilimon/NBoard`, upstream CLA workflow disabled.
+Branding assets live in `docs/brand/`.
 
 ## What this fork changes vs upstream
 
@@ -67,5 +79,6 @@ See [README.md](README.md) for build instructions.
 
 ## License
 
-GPL-3.0. See [LICENSE](LICENSE). Original CLA terms in [CLA.md](CLA.md)
-remain in effect for upstream contributions.
+GPL-3.0. See [LICENSE](LICENSE). The upstream CLA in [CLA.md](CLA.md)
+applies only to contributions to the original upstream project; it does
+not govern this fork.

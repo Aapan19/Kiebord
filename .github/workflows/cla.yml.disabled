@@ -1,3 +1,5 @@
+# Disabled: references upstream CLA (Codepotro), not applicable to this
+# GPL-3.0 fork. GPL-3.0 governs contributions here. No CLA required.
 name: "Contributor License Agreement (CLA)"
 
 on:
