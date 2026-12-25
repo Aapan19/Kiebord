@@ -54,6 +54,11 @@ data class KiebordPreferences(
     val volumeKeyGesturesEnabled: Boolean = false,
     val volumeKeyGestureAction: String = VOLUME_ACTION_MOVE_CURSOR,
 
+    // Quick-action customization: maps action key to replacement action key.
+    // Value null means the action is disabled. Absent key means default behavior.
+    // Known action keys: "emoji", "undo", "redo", "settings", "one_handed".
+    val quickActionOverrides: Map<String, String?> = emptyMap(),
+
     // Keyboard Layouts
     val primaryLayoutId: String = LAYOUT_EN_QWERTY,
     val enabledLayoutIds: Set<String> = linkedSetOf(

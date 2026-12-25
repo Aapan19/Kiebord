@@ -400,6 +400,16 @@ class KiebordPreferencesRepository private constructor(
                     }
                     overrides
                 },
+                quickActionOverrides = run {
+                    val overrides = mutableMapOf<String, String?>()
+                    for ((key, value) in prefs.asMap()) {
+                        if (key.name.startsWith("pref_quick_action_") && value is String) {
+                            val actionId = key.name.removePrefix("pref_quick_action_")
+                            overrides[actionId] = if (value == "__disabled__") null else value
+                        }
+                    }
+                    overrides
+                },
                 hardwareKeyboardEnabled = prefs[PreferencesKeys.HARDWARE_KEYBOARD_ENABLED] ?: false,
                 hardwareShowToolbar = prefs[PreferencesKeys.HARDWARE_SHOW_TOOLBAR] ?: true,
                 hardwareShowOnScreenKeyboard = prefs[PreferencesKeys.HARDWARE_SHOW_ON_SCREEN_KEYBOARD] ?: false,
@@ -882,6 +892,16 @@ class KiebordPreferencesRepository private constructor(
     suspend fun setLayoutExtraRowEnabled(layoutId: String, rowId: String, enabled: Boolean) {
         val key = booleanPreferencesKey("pref_extra_row_${layoutId}_${rowId}")
         context.kiebordDataStore.edit { it[key] = enabled }
+    }
+
+    suspend fun setQuickActionOverride(actionId: String, replacement: String?) {
+        val key = stringPreferencesKey("pref_quick_action_$actionId")
+        context.kiebordDataStore.edit { it[key] = replacement ?: "__disabled__" }
+    }
+
+    suspend fun clearQuickActionOverride(actionId: String) {
+        val key = stringPreferencesKey("pref_quick_action_$actionId")
+        context.kiebordDataStore.edit { prefs -> prefs.remove(key) }
     }
 
     // Physical / Hardware Keyboard mutators

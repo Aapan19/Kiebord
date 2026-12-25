@@ -1,6 +1,8 @@
 package com.codepotro.borno.data.prefs
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KiebordPreferencesTest {
@@ -231,5 +233,32 @@ class KiebordPreferencesTest {
 
         val instant = prefs.copy(learnedWordsMinOccurrences = 1)
         assertEquals(1, instant.learnedWordsMinOccurrences)
+    }
+
+    @Test
+    fun testQuickActionOverridesDefaultAndMutation() {
+        val prefs = KiebordPreferences()
+        assertTrue(prefs.quickActionOverrides.isEmpty())
+
+        // Disable an action (null value)
+        val disabled = prefs.copy(quickActionOverrides = mapOf("emoji" to null))
+        assertEquals(1, disabled.quickActionOverrides.size)
+        assertTrue(disabled.quickActionOverrides.containsKey("emoji"))
+        assertNull(disabled.quickActionOverrides["emoji"])
+
+        // Remap an action (string value)
+        val remapped = prefs.copy(quickActionOverrides = mapOf("z" to "undo"))
+        assertEquals("undo", remapped.quickActionOverrides["z"])
+
+        // Multiple overrides
+        val multi = prefs.copy(quickActionOverrides = mapOf(
+            "emoji" to null,
+            "z" to "undo",
+            "settings" to "one_handed"
+        ))
+        assertEquals(3, multi.quickActionOverrides.size)
+        assertNull(multi.quickActionOverrides["emoji"])
+        assertEquals("undo", multi.quickActionOverrides["z"])
+        assertEquals("one_handed", multi.quickActionOverrides["settings"])
     }
 }
