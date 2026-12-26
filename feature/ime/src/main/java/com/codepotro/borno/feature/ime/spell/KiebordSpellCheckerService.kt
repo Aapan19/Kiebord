@@ -9,6 +9,7 @@ import com.codepotro.borno.data.dictionary.UserDictionaryRepository
 import com.codepotro.borno.feature.ime.NativeEngine
 import com.codepotro.borno.feature.ime.translit.SwadhinLexicon
 import java.util.Optional
+import kotlinx.coroutines.runBlocking
 
 /**
  * Android system spell checker for Bangla and English. Works fully offline with the keyboard's
@@ -34,7 +35,9 @@ class KiebordSpellCheckerService : SpellCheckerService() {
             val userWords = HashSet<String>()
             PersonalDictionaryRepository.getInstance(context).getAllEntries()
                 .forEach { userWords.add(SpellRules.normalize(it.word)) }
-            UserDictionaryRepository.getInstance(context).getAllLearnedWords(Int.MAX_VALUE)
+            val learned = UserDictionaryRepository.getInstance(context)
+            runBlocking { learned.awaitLoaded() }
+            learned.getAllLearnedWords(Int.MAX_VALUE)
                 .forEach { userWords.add(SpellRules.normalize(it)) }
 
             rules = SpellRules(
