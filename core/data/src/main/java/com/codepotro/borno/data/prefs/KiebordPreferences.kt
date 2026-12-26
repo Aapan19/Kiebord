@@ -21,10 +21,6 @@ data class KiebordPreferences(
     val showEmojiKey: Boolean = false,
     val showEmojiRow: Boolean = false,
     val recentEmojis: List<String> = emptyList(),
-    /** Two halves with a gap, on wide screens only. */
-    val splitKeyboard: Boolean = false,
-    /** 0 = small gap, 1 = medium, 2 = large. */
-    val splitGapStep: Int = 1,
 
     // Preferences & Haptics
     val vibrateOnKeypress: Boolean = true,
@@ -85,7 +81,7 @@ data class KiebordPreferences(
 
     // Toolbar rearrangement persistence
     val pinnedTools: List<String> = listOf("EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS"),
-    val drawerTools: List<String> = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "SPLIT_KEYBOARD"),
+    val drawerTools: List<String> = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE"),
 
     // Voice Typing
     val voiceTypingEnabled: Boolean = true,
@@ -108,6 +104,10 @@ data class KiebordPreferences(
     val hardwareDoubleSpacePeriod: Boolean = true,
 
     // Onboarding / Setup status
+    /** Two halves with a gap, on wide screens only. */
+    val splitKeyboard: Boolean = false,
+    /** 0 = small gap, 1 = medium, 2 = large. */
+    val splitGapStep: Int = 1,
     val setupCompleted: Boolean = false
 ) {
     fun isExtraRowEnabled(layoutId: String, rowId: String, default: Boolean = true): Boolean {

@@ -975,15 +975,15 @@ class KiebordService : InputMethodService() {
                     onKeyPopupsToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowKeyPopups(enabled) }
                     },
-                    showGlobeKey = preferencesState.showGlobeKey,
-                    showEmojiKey = preferencesState.showEmojiKey,
-                    defaultShowEmojiRow = preferencesState.showEmojiRow,
-                    recentEmojis = preferencesState.recentEmojis,
                     defaultSplitKeyboard = preferencesState.splitKeyboard,
                     splitGapStep = preferencesState.splitGapStep,
                     onSplitKeyboardToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateSplitKeyboard(enabled) }
                     },
+                    showGlobeKey = preferencesState.showGlobeKey,
+                    showEmojiKey = preferencesState.showEmojiKey,
+                    defaultShowEmojiRow = preferencesState.showEmojiRow,
+                    recentEmojis = preferencesState.recentEmojis,
                     onEmojiRowToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowEmojiRow(enabled) }
                     },

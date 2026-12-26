@@ -44,8 +44,6 @@ import kotlin.math.roundToInt
 @Composable
 fun PreferencesScreen(
     preferences: KiebordPreferences,
-    onUpdateSplitKeyboard: (Boolean) -> Unit = {},
-    onUpdateSplitGapStep: (Int) -> Unit = {},
     onUpdateVibrate: (Boolean) -> Unit,
     onUpdateVibrationType: (String) -> Unit = {},
     onUpdateVibrationStrength: (Int) -> Unit,
@@ -71,6 +69,8 @@ fun PreferencesScreen(
     onUpdateHardwareEnglishCompose: (Boolean) -> Unit = {},
     onUpdateHardwareCandidateSelection: (Boolean) -> Unit = {},
     onUpdateHardwareDoubleSpacePeriod: (Boolean) -> Unit = {},
+    onUpdateSplitKeyboard: (Boolean) -> Unit = {},
+    onUpdateSplitGapStep: (Int) -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     val scrollState = rememberScrollState()

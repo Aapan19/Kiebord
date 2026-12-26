@@ -255,9 +255,6 @@ fun KeyboardRootView(
     defaultShowEmojiRow: Boolean = false,
     recentEmojis: List<String> = emptyList(),
     onEmojiRowToggle: ((Boolean) -> Unit)? = null,
-    defaultSplitKeyboard: Boolean = false,
-    splitGapStep: Int = 1,
-    onSplitKeyboardToggle: ((Boolean) -> Unit)? = null,
     onRecordRecentEmoji: ((String) -> Unit)? = null,
     defaultTraditionalMode: Boolean = false,
     onTraditionalModeToggle: ((Boolean) -> Unit)? = null,
@@ -270,6 +267,9 @@ fun KeyboardRootView(
     selectiveDeleteEnabled: Boolean = true,
     spacebarSwipeMode: String = KiebordPreferences.SPACEBAR_MODE_SWIPE_LAYOUT_HOLD_CURSOR,
     onFastDelete: () -> Unit = {},
+    defaultSplitKeyboard: Boolean = false,
+    splitGapStep: Int = 1,
+    onSplitKeyboardToggle: ((Boolean) -> Unit)? = null,
     navBarBottomInset: Dp = 0.dp,
     applySystemInsets: Boolean = true,
     isInteractive: Boolean = true,
@@ -1088,6 +1088,15 @@ fun KeyboardRootView(
                     isResizerOpen = !isResizerOpen
                 }
             }
+            ToolbarAction.SPLIT_KEYBOARD -> {
+                splitKeyboard = !splitKeyboard
+                onSplitKeyboardToggle?.invoke(splitKeyboard)
+                // Nothing moves on a narrow or floating keyboard, so say why.
+                if (splitKeyboard && (!isWideScreen || isFloating || oneHandedSide != "OFF")) {
+                    val reason = if (!isWideScreen) "it shows in landscape" else "it shows on the docked, full-width keyboard"
+                    android.widget.Toast.makeText(context, "Split keyboard on: $reason", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
             ToolbarAction.NUMBER_ROW_TOGGLE -> {
                 showNumberRow = !showNumberRow
                 onNumberRowToggle?.invoke(showNumberRow)
@@ -1194,15 +1203,6 @@ fun KeyboardRootView(
             ToolbarAction.EMOJI_ROW_TOGGLE -> {
                 showEmojiRow = !showEmojiRow
                 onEmojiRowToggle?.invoke(showEmojiRow)
-            }
-            ToolbarAction.SPLIT_KEYBOARD -> {
-                splitKeyboard = !splitKeyboard
-                onSplitKeyboardToggle?.invoke(splitKeyboard)
-                // Nothing moves on a narrow or floating keyboard, so say why.
-                if (splitKeyboard && (!isWideScreen || isFloating || oneHandedSide != "OFF")) {
-                    val reason = if (!isWideScreen) "it shows in landscape" else "it shows on the docked, full-width keyboard"
-                    android.widget.Toast.makeText(context, "Split keyboard on: $reason", android.widget.Toast.LENGTH_SHORT).show()
-                }
             }
             ToolbarAction.SHARE_BORNO -> Unit
         }
