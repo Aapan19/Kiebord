@@ -946,6 +946,7 @@ class KiebordService : InputMethodService() {
                     lastDeletedBatch = lastDeletedBatchState,
                     onGestureCommit = ::handleGestureCommit,
                     onGestureLivePredict = ::predictLiveGestureCandidate,
+                    inlineSuggestionViews = inlineSuggestionViews,
                     gestureTypingEnabled = preferencesState.gestureTypingEnabled && activeLayout.isQwertyBased(),
                     showGestureTrail = preferencesState.showGestureTrail,
                     longPressDelayMs = preferencesState.longPressDelayMs.toLong(),
@@ -982,7 +983,6 @@ class KiebordService : InputMethodService() {
                     showEmojiKey = preferencesState.showEmojiKey,
                     defaultShowEmojiRow = preferencesState.showEmojiRow,
                     recentEmojis = preferencesState.recentEmojis,
-                    inlineSuggestionViews = inlineSuggestionViews,
                     onEmojiRowToggle = { enabled ->
                         serviceScope.launch { preferencesRepo.updateShowEmojiRow(enabled) }
                     },
