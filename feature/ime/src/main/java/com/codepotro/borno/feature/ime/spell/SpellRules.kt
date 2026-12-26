@@ -110,6 +110,22 @@ class SpellRules(
     }
 
     companion object {
+        private val WORD = Regex("""[^\s.,!?;:।॥"()\[\]{}<>…“”/|\\=+*_~\-–—]+""")
+
+        /**
+         * Places of the words in a sentence. The spell checker splits sentences itself, because
+         * Android's own splitting left some Bangla words unchecked on a phone.
+         */
+        fun wordRanges(text: String): List<IntRange> = WORD.findAll(text).mapNotNull { match ->
+            var start = match.range.first
+            var end = match.range.last
+            while (start <= end && text[start] in QUOTES) start++
+            while (end >= start && text[end] in QUOTES) end--
+            if (start <= end) start..end else null
+        }.toList()
+
+        private const val QUOTES = "'‘’"
+
         fun isBanglaChar(c: Char): Boolean = c in '\u0980'..'\u09FF' || c == '\u200C' || c == '\u200D'
 
         /** One spelling for letters that Unicode can encode in two ways. */

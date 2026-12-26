@@ -2,6 +2,7 @@ package com.codepotro.borno.feature.ime.spell
 
 import android.service.textservice.SpellCheckerService
 import android.util.LruCache
+import android.view.textservice.SentenceSuggestionsInfo
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import java.util.Optional
@@ -22,6 +23,25 @@ class KiebordSpellCheckerService : SpellCheckerService() {
         override fun onCreate() {
             rules = SpellRulesLoader.load(applicationContext)
         }
+
+        override fun onGetSentenceSuggestionsMultiple(
+            textInfos: Array<out TextInfo>?,
+            suggestionsLimit: Int
+        ): Array<SentenceSuggestionsInfo> = textInfos.orEmpty().map { sentence ->
+            val text = sentence.text.orEmpty()
+            val ranges = SpellRules.wordRanges(text)
+            val answers = ranges.map { range ->
+                onGetSuggestions(TextInfo(text.substring(range)), suggestionsLimit).apply {
+                    // The app matches answers to its request by these two numbers.
+                    setCookieAndSequence(sentence.cookie, sentence.sequence)
+                }
+            }
+            SentenceSuggestionsInfo(
+                answers.toTypedArray(),
+                IntArray(ranges.size) { ranges[it].first },
+                IntArray(ranges.size) { ranges[it].last - ranges[it].first + 1 }
+            )
+        }.toTypedArray()
 
         override fun onGetSuggestions(textInfo: TextInfo?, suggestionsLimit: Int): SuggestionsInfo {
             val word = textInfo?.text?.toString().orEmpty()

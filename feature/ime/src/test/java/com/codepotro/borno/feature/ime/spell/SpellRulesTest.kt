@@ -81,6 +81,15 @@ class SpellRulesTest {
     }
 
     @Test
+    fun sentencesAreSplitIntoWholeWords() {
+        val text = "ব্যাথা পাখী, ডেখা। 'don't' (কলশি)-মিনিয়ে\nশুন্য"
+        assertEquals(
+            listOf("ব্যাথা", "পাখী", "ডেখা", "don't", "কলশি", "মিনিয়ে", "শুন্য"),
+            SpellRules.wordRanges(text).map { text.substring(it) }
+        )
+    }
+
+    @Test
     fun swappedLettersCountAsOneEdit() {
         assertEquals(1, SpellRules.editDistance("teh", "the"))
     }
