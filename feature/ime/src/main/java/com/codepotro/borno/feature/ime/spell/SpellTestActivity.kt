@@ -93,7 +93,8 @@ class SpellTestActivity : Activity(), SpellCheckerSession.SpellCheckerSessionLis
         val state = StringBuilder("২. Android-এর অবস্থা:\n")
         state.append("ডিভাইস: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n")
         state.append("বাছাই করা চেকার: ")
-        state.append(Settings.Secure.getString(contentResolver, "selected_spell_checker") ?: "জানা যায়নি")
+        // Hidden setting: newer Android versions refuse to let apps read it.
+        state.append(runCatching { Settings.Secure.getString(contentResolver, "selected_spell_checker") }.getOrNull() ?: "জানা যায়নি")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             state.append("\nচালু আছে: ${manager.isSpellCheckerEnabled}")
             state.append("\nচলতি চেকার: ${manager.currentSpellCheckerInfo?.packageName}")
