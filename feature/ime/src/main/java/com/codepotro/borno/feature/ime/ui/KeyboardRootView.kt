@@ -229,15 +229,6 @@ fun KeyboardRootView(
     onSetMapping: (String) -> Unit = {},
     clipboardManager: SandboxedClipboardManager? = null,
     onPasteClip: (String) -> Unit = {},
-    translatorInputText: () -> String = { "" },
-    translatorInputCursor: () -> Int = { 0 },
-    onTranslatorCursorMove: (Int) -> Unit = {},
-    isTranslatorBlocked: () -> Boolean = { false },
-    onTranslated: (String) -> Unit = {},
-    onTranslatorActiveChange: (Boolean) -> Unit = {},
-    onTranslatorSourceLanguage: (String) -> Unit = {},
-    onOpenTranslatorSettings: () -> Unit = {},
-    translatorResetTick: Int = 0,
     onOpenClipboardSettings: () -> Unit = {},
     lastDeletedBatch: String? = null,
     onGestureCommit: (List<Offset>, List<KeyCentroid>, Float) -> Unit = { _, _, _ -> },
@@ -283,6 +274,15 @@ fun KeyboardRootView(
     initialDrawerTools: List<ToolbarAction>? = null,
     onToolbarToolsChange: ((List<ToolbarAction>, List<ToolbarAction>) -> Unit)? = null,
     onHeightScaleChange: ((Float) -> Unit)? = null,
+    translatorInputText: () -> String = { "" },
+    translatorInputCursor: () -> Int = { 0 },
+    onTranslatorCursorMove: (Int) -> Unit = {},
+    isTranslatorBlocked: () -> Boolean = { false },
+    onTranslated: (String) -> Unit = {},
+    onTranslatorActiveChange: (Boolean) -> Unit = {},
+    onTranslatorSourceLanguage: (String) -> Unit = {},
+    onOpenTranslatorSettings: () -> Unit = {},
+    translatorResetTick: Int = 0,
     enabledLayoutIds: List<String> = emptyList(),
     onSwitchToLayout: (String) -> Unit = {},
     onOpenLanguagesSettings: () -> Unit = {},
@@ -1060,6 +1060,20 @@ fun KeyboardRootView(
                 isSuggestionsExpanded = false
             }
             ToolbarAction.EMOJI -> {
+            if (isTranslatorOpen) {
+                com.codepotro.borno.feature.ime.ui.translate.TranslatorBar(
+                    inputText = translatorInputText,
+                    inputCursor = translatorInputCursor,
+                    onCursorMove = onTranslatorCursorMove,
+                    isPasswordField = isTranslatorBlocked,
+                    onTranslated = onTranslated,
+                    onOpenSettings = onOpenTranslatorSettings,
+                    onClose = { isTranslatorOpen = false },
+                    onSourceLanguage = onTranslatorSourceLanguage,
+                    modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
+                )
+            }
+
                 if (isEmojiSearchOpen) {
                     isEmojiSearchOpen = false
                     emojiSearchQuery = ""
@@ -1387,20 +1401,6 @@ fun KeyboardRootView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = topBarStartInset, end = topBarEndInset)
-                )
-            }
-
-            if (isTranslatorOpen) {
-                com.codepotro.borno.feature.ime.ui.translate.TranslatorBar(
-                    inputText = translatorInputText,
-                    inputCursor = translatorInputCursor,
-                    onCursorMove = onTranslatorCursorMove,
-                    isPasswordField = isTranslatorBlocked,
-                    onTranslated = onTranslated,
-                    onOpenSettings = onOpenTranslatorSettings,
-                    onClose = { isTranslatorOpen = false },
-                    onSourceLanguage = onTranslatorSourceLanguage,
-                    modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
                 )
             }
 

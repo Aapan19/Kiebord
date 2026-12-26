@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Kept out of backups: clipboard history (cloud) and translator settings with API keys (cloud and device transfer). -->
 <data-extraction-rules>
     <cloud-backup>
+        <exclude domain="file" path="kiebord_clipboard_v1.json" />
+        <exclude domain="file" path="kiebord_clipboard_v1.tmp" />
+        <exclude domain="file" path="clipboard_images/" />
         <exclude domain="sharedpref" path="kiebord_translator.xml" />
     </cloud-backup>
     <device-transfer>
