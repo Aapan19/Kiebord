@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codepotro.borno.kiebord.R
 import com.codepotro.borno.data.prefs.KiebordPreferences
+import com.codepotro.borno.feature.ime.spell.SpellTestActivity
 
 @Composable
 fun SettingsMainScreen(
@@ -195,6 +196,13 @@ fun SettingsMainScreen(
                 icon = Icons.Outlined.Spellcheck,
                 position = GroupPosition.TOP,
                 onClick = { onNavigate(SettingsScreen.CorrectionsSuggestions) }
+            )
+
+            SettingsNavigationItem(
+                title = "বানান পরীক্ষা",
+                icon = Icons.Outlined.Spellcheck,
+                position = GroupPosition.MIDDLE,
+                onClick = { context.startActivity(Intent(context, SpellTestActivity::class.java)) }
             )
 
             SettingsNavigationItem(

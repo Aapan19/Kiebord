@@ -30,6 +30,20 @@ class SpellRules(
         }
     }
 
+    /** Says in Bangla why [check] answers as it does; used by the spelling test page. */
+    fun explain(word: String): String {
+        val result = check(word)
+        if (result != null) return "ভুল। সাজেশন: " + result.suggestions.joinToString(", ")
+        val clean = normalize(word.trim())
+        return when {
+            isUserWord(clean) -> "ছাড় পেয়েছে: ব্যক্তিগত অভিধানে আছে"
+            clean.all(::isBanglaChar) && forms(clean).any(isBanglaWord) -> "সঠিক: শব্দভান্ডারে আছে"
+            clean.all(::isBanglaChar) && knownWithSuffix(clean) -> "সঠিক: পরিচিত শব্দ + প্রত্যয়"
+            isLearnedWord(clean) -> "ছাড় পেয়েছে: কিবোর্ড শব্দটা শিখে নিয়েছে"
+            else -> "দাগ নেই (কাছাকাছি শব্দ পাওয়া যায়নি, বা ঠিক আছে)"
+        }
+    }
+
     private fun known(word: String): Boolean =
         forms(word).any { isBanglaWord(it) || isUserWord(it) }
 
