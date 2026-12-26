@@ -1060,20 +1060,6 @@ fun KeyboardRootView(
                 isSuggestionsExpanded = false
             }
             ToolbarAction.EMOJI -> {
-            if (isTranslatorOpen) {
-                com.codepotro.borno.feature.ime.ui.translate.TranslatorBar(
-                    inputText = translatorInputText,
-                    inputCursor = translatorInputCursor,
-                    onCursorMove = onTranslatorCursorMove,
-                    isPasswordField = isTranslatorBlocked,
-                    onTranslated = onTranslated,
-                    onOpenSettings = onOpenTranslatorSettings,
-                    onClose = { isTranslatorOpen = false },
-                    onSourceLanguage = onTranslatorSourceLanguage,
-                    modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
-                )
-            }
-
                 if (isEmojiSearchOpen) {
                     isEmojiSearchOpen = false
                     emojiSearchQuery = ""
@@ -1362,6 +1348,20 @@ fun KeyboardRootView(
                 showKeyBorders = showKeyBorders
             )
         } else {
+            if (isTranslatorOpen) {
+                com.codepotro.borno.feature.ime.ui.translate.TranslatorBar(
+                    inputText = translatorInputText,
+                    inputCursor = translatorInputCursor,
+                    onCursorMove = onTranslatorCursorMove,
+                    isPasswordField = isTranslatorBlocked,
+                    onTranslated = onTranslated,
+                    onOpenSettings = onOpenTranslatorSettings,
+                    onClose = { isTranslatorOpen = false },
+                    onSourceLanguage = onTranslatorSourceLanguage,
+                    modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
+                )
+            }
+
             if (isEmojiSearchOpen) {
                 EmojiSearchCardView(
                     query = emojiSearchQuery,
