@@ -14,7 +14,9 @@ class SpellRules(
     private val isEnglishWord: (String) -> Boolean,
     private val englishCandidates: (String) -> List<String>,
     private val isUserWord: (String) -> Boolean = { false },
-    private val isLearnedWord: (String) -> Boolean = { false }
+    private val isLearnedWord: (String) -> Boolean = { false },
+    /** Words of the hand-checked list; they are offered before others. */
+    private val isCommonWord: (String) -> Boolean = { false }
 ) {
 
     /** Returns null when the word should not be marked. */
@@ -31,29 +33,48 @@ class SpellRules(
     private fun known(word: String): Boolean =
         forms(word).any { isBanglaWord(it) || isUserWord(it) }
 
-    private fun knownWithSuffix(word: String, depth: Int = 2): Boolean {
-        if (known(word)) return true
-        if (depth == 0) return false
-        return SUFFIXES.any {
-            word.length - it.length >= 2 && word.endsWith(it) &&
-                knownWithSuffix(word.dropLast(it.length), depth - 1)
+    /**
+     * True for a known word, or one followed by endings in the order Bangla puts them:
+     * classifier (টা, গুলো), then case (র, কে, তে), then emphasis (ই, ও).
+     */
+    private fun knownWithSuffix(word: String): Boolean {
+        fun strip(words: List<String>, endings: List<String>) = words + words.flatMap { w ->
+            endings.filter { w.length - it.length >= 2 && w.endsWith(it) }.map { w.dropLast(it.length) }
         }
+        return strip(strip(strip(listOf(word), EMPHASIS), CASE_ENDINGS), CLASSIFIERS).any(::known)
+    }
+
+    /** Frequent misspellings that the large word list wrongly contains, or that need two edits. */
+    private fun commonMistake(word: String): String? {
+        for ((wrong, right) in MISTAKES) {
+            if (word == wrong) return right
+            if (word.startsWith(wrong)) {
+                val fixed = right + word.substring(wrong.length)
+                if (knownWithSuffix(fixed)) return fixed
+            }
+        }
+        return null
     }
 
     private fun checkBangla(word: String, limit: Int): SpellResult? {
-        if (word.any { it in '০'..'৯' } || knownWithSuffix(word)) return null
+        if (word.any { it in '০'..'৯' }) return null
+        commonMistake(word)?.let { return SpellResult(listOf(it), true) }
+        if (knownWithSuffix(word)) return null
 
-        val once = confusions(word).distinct().filter { it != word }
-        var found = once.filter { it.length > 1 && known(it) }.toList()
-        if (found.isEmpty()) {
-            found = once.asSequence().flatMap { confusions(it) }.distinct()
-                .filter { it != word && it.length > 1 && known(it) }.take(limit).toList()
+        fun matches(candidates: Sequence<String>) =
+            candidates.filter { it != word && it.length > 1 && known(it) }
+
+        val once = confusions(word).distinct().toList()
+        var found = matches(once.asSequence()).toList()
+        if (found.size < limit) {
+            // Two mix-ups in one word, e.g. চাডে for চাঁদে.
+            found = (found + matches(once.asSequence().flatMap { confusions(it) })).distinct()
         }
+        found = found.sortedByDescending { candidate -> forms(candidate).any(isCommonWord) }
         val confident = found.isNotEmpty()
 
         if (word.length >= 4 && found.size < limit) {
-            found = (found + edits(word).filter { it != word && it.length > 1 && known(it) })
-                .distinct()
+            found = (found + matches(edits(word))).distinct()
         }
         if (found.isEmpty()) return null
         // A word the keyboard learned from typing may still be a habitual misspelling, so it only
@@ -96,16 +117,25 @@ class SpellRules(
             return if (composed == word) listOf(word) else listOf(word, composed)
         }
 
-        private val SUFFIXES = listOf(
-            "গুলোতে", "গুলোকে", "গুলোর", "গুলির", "গুলো", "গুলি", "দেরকে", "টুকু", "খানা", "দের",
-            "টাকে", "টাতে", "টার", "টায়", "টিকে", "টিতে", "টির", "টা", "টি", "রা", "এরা",
-            "কে", "ের", "তে", "নি", "র", "ে", "য়", "ও", "ই", "ো"
-        ).map(::normalize)
+        private val EMPHASIS = listOf("ই", "ও", "ো", "নি").map(::normalize)
+        private val CASE_ENDINGS = listOf("কে", "র", "ের", "ে", "তে", "য়", "য়ের", "এ").map(::normalize)
+        private val CLASSIFIERS =
+            listOf("গুলো", "গুলি", "দের", "টা", "টি", "টুকু", "খানা", "রা", "এরা").map(::normalize)
 
+        private val MISTAKES = listOf(
+            "ব্যাবহার" to "ব্যবহার", "ব্যাথা" to "ব্যথা", "ব্যাক্তি" to "ব্যক্তি", "ব্যাবসা" to "ব্যবসা",
+            "ব্যাস্ত" to "ব্যস্ত", "পাখী" to "পাখি", "বাড়ী" to "বাড়ি", "সরকারী" to "সরকারি",
+            "মুহুর্ত" to "মুহূর্ত", "শুন্য" to "শূন্য", "পুরষ্কার" to "পুরস্কার", "আবিস্কার" to "আবিষ্কার",
+            "নমষ্কার" to "নমস্কার", "আকাংখা" to "আকাঙ্ক্ষা", "দারিদ্রতা" to "দারিদ্র্য"
+        ).map { normalize(it.first) to normalize(it.second) }
+
+        // Consonant mix-ups come first so their suggestions lead. The last pairs are the usual slips
+        // of phonetic typing (d/D, t/T, n/l).
         private val GROUPS = listOf(
-            listOf("ি", "ী"), listOf("ু", "ূ"), listOf("ই", "ঈ"), listOf("উ", "ঊ"),
             listOf("শ", "ষ", "স"), listOf("ন", "ণ"), listOf("জ", "য"), listOf("ত", "ৎ"),
-            listOf("র", "\u09A1\u09BC", "\u09A2\u09BC"), listOf("ঙ", "ং")
+            listOf("র", "\u09A1\u09BC", "\u09A2\u09BC"), listOf("ঙ", "ং"),
+            listOf("ি", "ী"), listOf("ু", "ূ"), listOf("ই", "ঈ"), listOf("উ", "ঊ"),
+            listOf("ড", "দ"), listOf("ট", "ত"), listOf("ঠ", "থ"), listOf("ঢ", "ধ"), listOf("ন", "ল")
         )
 
         private fun confusions(word: String): Sequence<String> = sequence {

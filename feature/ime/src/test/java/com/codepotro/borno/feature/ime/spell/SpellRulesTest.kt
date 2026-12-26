@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpellRulesTest {
-    private val bangla = setOf("ভুল", "বাংলাদেশ", "পড়াশোনা", "আমাদের", "বই", "লাগব", "শুধু").map(SpellRules::normalize).toSet()
+    private val bangla = setOf("দেখা", "চাঁদে", "চাদে", "কলসি", "মিনি", "মিলিয়ে", "ব্যবহার", "ভুল", "বাংলাদেশ", "পড়াশোনা", "আমাদের", "বই", "লাগব", "শুধু").map(SpellRules::normalize).toSet()
     private val english = setOf("the", "hello", "keyboard")
     private val rules = SpellRules(
         isBanglaWord = { SpellRules.normalize(it) in bangla },
@@ -65,6 +65,19 @@ class SpellRulesTest {
         )
         assertEquals("ভুল", learned.check("ভূল")!!.suggestions.first())
         assertNull(learned.check("আমাদর"))
+    }
+
+    @Test
+    fun reportedMisspellingsAreMarked() {
+        for ((wrong, right) in listOf(
+            "ডেখা" to "দেখা", "ব্যাবহার" to "ব্যবহার", "কলশি" to "কলসি",
+            "মিনিয়ে" to "মিলিয়ে", "ব্যাবহারের" to "ব্যবহারের"
+        )) {
+            val result = rules.check(wrong)!!
+            assertEquals(SpellRules.normalize(right), result.suggestions.first())
+            assertTrue(result.confident)
+        }
+        assertTrue(SpellRules.normalize("চাঁদে") in rules.check("চাডে")!!.suggestions)
     }
 
     @Test

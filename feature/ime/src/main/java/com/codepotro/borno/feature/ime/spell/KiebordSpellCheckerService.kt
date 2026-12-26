@@ -48,7 +48,8 @@ class KiebordSpellCheckerService : SpellCheckerService() {
                 isEnglishWord = { NativeEngine.isDictionaryWord(it, "en") },
                 englishCandidates = { NativeEngine.querySuggestions(it, "en", 12) },
                 isUserWord = { SpellRules.normalize(it) in userWords },
-                isLearnedWord = { it in learnedWords }
+                isLearnedWord = { it in learnedWords },
+                isCommonWord = { SwadhinLexicon.containsWord(it) }
             )
         }
 
