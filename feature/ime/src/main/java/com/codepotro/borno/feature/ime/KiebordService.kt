@@ -4286,9 +4286,6 @@ class KiebordService : InputMethodService() {
 
                 // Multilingual Typing: the English and Bangla spellings are offered together.
                 val isBornoLayout = isMultilingualLayout(activeLayout.id) && preferencesState.multilingualTyping
-                val isBornoRememberedChoice = preferencesState.bornoRememberSuggestionChoice &&
-                        activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
-                        bornoSuggestionChoiceRepo.hasChoice(raw)
 
                 // Keep the raw English spelling pinned at the far left, but never
                 // make it the default candidate or learn it as a Bengali word.
@@ -4313,8 +4310,7 @@ class KiebordService : InputMethodService() {
                         SuggestionCandidate(
                             text = primaryWord,
                             isPrimary = !typingEnglish,
-                            rawInput = raw,
-                            isLearned = isBornoRememberedChoice
+                            rawInput = raw
                         )
                     )
                 }
@@ -4336,14 +4332,25 @@ class KiebordService : InputMethodService() {
                     list.add(SuggestionCandidate(text = raw, isPrimary = false, rawInput = raw))
                 }
 
-                if (!isBornoLayout && primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
+                val isBornoRememberedChoice = preferencesState.bornoRememberSuggestionChoice &&
+                        activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
+                        bornoSuggestionChoiceRepo.hasChoice(raw)
+
+                if (primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
                     list.add(
                         SuggestionCandidate(
                             text = primaryWord,
                             isPrimary = list.none { it.isPrimary },
-                            rawInput = raw
+                            rawInput = raw,
+                            isLearned = isBornoRememberedChoice
                         )
                     )
+                }
+
+                // The multilingual candidate was added above, before the remembered choice was looked up.
+                if (isBornoLayout && isBornoRememberedChoice) {
+                    val index = list.indexOfFirst { it.text == primaryWord && !it.isEnglishCandidate }
+                    if (index >= 0) list[index] = list[index].copy(isLearned = true)
                 }
 
                 if (isBornoRememberedChoice && NativeEngine.isAvailable()) {
