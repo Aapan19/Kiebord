@@ -14,11 +14,25 @@ jobs:
       fail-fast: false
       matrix:
         ref:
+          - pr/multilingual-typing
+          - pr/learned-words-backup
           - pr/translator
+          - pr/clipboard-standalone
+          - pr/emoji-size
+          - pr/split-keyboard
+          - pr/inline-autofill
+          - all
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ matrix.ref }}
+          ref: ${{ matrix.ref == 'all' && '68819cf0c14c211611d39788b784241f9d95fb24' || matrix.ref }}
+          fetch-depth: 0
+      - name: Merge all seven drafts onto upstream
+        if: matrix.ref == 'all'
+        run: |
+          git config user.email ci@example.com
+          git config user.name ci
+          for b in multilingual-typing learned-words-backup translator clipboard-standalone emoji-size split-keyboard inline-autofill; do git merge --no-edit origin/pr/$b; done
       - uses: actions/setup-java@v5
         with:
           distribution: zulu
@@ -39,4 +53,7 @@ jobs:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
           chmod +x gradlew
-          ./gradlew :app:compileDebugKotlin -Plite=true --no-daemon
+          ./gradlew :feature:ime:testDebugUnitTest :core:data:testDebugUnitTest assembleDebug --continue --no-daemon
+      - name: Lite compile
+        if: always() && (matrix.ref == 'pr/translator' || matrix.ref == 'all')
+        run: ./gradlew :app:compileDebugKotlin -Plite=true --no-daemon
