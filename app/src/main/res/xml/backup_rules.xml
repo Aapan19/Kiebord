@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Clipboard history can hold private text and screenshots: keep it out of cloud backup. -->
+<!-- Kept out of backups: clipboard history (cloud) and translator settings with API keys (cloud and device transfer). -->
 <full-backup-content>
     <exclude domain="file" path="kiebord_clipboard_v1.json" />
     <exclude domain="file" path="kiebord_clipboard_v1.tmp" />
     <exclude domain="file" path="clipboard_images/" />
+    <exclude domain="sharedpref" path="kiebord_translator.xml" />
 </full-backup-content>

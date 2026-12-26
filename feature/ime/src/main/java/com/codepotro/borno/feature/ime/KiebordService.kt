@@ -312,14 +312,32 @@ class KiebordService : InputMethodService() {
     private lateinit var layoutRepo: LayoutRepository
     private var selectionAnchor: Int? = null
     private var selectionCursor: Int? = null
+    /**
+     * A private text box that a keyboard tool types into instead of the app's field, and how to close that tool.
+     * Only one tool holds it at a time.
+     */
+    private var privateInputBox by androidx.compose.runtime.mutableStateOf<android.view.inputmethod.InputConnection?>(null)
+    private var closePrivateInput: (() -> Unit)? = null
+
+    override fun getCurrentInputConnection(): android.view.inputmethod.InputConnection? =
+        privateInputBox ?: super.getCurrentInputConnection()
+
+    private fun openPrivateInput(box: android.view.inputmethod.InputConnection, close: () -> Unit) {
+        closePrivateInput?.invoke()
+        privateInputBox = box
+        closePrivateInput = close
+    }
+
+    private fun releasePrivateInput(box: android.view.inputmethod.InputConnection?) {
+        if (box == null || privateInputBox !== box) return
+        privateInputBox = null
+        closePrivateInput = null
+    }
+
     private var inputSessionId by mutableIntStateOf(0)
     /** Id of the clipboard entry being edited, or null. While set, [clipboardEditBox] holds that entry's text. */
     private var clipboardEditEntryId by androidx.compose.runtime.mutableStateOf<String?>(null)
     private var clipboardEditBox by androidx.compose.runtime.mutableStateOf<com.codepotro.borno.feature.ime.clipboard.ClipboardEditConnection?>(null)
-
-    /** While a clipboard entry is being edited the keyboard types into a private box instead of the app's field. */
-    override fun getCurrentInputConnection(): android.view.inputmethod.InputConnection? =
-        clipboardEditBox ?: super.getCurrentInputConnection()
 
     private fun startClipboardEdit(entry: com.codepotro.borno.feature.ime.clipboard.ClipboardEntry) {
         if (entry.isImage) return
@@ -332,6 +350,7 @@ class KiebordService : InputMethodService() {
         box.setText(entry.text)
         clipboardEditBox = box
         clipboardEditEntryId = entry.id
+        openPrivateInput(box) { finishClipboardEdit(save = false) }
     }
 
     private fun finishClipboardEdit(save: Boolean) {
@@ -341,6 +360,7 @@ class KiebordService : InputMethodService() {
             val newText = box.snapshotText()
             com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManager.getInstance(applicationContext).updateClipText(id, newText)
         }
+        releasePrivateInput(clipboardEditBox)
         clipboardEditEntryId = null
         clipboardEditBox = null
         getTransliterationManager().reset()
@@ -1194,9 +1214,9 @@ class KiebordService : InputMethodService() {
         clearLastEditorSessionSignature()
         stopVoiceTypingSession()
         finishComposing()
+        closePrivateInput?.invoke()
         lastDeletedBatchState = null
         resetPanelsOnNextShow = true
-        finishClipboardEdit(save = false)
         super.onWindowHidden()
         lifecycleOwner.onStop()
     }
@@ -1339,7 +1359,7 @@ class KiebordService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        if (clipboardEditBox != null && !restarting) finishClipboardEdit(save = false)
+        if (!restarting) closePrivateInput?.invoke()
         isImeWindowVisible = true
         if (!::voiceInputManager.isInitialized || !voiceInputManager.isListening) {
             voiceSessionTracker.reset()
@@ -1380,7 +1400,7 @@ class KiebordService : InputMethodService() {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         lastKnownSelStart = newSelStart
         lastKnownSelEnd = newSelEnd
-        if (clipboardEditBox != null) return
+        if (privateInputBox != null) return
         if ((::voiceInputManager.isInitialized && voiceInputManager.isListening) || isApplyingVoiceEdit) {
             return
         }
