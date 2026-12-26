@@ -332,7 +332,7 @@ object NativeEngine {
     }
 
     fun queryTransliterationAlternatives(layoutId: String, rawInput: String): List<String> {
-        if (rawInput.isBlank() || layoutId != "bn_borno") return emptyList()
+        if (rawInput.isBlank() || (layoutId != "bn_borno" && layoutId != "bn_avro")) return emptyList()
         if (isLoaded) {
             try {
                 val raw = getTransliterationAlternatives(layoutId, rawInput)

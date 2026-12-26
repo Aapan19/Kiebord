@@ -2029,7 +2029,16 @@ class KiebordService : InputMethodService() {
         val isPhonetic = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO ||
             activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO
         if (!preferencesState.undoCorrectionOnBackspace || !isPhonetic || raw.isBlank() || !NativeEngine.isAvailable()) return null
-        return CorrectionUndo.of(raw, committed, NativeEngine.transliterate(activeLayout.id, raw))
+        // Bring back the next suggestion for the same keys (a real word); without one, the plain spelling.
+        return CorrectionUndo.of(raw, committed, NativeEngine.transliterate(activeLayout.id, raw), nextSuggestionFor(raw, committed))
+    }
+
+    /** Another real word for the same keys, learned words first. */
+    private fun nextSuggestionFor(raw: String, committed: String): String? {
+        val words = NativeEngine.queryTransliterationAlternatives(activeLayout.id, raw)
+            .filter { it.isNotEmpty() && it != committed && !containsLatinText(it) }
+        return words.firstOrNull { preferencesState.learnedWordsEnabled && userDictionaryRepo.isLearned(it) }
+            ?: words.firstOrNull { NativeEngine.isDictionaryWord(it, "bn") }
     }
 
     /** Puts the uncorrected word back. False if the cursor has moved, so backspace deletes as usual. */

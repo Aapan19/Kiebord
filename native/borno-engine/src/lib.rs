@@ -402,8 +402,12 @@ pub extern "system" fn Java_com_codepotro_borno_feature_ime_NativeEngine_getTran
         Err(_) => String::new(),
     };
 
-    if layout == "bn_borno" {
-        let alts = BornoPhonetic::suggest_transliterations(&input);
+    if layout == "bn_borno" || layout == "bn_avro" {
+        let alts = if layout == "bn_avro" {
+            BornoPhonetic::suggest_transliterations_avro(&input)
+        } else {
+            BornoPhonetic::suggest_transliterations(&input)
+        };
         let joined = alts.join("|");
         env.new_string(joined).unwrap().into_raw()
     } else {

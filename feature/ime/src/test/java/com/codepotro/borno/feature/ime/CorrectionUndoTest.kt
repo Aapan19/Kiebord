@@ -9,10 +9,15 @@ import org.junit.Test
 class CorrectionUndoTest {
     @Test
     fun changedWordCanBeUndone() {
-        val undo = CorrectionUndo.of(typed = "carta", committed = "চারটা", plain = "চার্তা")!!
-        assertEquals("চার্তা", undo.replacement)
+        val undo = CorrectionUndo.of(typed = "carta", committed = "চারটা", plain = "চার্তা", preferred = "চার্টা")!!
+        assertEquals("চার্টা", undo.replacement)
         assertTrue(undo.matches("চারটা "))
         assertEquals("চারটা ".length, undo.lengthWithSpace)
+    }
+
+    @Test
+    fun plainSpellingIsUsedWithoutAPreferredWord() {
+        assertEquals("চার্তা", CorrectionUndo.of("carta", "চারটা", "চার্তা")!!.replacement)
     }
 
     @Test
