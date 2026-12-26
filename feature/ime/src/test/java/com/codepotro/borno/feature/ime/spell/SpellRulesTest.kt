@@ -1,0 +1,62 @@
+package com.codepotro.borno.feature.ime.spell
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SpellRulesTest {
+    private val bangla = setOf("ভুল", "বাংলাদেশ", "পড়াশোনা", "আমাদের", "বই", "লাগব", "শুধু").map(SpellRules::normalize).toSet()
+    private val english = setOf("the", "hello", "keyboard")
+    private val rules = SpellRules(
+        isBanglaWord = { SpellRules.normalize(it) in bangla },
+        isEnglishWord = { it in english },
+        englishCandidates = { listOf("hello", "the", "keyboard") },
+        isUserWord = { it == "স্বাধীনতম" }
+    )
+
+    @Test
+    fun commonMixUpsAreSuggestedConfidently() {
+        for ((wrong, right) in listOf("ভূল" to "ভুল", "বাংলাদেস" to "বাংলাদেশ", "সুধু" to "শুধু", "পড়াসোনা" to "পড়াশোনা")) {
+            val result = rules.check(wrong)!!
+            assertEquals(SpellRules.normalize(right), result.suggestions.first())
+            assertTrue(result.confident)
+        }
+    }
+
+    @Test
+    fun knownWordsSuffixesAndUserWordsAreNotMarked() {
+        listOf("ভুল", "বইগুলো", "বইটার", "বাংলাদেশের", "লাগবো", "স্বাধীনতম", "২০২৬", "ক").forEach {
+            assertNull(it, rules.check(it))
+        }
+    }
+
+    @Test
+    fun bothEncodingsOfRaWithDotAreAccepted() {
+        assertNull(rules.check("প\u09DCাশোনা"))
+        assertNull(rules.check("প\u09A1\u09BCাশোনা"))
+    }
+
+    @Test
+    fun unknownWordWithoutACloseMatchIsLeftAlone() {
+        assertNull(rules.check("ঝকমকিয়ে"))
+    }
+
+    @Test
+    fun missedLetterIsSuggested() {
+        assertEquals("আমাদের", rules.check("আমাদর")!!.suggestions.first())
+    }
+
+    @Test
+    fun englishTyposAreMarkedButNamesAreNot() {
+        assertEquals("hello", rules.check("helo")!!.suggestions.first())
+        assertNull(rules.check("Helo"))
+        assertNull(rules.check("hello"))
+        assertNull(rules.check("abc123"))
+    }
+
+    @Test
+    fun swappedLettersCountAsOneEdit() {
+        assertEquals(1, SpellRules.editDistance("teh", "the"))
+    }
+}

@@ -1,4 +1,7 @@
 <resources>
     <string name="ime_service_name">KieBoard+ Service</string>
     <string name="ime_name">KieBoard+</string>
+    <string name="spell_checker_name">KieBoard+ বানান পরীক্ষক</string>
+    <string name="spell_checker_bangla">বাংলা</string>
+    <string name="spell_checker_english">English</string>
 </resources>

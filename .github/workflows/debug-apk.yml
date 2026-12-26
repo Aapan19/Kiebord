@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature-spell-checker
       - release-1.0.4
       - feature-split-keyboard
       - feature-continuation-suggestions
@@ -98,6 +99,7 @@ jobs:
           --tests "com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrectTest"
           --tests "com.codepotro.borno.feature.ime.translit.MultilingualStateTest"
           --tests "com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManagerTest"
+          --tests "com.codepotro.borno.feature.ime.spell.SpellRulesTest"
           --no-daemon
 
       - name: Run keyboard preference default tests

@@ -1,0 +1,154 @@
+package com.codepotro.borno.feature.ime.spell
+
+/** Result of checking one unknown word. [confident] means a common Bangla spelling mix-up explains it. */
+data class SpellResult(val suggestions: List<String>, val confident: Boolean)
+
+/**
+ * Offline spelling rules used by the system spell checker.
+ *
+ * A word is reported only when it is unknown AND a close known word exists, so that names and
+ * words missing from the word lists are left alone as far as possible.
+ */
+class SpellRules(
+    private val isBanglaWord: (String) -> Boolean,
+    private val isEnglishWord: (String) -> Boolean,
+    private val englishCandidates: (String) -> List<String>,
+    private val isUserWord: (String) -> Boolean = { false }
+) {
+
+    /** Returns null when the word should not be marked. */
+    fun check(word: String, limit: Int = 4): SpellResult? {
+        val trimmed = word.trim { !it.isLetter() && !isBanglaChar(it) }
+        if (trimmed.length < 2 || trimmed != word.trim() || isUserWord(trimmed)) return null
+        return when {
+            trimmed.all(::isBanglaChar) -> checkBangla(normalize(trimmed), limit)
+            trimmed.all { it in 'a'..'z' || it in 'A'..'Z' } -> checkEnglish(trimmed, limit)
+            else -> null
+        }
+    }
+
+    private fun known(word: String): Boolean =
+        forms(word).any { isBanglaWord(it) || isUserWord(it) }
+
+    private fun knownWithSuffix(word: String, depth: Int = 2): Boolean {
+        if (known(word)) return true
+        if (depth == 0) return false
+        return SUFFIXES.any {
+            word.length - it.length >= 2 && word.endsWith(it) &&
+                knownWithSuffix(word.dropLast(it.length), depth - 1)
+        }
+    }
+
+    private fun checkBangla(word: String, limit: Int): SpellResult? {
+        if (word.any { it in '০'..'৯' } || knownWithSuffix(word)) return null
+
+        val once = confusions(word).distinct().filter { it != word }
+        var found = once.filter { it.length > 1 && known(it) }
+        if (found.isEmpty()) {
+            found = once.asSequence().flatMap { confusions(it) }.distinct()
+                .filter { it != word && it.length > 1 && known(it) }.take(limit).toList()
+        }
+        val confident = found.isNotEmpty()
+
+        if (word.length >= 4 && found.size < limit) {
+            found = (found + edits(word).filter { it != word && it.length > 1 && known(it) })
+                .distinct()
+        }
+        if (found.isEmpty()) return null
+        return SpellResult(found.take(limit), confident)
+    }
+
+    private fun checkEnglish(word: String, limit: Int): SpellResult? {
+        // Names and abbreviations are usually capitalised; leave them alone.
+        if (word.length < 3 || word.any { it.isUpperCase() }) return null
+        if (isEnglishWord(word)) return null
+        val maxDistance = if (word.length >= 5) 2 else 1
+        val found = englishCandidates(word)
+            .filter { it != word && editDistance(word, it.lowercase()) <= maxDistance }
+            .distinct()
+        if (found.isEmpty()) return null
+        return SpellResult(found.take(limit), editDistance(word, found.first().lowercase()) == 1)
+    }
+
+    companion object {
+        fun isBanglaChar(c: Char): Boolean = c in '\u0980'..'\u09FF' || c == '\u200C' || c == '\u200D'
+
+        /** One spelling for letters that Unicode can encode in two ways. */
+        fun normalize(word: String): String = word
+            .replace("\u09DC", "\u09A1\u09BC")
+            .replace("\u09DD", "\u09A2\u09BC")
+            .replace("\u09DF", "\u09AF\u09BC")
+            .replace("\u09C7\u09BE", "\u09CB")
+            .replace("\u09C7\u09D7", "\u09CC")
+            .replace("\u200C", "")
+            .replace("\u200D", "")
+
+        /** Word lists use either encoding of ড় ঢ় য়, so both are looked up. */
+        fun forms(word: String): List<String> {
+            val composed = word
+                .replace("\u09A1\u09BC", "\u09DC")
+                .replace("\u09A2\u09BC", "\u09DD")
+                .replace("\u09AF\u09BC", "\u09DF")
+            return if (composed == word) listOf(word) else listOf(word, composed)
+        }
+
+        private val SUFFIXES = listOf(
+            "গুলোতে", "গুলোকে", "গুলোর", "গুলির", "গুলো", "গুলি", "দেরকে", "টুকু", "খানা", "দের",
+            "টাকে", "টাতে", "টার", "টায়", "টিকে", "টিতে", "টির", "টা", "টি", "রা", "এরা",
+            "কে", "ের", "তে", "নি", "র", "ে", "য়", "ও", "ই", "ো"
+        ).map(::normalize)
+
+        private val GROUPS = listOf(
+            listOf("ি", "ী"), listOf("ু", "ূ"), listOf("ই", "ঈ"), listOf("উ", "ঊ"),
+            listOf("শ", "ষ", "স"), listOf("ন", "ণ"), listOf("জ", "য"), listOf("ত", "ৎ"),
+            listOf("র", "\u09A1\u09BC", "\u09A2\u09BC"), listOf("ঙ", "ং")
+        )
+
+        private fun confusions(word: String): Sequence<String> = sequence {
+            for (group in GROUPS) {
+                for (from in group) {
+                    var at = word.indexOf(from)
+                    while (at >= 0) {
+                        for (to in group) {
+                            if (to != from) yield(word.substring(0, at) + to + word.substring(at + from.length))
+                        }
+                        at = word.indexOf(from, at + 1)
+                    }
+                }
+            }
+            for (i in word.indices) {
+                if (word[i] == 'ঁ') yield(word.removeRange(i, i + 1))
+                else yield(word.substring(0, i + 1) + 'ঁ' + word.substring(i + 1))
+            }
+        }
+
+        private const val SIGNS = "ািীুূৃেৈোৌ্ংঃ"
+        private const val LETTERS = "অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ"
+
+        /** All words one edit away, the likelier slips (vowel signs, missed keys) first. */
+        private fun edits(word: String): Sequence<String> = sequence {
+            for (i in 0..word.length) for (c in SIGNS) yield(word.substring(0, i) + c + word.substring(i))
+            for (i in word.indices) yield(word.removeRange(i, i + 1))
+            for (i in 0 until word.length - 1) {
+                yield(word.substring(0, i) + word[i + 1] + word[i] + word.substring(i + 2))
+            }
+            for (i in word.indices) for (c in SIGNS + LETTERS) yield(word.substring(0, i) + c + word.substring(i + 1))
+            for (i in 0..word.length) for (c in LETTERS) yield(word.substring(0, i) + c + word.substring(i))
+        }
+
+        /** Edit distance where swapping two neighbouring letters counts once. */
+        fun editDistance(a: String, b: String): Int {
+            val d = Array(a.length + 1) { IntArray(b.length + 1) }
+            for (i in 0..a.length) d[i][0] = i
+            for (j in 0..b.length) d[0][j] = j
+            for (i in 1..a.length) for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                d[i][j] = minOf(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                    d[i][j] = minOf(d[i][j], d[i - 2][j - 2] + 1)
+                }
+            }
+            return d[a.length][b.length]
+        }
+    }
+}
