@@ -13,7 +13,8 @@ class PredefinedLayoutsTest {
     fun testLayoutDisplayNames() {
         assertEquals("English", PredefinedLayouts.displayName("en_qwerty"))
         assertEquals("জাতীয় (BSTI)", PredefinedLayouts.displayName("bn_national"))
-        assertEquals("বর্ণ ফোনেটিক", PredefinedLayouts.displayName("bn_swadhin"))
+        assertEquals("স্বাধীন", PredefinedLayouts.displayName("bn_swadhin"))
+        assertEquals("বর্ণ ফোনেটিক", PredefinedLayouts.displayName("bn_borno_phonetic"))
         assertEquals("অভ্র", PredefinedLayouts.displayName("bn_avro"))
         assertEquals("প্রভাত", PredefinedLayouts.displayName("bn_probhat"))
         assertEquals("Arabic", PredefinedLayouts.displayName("ar_arabic"))
