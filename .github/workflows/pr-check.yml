@@ -14,13 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - pr/multilingual-typing
-          - pr/learned-words-backup
-          - pr/translator
-          - pr/clipboard-standalone
-          - pr/emoji-size
-          - pr/split-keyboard
-          - pr/inline-autofill
+          - pr/undo-and-kar
           - all
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +26,7 @@ jobs:
         run: |
           git config user.email ci@example.com
           git config user.name ci
-          for b in multilingual-typing learned-words-backup translator clipboard-standalone emoji-size split-keyboard inline-autofill; do git merge --no-edit origin/pr/$b; done
+          for b in multilingual-typing learned-words-backup translator clipboard-standalone emoji-size split-keyboard inline-autofill undo-and-kar; do git merge --no-edit origin/pr/$b; done
       - uses: actions/setup-java@v5
         with:
           distribution: zulu
@@ -55,5 +49,5 @@ jobs:
           chmod +x gradlew
           ./gradlew :feature:ime:testDebugUnitTest :core:data:testDebugUnitTest assembleDebug --continue --no-daemon
       - name: Lite compile
-        if: always() && (matrix.ref == 'pr/translator' || matrix.ref == 'all')
+        if: always() && (matrix.ref == 'all')
         run: ./gradlew :app:compileDebugKotlin -Plite=true --no-daemon
