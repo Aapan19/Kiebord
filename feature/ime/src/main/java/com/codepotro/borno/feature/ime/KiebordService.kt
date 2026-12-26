@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import com.codepotro.borno.data.prefs.KiebordPreferences
 import com.codepotro.borno.data.prefs.KiebordPreferencesRepository
 import com.codepotro.borno.feature.ime.translit.TransliterationManagerFactory
+import com.codepotro.borno.feature.ime.translit.VowelContinuation
 import com.codepotro.borno.feature.ime.action.ActionKeyResolver
 import com.codepotro.borno.feature.ime.action.AutoSpaceUtils
 import com.codepotro.borno.feature.ime.action.ActionKeyVisual
