@@ -26,6 +26,8 @@ class KiebordSpellCheckerService : SpellCheckerService() {
         /** Runs on a background thread of the framework, so loading the word lists here is safe. */
         override fun onCreate() {
             val context = applicationContext
+            // Created first: it reads its file in the background while the large word lists load.
+            val personal = PersonalDictionaryRepository.getInstance(context)
             NativeEngine.ensureInitialized(context, "bn")
             NativeEngine.ensureInitialized(context, "en")
             val lexiconReady = SwadhinLexicon.initialize(context)
@@ -33,7 +35,7 @@ class KiebordSpellCheckerService : SpellCheckerService() {
             if (!lexiconReady || !NativeEngine.isAvailable()) return
 
             val userWords = HashSet<String>()
-            PersonalDictionaryRepository.getInstance(context).getAllEntries()
+            personal.getAllEntries()
                 .forEach { userWords.add(SpellRules.normalize(it.word)) }
             val learned = UserDictionaryRepository.getInstance(context)
             runBlocking { learned.awaitLoaded() }
