@@ -43,7 +43,7 @@ class SpellRules(
         if (word.any { it in '০'..'৯' } || knownWithSuffix(word)) return null
 
         val once = confusions(word).distinct().filter { it != word }
-        var found = once.filter { it.length > 1 && known(it) }
+        var found = once.filter { it.length > 1 && known(it) }.toList()
         if (found.isEmpty()) {
             found = once.asSequence().flatMap { confusions(it) }.distinct()
                 .filter { it != word && it.length > 1 && known(it) }.take(limit).toList()
