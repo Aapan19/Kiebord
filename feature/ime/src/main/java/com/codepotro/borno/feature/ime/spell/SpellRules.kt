@@ -13,7 +13,8 @@ class SpellRules(
     private val isBanglaWord: (String) -> Boolean,
     private val isEnglishWord: (String) -> Boolean,
     private val englishCandidates: (String) -> List<String>,
-    private val isUserWord: (String) -> Boolean = { false }
+    private val isUserWord: (String) -> Boolean = { false },
+    private val isLearnedWord: (String) -> Boolean = { false }
 ) {
 
     /** Returns null when the word should not be marked. */
@@ -55,6 +56,9 @@ class SpellRules(
                 .distinct()
         }
         if (found.isEmpty()) return null
+        // A word the keyboard learned from typing may still be a habitual misspelling, so it only
+        // overrules the weaker, any-letter matches.
+        if (!confident && isLearnedWord(word)) return null
         return SpellResult(found.take(limit), confident)
     }
 

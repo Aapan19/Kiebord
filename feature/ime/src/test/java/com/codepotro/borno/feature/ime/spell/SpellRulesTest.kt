@@ -56,6 +56,18 @@ class SpellRulesTest {
     }
 
     @Test
+    fun aLearnedMisspellingWithAKnownMixUpIsStillMarked() {
+        val learned = SpellRules(
+            isBanglaWord = { SpellRules.normalize(it) in bangla },
+            isEnglishWord = { false },
+            englishCandidates = { emptyList() },
+            isLearnedWord = { it == "ভূল" || it == "আমাদর" }
+        )
+        assertEquals("ভুল", learned.check("ভূল")!!.suggestions.first())
+        assertNull(learned.check("আমাদর"))
+    }
+
+    @Test
     fun swappedLettersCountAsOneEdit() {
         assertEquals(1, SpellRules.editDistance("teh", "the"))
     }

@@ -35,18 +35,20 @@ class KiebordSpellCheckerService : SpellCheckerService() {
             if (!lexiconReady || !NativeEngine.isAvailable()) return
 
             val userWords = HashSet<String>()
+            val learnedWords = HashSet<String>()
             personal.getAllEntries()
                 .forEach { userWords.add(SpellRules.normalize(it.word)) }
             val learned = UserDictionaryRepository.getInstance(context)
             runBlocking { learned.awaitLoaded() }
             learned.getAllLearnedWords(Int.MAX_VALUE)
-                .forEach { userWords.add(SpellRules.normalize(it)) }
+                .forEach { learnedWords.add(SpellRules.normalize(it)) }
 
             rules = SpellRules(
                 isBanglaWord = { SwadhinLexicon.containsWord(it) || NativeEngine.isDictionaryWord(it, "bn") },
                 isEnglishWord = { NativeEngine.isDictionaryWord(it, "en") },
                 englishCandidates = { NativeEngine.querySuggestions(it, "en", 12) },
-                isUserWord = { SpellRules.normalize(it) in userWords }
+                isUserWord = { SpellRules.normalize(it) in userWords },
+                isLearnedWord = { it in learnedWords }
             )
         }
 
