@@ -74,6 +74,7 @@ data class KiebordPreferences(
     val autoSpaceAfterSuggestion: Boolean = true,
     val autoSpaceAfterSuggestionDisabledLanguages: Set<String> = emptySet(),
     val autoSpaceAfterPunctuation: Boolean = true,
+    val undoCorrectionOnBackspace: Boolean = true,
     val removeSpaceBeforePunctuation: Boolean = true,
     val traditionalMode: Boolean = false,
     val suggestionBarMode: String = SUGGESTION_BAR_MODE_SCROLLABLE,

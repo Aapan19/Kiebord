@@ -53,6 +53,7 @@ fun CorrectionsSuggestionsScreen(
     onUpdateNextWordPrediction: (Boolean) -> Unit,
     onUpdatePhoneticAutoCorrect: (Boolean) -> Unit = {},
     onUpdateBengaliSmartPhonetic: (Boolean) -> Unit,
+    onUpdateUndoCorrectionOnBackspace: (Boolean) -> Unit = {},
     onUpdateBengaliShowRawInputCandidate: (Boolean) -> Unit = {},
     onUpdateBornoRememberSuggestionChoice: (Boolean) -> Unit = {},
     onUpdateLearnedWordsEnabled: (Boolean) -> Unit = {},
@@ -183,6 +184,14 @@ fun CorrectionsSuggestionsScreen(
                     checked = preferences.phoneticAutoCorrect,
                     position = GroupPosition.MIDDLE,
                     onCheckedChange = onUpdatePhoneticAutoCorrect
+                )
+
+                SettingsToggleItem(
+                    title = "Undo Correction with Backspace",
+                    subtitle = "Backspace right after space brings back the uncorrected word",
+                    checked = preferences.undoCorrectionOnBackspace,
+                    position = GroupPosition.MIDDLE,
+                    onCheckedChange = onUpdateUndoCorrectionOnBackspace
                 )
 
                 SettingsToggleItem(

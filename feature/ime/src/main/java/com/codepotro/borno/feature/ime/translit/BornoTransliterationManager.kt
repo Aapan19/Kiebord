@@ -41,6 +41,9 @@ open class GenericTransliterationManager(
 
     protected fun resolveTransliteration(raw: String): String {
         if (raw.isEmpty()) return ""
+        if (continuationStarted) {
+            VowelContinuation.resolve(raw) { NativeEngine.transliterate(layoutId, it) }?.let { return it }
+        }
         val customChoice = suggestionChoiceProvider?.invoke(raw)
         if (!customChoice.isNullOrEmpty()) {
             return customChoice
@@ -60,6 +63,11 @@ open class GenericTransliterationManager(
         }
 
         val ic = inputConnectionProvider() ?: return false
+        if (buffer.isEmpty()) {
+            continuationStarted = (layoutId == "bn_borno" || layoutId == "bn_avro") &&
+                VowelContinuation.applies(ic.getTextBeforeCursor(1, 0), char) &&
+                VowelContinuation.resolve(char) { NativeEngine.transliterate(layoutId, it) } != null
+        }
         buffer.append(char)
         val transliterated = resolveTransliteration(buffer.toString())
         cachedTransliteration = transliterated
@@ -91,6 +99,12 @@ open class GenericTransliterationManager(
         return true
     }
 
+    private var continuationStarted = false
+
+    /** True while the composed letters continue a word already in the text (see [VowelContinuation]). */
+    val isContinuingWord: Boolean
+        get() = continuationStarted && buffer.isNotEmpty() && cachedTransliteration != buffer.toString()
+
     override val currentRawInput: String
         get() = buffer.toString()
 
@@ -115,6 +129,7 @@ open class GenericTransliterationManager(
     override fun setCustomComposing(text: String) {
         val ic = inputConnectionProvider()
         ic?.setComposingText(text, 1)
+        continuationStarted = false
         buffer.clear()
         buffer.append(text)
         cachedTransliteration = text

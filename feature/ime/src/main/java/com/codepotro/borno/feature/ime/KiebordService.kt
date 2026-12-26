@@ -1287,6 +1287,8 @@ class KiebordService : InputMethodService() {
             initializeInputSession(attribute, restarting)
             sessionInitializedInOnStartInput = true
         }
+        // Some apps restart input after every change; the text check in undoCorrection still applies.
+        if (!restarting) pendingCorrectionUndo = null
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
@@ -1533,6 +1535,7 @@ class KiebordService : InputMethodService() {
         lastKnownSelStart = -1
         lastKnownSelEnd = -1
         lastDeletedBatchState = null
+        pendingCorrectionUndo = null
         super.onFinishInputView(finishingInput)
         if (::voiceInputManager.isInitialized) {
             voiceInputManager.stop()
@@ -1913,7 +1916,7 @@ class KiebordService : InputMethodService() {
         var wasComposing = false
         if (translitMgr.isComposing) {
             val word = translitMgr.currentTransliteration.trim()
-            if (canLearnFromCurrentEditor() && word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
+            if (canLearnFromCurrentEditor() && !isContinuingWord(translitMgr) && word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
                 val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                 userDictionaryRepo.recordWord(word, prevWord)
             }
@@ -2014,6 +2017,71 @@ class KiebordService : InputMethodService() {
         }
     }
 
+    /** Set only between a space that changed a word and the very next key. */
+    private var pendingCorrectionUndo: CorrectionUndo? = null
+
+    private fun isContinuingWord(manager: TransliterationManager): Boolean =
+        (manager as? GenericTransliterationManager)?.isContinuingWord == true
+
+    /** Undo entry for a phonetic word, or null when space did not change its plain spelling. */
+    private fun phoneticCorrectionUndo(raw: String, committed: String): CorrectionUndo? {
+        val isPhonetic = activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO ||
+            activeLayout.id == KiebordPreferences.LAYOUT_BN_AVRO
+        if (!preferencesState.undoCorrectionOnBackspace || !isPhonetic || raw.isBlank() || !NativeEngine.isAvailable()) return null
+        return CorrectionUndo.of(raw, committed, NativeEngine.transliterate(activeLayout.id, raw))
+    }
+
+    /** Puts the uncorrected word back. False if the cursor has moved, so backspace deletes as usual. */
+    private fun undoCorrection(ic: InputConnection, undo: CorrectionUndo): Boolean {
+        if (composingBuffer.isNotEmpty() || getTransliterationManager().isComposing) return false
+        if (!ic.getSelectedText(0).isNullOrEmpty()) return false
+        if (!undo.matches(ic.getTextBeforeCursor(undo.lengthWithSpace, 0))) return false
+        suppressRecomposeUntilMs = SystemClock.uptimeMillis() + 250L
+        ic.beginBatchEdit()
+        try {
+            ic.deleteSurroundingText(undo.lengthWithSpace, 0)
+            ic.commitText(undo.replacement, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
+        updateSuggestions()
+        return true
+    }
+
+    private fun continuedWord(): String =
+        VowelContinuation.wordBeforeCursor(currentInputConnection?.getTextBeforeCursor(64, 0))
+
+    /** The word as it stands now, then known words that start with it. */
+    private fun buildContinuedWordSuggestions(): List<SuggestionCandidate> {
+        val word = continuedWord()
+        if (word.isEmpty()) return emptyList()
+        val words = LinkedHashSet<String>()
+        words.add(word)
+        for (entry in personalDictionaryRepo.getPrefixMatches(word, "bn", 3)) words.add(entry.word)
+        if (preferencesState.learnedWordsEnabled) {
+            words.addAll(userDictionaryRepo.getCompletions(word, 5) { !containsLatinText(it) })
+        }
+        words.addAll(NativeEngine.querySuggestions(word, "bn_exact", 12).filter { !containsLatinText(it) })
+        return filterAndMarkCandidates(
+            words.take(12).mapIndexed { i, w -> SuggestionCandidate(text = w, isPrimary = i == 0) }
+        )
+    }
+
+    /** A tapped suggestion replaces the whole word, not only the letters being composed. */
+    private fun replaceContinuedWord(ic: InputConnection, manager: TransliterationManager, text: String) {
+        val composed = manager.currentTransliteration
+        val word = continuedWord()
+        val stemLength = if (word.endsWith(composed)) word.length - composed.length else 0
+        ic.beginBatchEdit()
+        try {
+            manager.commitCustom("")
+            if (stemLength > 0) ic.deleteSurroundingText(stemLength, 0)
+            ic.commitText(text, 1)
+        } finally {
+            ic.endBatchEdit()
+        }
+    }
+
     private fun handleKeyTap(key: KeyDef) {
         isSpacebarTrackpadActive = false
         isDeleteLongPressActive = false
@@ -2026,6 +2094,9 @@ class KiebordService : InputMethodService() {
             voiceInputManager.stop()
         }
         val ic = currentInputConnection ?: return
+
+        val correctionUndo = pendingCorrectionUndo
+        pendingCorrectionUndo = null
 
         if (key.type != KeyType.DELETE) {
             lastGestureCommittedWord = ""
@@ -2104,7 +2175,7 @@ class KiebordService : InputMethodService() {
                             val translitMgr = getTransliterationManager()
                             val word = translitMgr.currentTransliteration.trim().trimEnd { isPunctuationChar(it) }
                             if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && !activeLayout.noLearnedWords && !primaryAlphaLayout.noLearnedWords &&
-                                translitMgr.isComposing && word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+                                translitMgr.isComposing && !isContinuingWord(translitMgr) && word.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
                             ) {
                                 val prevWord = getPrecedingWord(excludeComposing = true)
                                 userDictionaryRepo.recordWord(word, prevWord)
@@ -2296,6 +2367,8 @@ class KiebordService : InputMethodService() {
                 val editorInfo = currentEditorInfoState ?: currentInputEditorInfo
                 val isPass = InputModeResolver.isPasswordField(editorInfo)
                 val isDirect = isPass || InputModeResolver.isDirectCommit(editorInfo) || PredefinedLayouts.isNumberLayout(activeLayout.id)
+
+                if (correctionUndo != null && undoCorrection(ic, correctionUndo)) return
 
                 // Backspace in an already-empty field: there is nothing to delete, so leave the
                 // keyboard exactly as it is. Without this, shift was switched off and then
@@ -2511,19 +2584,22 @@ class KiebordService : InputMethodService() {
                 val translitMgr = getTransliterationManager()
                 if (translitMgr.isComposing) {
                     val raw = translitMgr.currentRawInput
-                    val shortcutMatch = if (raw.isNotBlank()) {
+                    val continuing = isContinuingWord(translitMgr)
+                    val shortcutMatch = if (raw.isNotBlank() && !continuing) {
                         personalDictionaryRepo.getShortcutMatches(raw, "bn").firstOrNull()?.word
                     } else null
                     val committed = shortcutMatch ?: translitMgr.currentTransliteration
                     val cleanCommitted = committed.trim().trimEnd { isPunctuationChar(it) }
                     if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && !activeLayout.noLearnedWords && !primaryAlphaLayout.noLearnedWords &&
-                        cleanCommitted.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+                        !continuing && cleanCommitted.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
                     ) {
                         val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                         userDictionaryRepo.recordWord(cleanCommitted, prevWord)
                     }
+                    val undo = if (continuing) null else phoneticCorrectionUndo(raw, committed)
                     ic.commitText(committed + " ", 1)
                     translitMgr.reset()
+                    pendingCorrectionUndo = undo
                     lastSpaceTapTime = SystemClock.uptimeMillis()
                 } else if (composingBuffer.isNotEmpty()) {
                     if (composingCursorOffset < composingBuffer.length) {
@@ -2548,6 +2624,10 @@ class KiebordService : InputMethodService() {
                         }
                         ic.commitText(committed + " ", 1)
                         clearComposingState()
+                        if (preferencesState.undoCorrectionOnBackspace && shortcutMatch != null) {
+                            pendingCorrectionUndo =
+                                CorrectionUndo.of(raw, committed, BengaliBstiEngine.cleanPending(raw))
+                        }
                         lastSpaceTapTime = SystemClock.uptimeMillis()
                     }
                 } else {
@@ -3929,6 +4009,19 @@ class KiebordService : InputMethodService() {
             return
         }
 
+        // Continuing a word: the suggestion replaces the whole word, and nothing is learned from the fragment.
+        if (isContinuingWord(getTransliterationManager())) {
+            replaceContinuedWord(ic, getTransliterationManager(), textToCommit)
+            if (shiftState == ShiftState.ONE_SHOT) {
+                shiftState = ShiftState.UNSHIFTED
+            }
+            if (shouldInsertSpace) {
+                lastSpaceTapTime = SystemClock.uptimeMillis()
+            }
+            updateSuggestions()
+            return
+        }
+
         if (isGestureAlternativeActive && lastGestureCommittedWord.isNotEmpty()) {
             val prevWord = getPrecedingWord(excludeComposing = true)
             if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && candidateText.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
@@ -4245,6 +4338,11 @@ class KiebordService : InputMethodService() {
             rawNextWordPredictions = emptyList()
             nextWordManualShiftActive = false
             val translitMgr = getTransliterationManager()
+            // Only the end of a word is being composed, so suggest for the whole word instead.
+            if (translitMgr.isComposing && isContinuingWord(translitMgr)) {
+                activeSuggestions = buildContinuedWordSuggestions()
+                return
+            }
             if (translitMgr.isComposing) {
                 val raw = translitMgr.currentRawInput
                 val translit = translitMgr.currentTransliteration

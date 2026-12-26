@@ -220,6 +220,7 @@ class KiebordPreferencesRepository private constructor(
         val AUTO_SPACE_AFTER_SUGGESTION = booleanPreferencesKey("pref_auto_space_after_suggestion")
         val AUTO_SPACE_AFTER_SUGGESTION_DISABLED_LANGUAGES = stringSetPreferencesKey("pref_auto_space_after_suggestion_disabled_languages")
         val AUTO_SPACE_AFTER_PUNCTUATION = booleanPreferencesKey("pref_auto_space_after_punctuation")
+        val UNDO_CORRECTION_ON_BACKSPACE = booleanPreferencesKey("pref_undo_correction_on_backspace")
         val REMOVE_SPACE_BEFORE_PUNCTUATION = booleanPreferencesKey("pref_remove_space_before_punctuation")
         val TRADITIONAL_MODE = booleanPreferencesKey("pref_traditional_mode")
         val SUGGESTION_BAR_MODE = stringPreferencesKey("pref_suggestion_bar_mode")
@@ -344,6 +345,7 @@ class KiebordPreferencesRepository private constructor(
                 autoSpaceAfterSuggestion = prefs[PreferencesKeys.AUTO_SPACE_AFTER_SUGGESTION] ?: true,
                 autoSpaceAfterSuggestionDisabledLanguages = prefs[PreferencesKeys.AUTO_SPACE_AFTER_SUGGESTION_DISABLED_LANGUAGES] ?: emptySet(),
                 autoSpaceAfterPunctuation = prefs[PreferencesKeys.AUTO_SPACE_AFTER_PUNCTUATION] ?: true,
+                undoCorrectionOnBackspace = prefs[PreferencesKeys.UNDO_CORRECTION_ON_BACKSPACE] ?: true,
                 removeSpaceBeforePunctuation = prefs[PreferencesKeys.REMOVE_SPACE_BEFORE_PUNCTUATION] ?: true,
                 traditionalMode = prefs[PreferencesKeys.TRADITIONAL_MODE] ?: false,
                 suggestionBarMode = prefs[PreferencesKeys.SUGGESTION_BAR_MODE] ?: KiebordPreferences.SUGGESTION_BAR_MODE_SCROLLABLE,
@@ -791,6 +793,10 @@ class KiebordPreferencesRepository private constructor(
             it[PreferencesKeys.PINNED_TOOLS] = sanitizedPinned.joinToString(",")
             it[PreferencesKeys.DRAWER_TOOLS] = sanitizedDrawer.joinToString(",")
         }
+    }
+
+    suspend fun updateUndoCorrectionOnBackspace(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.UNDO_CORRECTION_ON_BACKSPACE] = enabled }
     }
 
     suspend fun updateVoiceTypingEnabled(enabled: Boolean) {

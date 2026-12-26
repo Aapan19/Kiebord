@@ -730,6 +730,9 @@ fun KiebordSettingsApp(
                             onUpdateBengaliSmartPhonetic = { enabled ->
                                 scope.launch { preferencesRepo.updateBengaliSmartPhonetic(enabled) }
                             },
+                            onUpdateUndoCorrectionOnBackspace = { enabled ->
+                                scope.launch { preferencesRepo.updateUndoCorrectionOnBackspace(enabled) }
+                            },
                             onUpdateBengaliShowRawInputCandidate = { enabled ->
                                 scope.launch { preferencesRepo.updateBengaliShowRawInputCandidate(enabled) }
                             },
