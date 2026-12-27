@@ -1,6 +1,5 @@
 package com.codepotro.borno.kiebord.ui.settings
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -45,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codepotro.borno.data.layout.LayoutRepository
 import com.codepotro.borno.data.prefs.KiebordPreferences
-import com.codepotro.borno.feature.ime.spell.SpellTestActivity
 import kotlin.math.roundToInt
 
 @Composable
@@ -490,16 +488,10 @@ fun CorrectionsSuggestionsScreen(
                 title = "Remove Space Before Punctuation",
                 subtitle = "Automatically remove space before punctuation marks (except URL and code fields)",
                 checked = preferences.removeSpaceBeforePunctuation,
-                position = GroupPosition.MIDDLE,
+                position = GroupPosition.BOTTOM,
                 onCheckedChange = onUpdateRemoveSpaceBeforePunctuation
             )
 
-            SettingsNavigationItem(
-                title = "বানান পরীক্ষা",
-                subtitle = "Check what the KieBoard+ spell checker answers for your words",
-                position = GroupPosition.BOTTOM,
-                onClick = { context.startActivity(Intent(context, SpellTestActivity::class.java)) }
-            )
         }
     }
 }

@@ -166,7 +166,7 @@ fun ExpandedSuggestionsPanelView(
                                     },
                                     fontSize = if (isPrimary) primaryFontSize else secondaryFontSize,
                                     fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontFamily = KiebordTheme.fontFamily,
+                                    fontFamily = suggestionFontFamily(candidate.text, KiebordTheme.fontFamily),
                                     textAlign = TextAlign.Center
                                 )
                             }

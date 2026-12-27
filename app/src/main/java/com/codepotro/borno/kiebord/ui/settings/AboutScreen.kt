@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,6 +63,7 @@ private val GITHUB_ISSUES_URL = "$GITHUB_REPO_URL/issues"
 private val RELEASES_PAGE_URL = "$GITHUB_REPO_URL/releases"
 private val LATEST_RELEASE_API = "https://api.github.com/repos/" + com.codepotro.borno.kiebord.BuildConfig.REPO_SLUG + "/releases/latest"
 private const val SUPPORT_URL = "https://jayed.me/support-kiebord"
+private const val BORNO_URL = "https://play.google.com/store/apps/details?id=com.codepotro.borno"
 
 /** Result of asking GitHub for the newest release. */
 private sealed class UpdateResult {
@@ -164,7 +164,10 @@ private fun openUrl(context: Context, url: String) {
 
 @Composable
 private fun AboutCircularButton(
-    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    /** An app icon drawn in its own colours, used instead of [icon]. */
+    imageResId: Int? = null,
     label: String,
     containerColor: Color,
     contentColor: Color,
@@ -173,7 +176,7 @@ private fun AboutCircularButton(
     val colors = LocalSettingsColors.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(88.dp)
+        modifier = modifier
     ) {
         IconButton(
             onClick = onClick,
@@ -182,12 +185,20 @@ private fun AboutCircularButton(
                 .clip(CircleShape)
                 .background(containerColor)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = contentColor,
-                modifier = Modifier.size(24.dp)
-            )
+            if (imageResId != null) {
+                Image(
+                    painter = painterResource(imageResId),
+                    contentDescription = label,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = contentColor,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
         }
         Spacer(modifier = Modifier.height(8.dp))
         Text(
@@ -565,6 +576,7 @@ fun AboutScreen(
         ) {
             // Git Repo button
             AboutCircularButton(
+                modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.Code,
                 label = "Git Repo",
                 containerColor = colors.iconBackground,
@@ -574,6 +586,7 @@ fun AboutScreen(
 
             // Report Issue button
             AboutCircularButton(
+                modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.BugReport,
                 label = "Report Issue",
                 containerColor = colors.iconBackground,
@@ -583,11 +596,22 @@ fun AboutScreen(
 
             // Support button with warm golden yellow branding
             AboutCircularButton(
+                modifier = Modifier.weight(1f),
                 icon = Icons.Outlined.Coffee,
                 label = "Support",
                 containerColor = Color(0xFFFFAF02),
                 contentColor = Color(0xFF1F1200),
                 onClick = { openUrl(context, SUPPORT_URL) }
+            )
+
+            // The original Borno Keyboard on Play Store
+            AboutCircularButton(
+                modifier = Modifier.weight(1f),
+                imageResId = R.drawable.ic_borno_icon,
+                label = "Get Borno",
+                containerColor = colors.iconBackground,
+                contentColor = colors.textPrimary,
+                onClick = { openUrl(context, BORNO_URL) }
             )
         }
 

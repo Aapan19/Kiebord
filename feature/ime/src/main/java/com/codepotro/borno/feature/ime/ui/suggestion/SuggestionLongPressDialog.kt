@@ -85,7 +85,7 @@ fun SuggestionLongPressDialog(
                     color = colorScheme.keyForeground,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = KiebordTheme.fontFamily,
+                    fontFamily = suggestionFontFamily(word, KiebordTheme.fontFamily),
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -180,7 +180,7 @@ fun SuggestionLongPressDialog(
                     text = bodyText,
                     color = colorScheme.keyForeground.copy(alpha = 0.8f),
                     fontSize = 14.sp,
-                    fontFamily = KiebordTheme.fontFamily,
+                    fontFamily = suggestionFontFamily(word, KiebordTheme.fontFamily),
                     textAlign = TextAlign.Center,
                     lineHeight = 19.sp
                 )
