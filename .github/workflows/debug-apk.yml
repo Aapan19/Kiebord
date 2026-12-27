@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - fix-chihno-suggestions
+      - move-get-borno
       - rename-spell-test-english
       - feature-spell-checker
       - fix-layout-name-test
