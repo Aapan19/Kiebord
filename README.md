@@ -55,9 +55,63 @@ It installs as a separate app (`com.codepotro.borno.kiebord.plus`), so it can si
 
 1. Download an APK from [Releases](https://github.com/Aapan19/Kiebord/releases). Most phones need the `arm64-v8a` Full APK. Medium has no ML Kit, Lite is online translation only, and older 32-bit phones use the `armeabi-v7a` Full APK.
 2. Open KieBoard+ and follow the steps to enable and select the keyboard.
-3. For spelling underlines, also choose **KieBoard+** as the *Spell checker* in your phone's settings.
+3. Some features need a one-time setup, described below.
 
 Features marked *(next release)* are already in the source code but not yet in a downloadable release.
+
+---
+## Setting up features
+
+"Settings" below means the KieBoard+ app's own settings, unless it says *phone settings*. The **toolbar drawer** opens from the icon at the left end of the toolbar. Menu names in phone settings differ between brands.
+
+### স্বাধীন and Multilingual Typing
+* Turn on স্বাধীন in **Settings > Keyboard Layouts**, then switch layouts with the 🌐 key.
+* To mix Bangla and English, turn on **Settings > Preferences > Multilingual Typing**, then pick the English or Bangla suggestion to keep typing in that language.
+
+### Spell checker *(next release)*
+1. Open **phone settings** and search for **Spell checker** (usually under *Languages & input*).
+2. Turn it on and choose **KieBoard+** as the spell checker.
+3. **The first time, restart your phone once.**
+4. Type a wrong word followed by a space, then tap the underlined word to see suggestions.
+
+Some apps show no underlines at all.
+
+### Toolbar
+* Open the toolbar drawer and drag a tool up to the toolbar, or drag a toolbar icon down to remove it.
+
+### Stylish Text *(next release)*
+1. Switch to an English (Latin) layout.
+2. Open the toolbar drawer, tap **Stylish Text** and choose a style.
+3. Choose **Normal typing** to stop.
+
+While a style is on, suggestions and glide typing are off. It does not work in password, email or web address fields.
+
+### GIFs and stickers *(next release)*
+1. Open them from **Stickers** in the toolbar drawer, or the GIF button in the emoji panel.
+2. Tap **+ New pack**, then **+ Add** to choose files from your phone (up to 8 MB each).
+3. Tap a picture to send it; long-press it to remove it.
+
+Only apps that accept images from a keyboard can receive them.
+
+### Clipboard and screenshots
+* Keep history on in **Settings > Clipboard**.
+* To see recent screenshots, open the clipboard panel and tap **Allow** for photo access.
+
+### Autofill suggestions
+* Needs Android 11 or newer and an autofill service (such as Google) turned on in **phone settings**. Some apps, such as Chrome, show their own bar instead.
+
+### Translator
+* For offline translation, download the language models in **Settings > Translator**.
+* For online engines, add your own API key (**Settings > API**).
+
+### Voice typing
+* Turn it on in **Settings > Voice Typing** and grant the microphone permission.
+
+### Split keyboard
+* Turn it on from the **Split** tool in the toolbar drawer, or in **Settings > Preferences**. It applies in landscape and on large screens.
+
+### Backup
+* **Settings > Backup & Restore** saves learned words, stickers *(next release)*, clipboard and personal dictionary to files. Do this before uninstalling or changing phones.
 
 ---
 ## Overview
