@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix-chihno-suggestions
       - rename-spell-test-english
       - feature-spell-checker
       - fix-layout-name-test
