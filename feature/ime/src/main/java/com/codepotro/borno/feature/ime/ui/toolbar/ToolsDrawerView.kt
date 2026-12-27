@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.GifBox
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.Redo
 import androidx.compose.material.icons.automirrored.outlined.Undo
@@ -136,6 +137,7 @@ fun ToolsDrawerView(
             ToolbarAction.EMOJI_ROW_TOGGLE to DrawerTool(ToolbarAction.EMOJI_ROW_TOGGLE, icon = Icons.Outlined.Mood, label = "Emoji row"),
             ToolbarAction.TRANSLATE to DrawerTool(ToolbarAction.TRANSLATE, icon = Icons.Outlined.Translate, label = "Translate"),
             ToolbarAction.SPLIT_KEYBOARD to DrawerTool(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, label = "Split"),
+            ToolbarAction.STICKERS to DrawerTool(ToolbarAction.STICKERS, icon = Icons.Outlined.GifBox, label = "Stickers"),
             ToolbarAction.SHARE_BORNO to DrawerTool(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, label = "Share Borno")
         )
     }

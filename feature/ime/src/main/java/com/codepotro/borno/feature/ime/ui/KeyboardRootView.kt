@@ -116,6 +116,7 @@ import com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManager
 import com.codepotro.borno.feature.ime.gesture.KeyCentroid
 import com.codepotro.borno.feature.ime.ui.clipboard.ClipboardPanelView
 import com.codepotro.borno.feature.ime.ui.emoji.EmojiPanelView
+import com.codepotro.borno.feature.ime.ui.stickers.StickerPanelView
 import com.codepotro.borno.feature.ime.ui.emoji.EmojiRowBar
 import com.codepotro.borno.feature.ime.ui.emoji.EmojiSearchCardView
 import com.codepotro.borno.feature.ime.ui.emoji.EmojiSearchBarRow
@@ -236,6 +237,8 @@ fun KeyboardRootView(
     clipboardManager: SandboxedClipboardManager? = null,
     onPasteClip: (String) -> Unit = {},
     onPasteImage: (ClipboardEntry) -> Unit = {},
+    onSendSticker: (String) -> Unit = {},
+    onAddStickers: (String?) -> Unit = {},
     translatorInputText: () -> String = { "" },
     translatorInputCursor: () -> Int = { 0 },
     onTranslatorCursorMove: (Int) -> Unit = {},
@@ -419,7 +422,8 @@ fun KeyboardRootView(
         ToolbarAction.UNDO,
         ToolbarAction.REDO,
         ToolbarAction.EMOJI_ROW_TOGGLE,
-        ToolbarAction.SPLIT_KEYBOARD
+        ToolbarAction.SPLIT_KEYBOARD,
+        ToolbarAction.STICKERS
     )
     var pinnedTools by remember(initialPinnedTools) {
         val pinned = (initialPinnedTools ?: defaultPinned).filter { it != ToolbarAction.SHARE_BORNO }.distinct()
@@ -524,6 +528,7 @@ fun KeyboardRootView(
     var oneHandedSide by remember(defaultOneHandedMode, isFloating) { mutableStateOf(if (isFloating) "OFF" else defaultOneHandedMode) } // "OFF", "RIGHT", "LEFT"
     var oneHandedSideWidth by remember { mutableFloatStateOf(64f) }
     var isEmojiOpen by remember { mutableStateOf(false) }
+    var isStickerOpen by remember { mutableStateOf(false) }
     var isEmojiSearchOpen by remember { mutableStateOf(false) }
     var emojiSearchQuery by remember { mutableStateOf("") }
 
@@ -545,6 +550,7 @@ fun KeyboardRootView(
         }
         if (key.type == KeyType.EMOJI) {
             isEmojiOpen = true
+            isStickerOpen = false
             isEmojiSearchOpen = false
             emojiSearchQuery = ""
         } else if (isEmojiSearchOpen) {
@@ -976,6 +982,7 @@ fun KeyboardRootView(
             isEmojiOpen = false
             isEmojiSearchOpen = false
             emojiSearchQuery = ""
+            isStickerOpen = false
             isTextEditOpen = false
             isClipboardOpen = false
             undoActionPillState = null
@@ -1035,7 +1042,7 @@ fun KeyboardRootView(
 
     val emojiRowHeight = if (isLandscape) (37 * scaleFactor).coerceIn(30f, 44f).dp else (43 * scaleFactor).coerceIn(36f, 50f).dp
     val isEmojiRowVisible = showEmojiRow && !isEmojiSearchOpen && !isToolsDrawerOpen &&
-        !isSuggestionsExpanded && !isTextEditOpen && !isClipboardOpen && !isEmojiOpen
+        !isSuggestionsExpanded && !isTextEditOpen && !isClipboardOpen && !isEmojiOpen && !isStickerOpen
     val effectiveEmojiRowHeight = if (isEmojiRowVisible) emojiRowHeight else 0.dp
 
     fun calculateTotalKeyboardHeight(rowHeightDp: Dp): Dp {
@@ -1093,7 +1100,26 @@ fun KeyboardRootView(
     androidx.compose.runtime.LaunchedEffect(isTranslatorOpen) { onTranslatorActiveChange(isTranslatorOpen) }
 
     val handleToolbarAction: (ToolbarAction) -> Unit = { action ->
+        val panelSwitches = setOf(
+            ToolbarAction.TEXT_EDIT, ToolbarAction.EMOJI, ToolbarAction.CLIPBOARD, ToolbarAction.THEME_TOGGLE,
+            ToolbarAction.SETTINGS, ToolbarAction.FLOATING, ToolbarAction.RESIZER, ToolbarAction.TRANSLATE,
+            ToolbarAction.NUMBER_PAD
+        )
+        if (action in panelSwitches) isStickerOpen = false
         when (action) {
+            ToolbarAction.STICKERS -> {
+                isStickerOpen = !isStickerOpen
+                if (isStickerOpen) {
+                    isToolsDrawerOpen = false
+                    isEmojiOpen = false
+                    isEmojiSearchOpen = false
+                    emojiSearchQuery = ""
+                    isClipboardOpen = false
+                    isTextEditOpen = false
+                    isResizerOpen = false
+                    isSuggestionsExpanded = false
+                }
+            }
             ToolbarAction.TEXT_EDIT -> {
                 isTextEditOpen = true
                 isToolsDrawerOpen = false
@@ -1269,6 +1295,7 @@ fun KeyboardRootView(
             ToolbarAction.FLOATING -> isFloating
             ToolbarAction.ONE_HANDED -> !isFloating && oneHandedSide != "OFF"
             ToolbarAction.EMOJI -> isEmojiOpen
+            ToolbarAction.STICKERS -> isStickerOpen
             ToolbarAction.RESIZER -> !isFloating && isResizerOpen
             ToolbarAction.CLIPBOARD -> isClipboardOpen
             ToolbarAction.TEXT_EDIT -> isTextEditOpen
@@ -1381,8 +1408,32 @@ fun KeyboardRootView(
                 modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset),
                 onSyncRequest = { clipboardManager?.syncFromSystemClipboard(context) }
             )
+        } else if (isStickerOpen) {
+            StickerPanelView(
+                onSend = onSendSticker,
+                onAdd = { pack ->
+                    performHaptic(HapticFeedbackType.TextHandleMove)
+                    onAddStickers(pack)
+                },
+                onDelete = {
+                    val keyDef = KeyDef(type = KeyType.DELETE)
+                    onKeyPress(keyDef)
+                    onKeyTap(keyDef)
+                },
+                onClose = {
+                    performHaptic(HapticFeedbackType.TextHandleMove)
+                    isStickerOpen = false
+                },
+                height = toolbarHeight + keyboardContentHeight,
+                modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
+            )
         } else if (isEmojiOpen) {
             EmojiPanelView(
+                onOpenStickers = {
+                    performHaptic(HapticFeedbackType.TextHandleMove)
+                    isEmojiOpen = false
+                    isStickerOpen = true
+                },
                 onEmojiSelected = { emoji ->
                     val keyDef = KeyDef(label = emoji, type = KeyType.CHARACTER)
                     onKeyPress(keyDef)

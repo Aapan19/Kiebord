@@ -1108,6 +1108,8 @@ class KiebordService : InputMethodService() {
                     onSaveClipboardEdit = { finishClipboardEdit(save = true) },
                     onCancelClipboardEdit = { finishClipboardEdit(save = false) },
                     onPasteImage = ::pasteClipImage,
+                    onSendSticker = ::sendSticker,
+                    onAddStickers = ::openStickerPicker,
                     onRequestImageAccess = ::requestClipboardImageAccess,
                     lastDeletedBatch = lastDeletedBatchState,
                     onGestureCommit = ::handleGestureCommit,
@@ -4264,21 +4266,52 @@ class KiebordService : InputMethodService() {
     }
 
     private fun pasteClipImage(entry: com.codepotro.borno.feature.ime.clipboard.ClipboardEntry) {
-        val ic = currentInputConnection ?: return
-        val info = currentInputEditorInfo ?: return
         val file = clipboardManager.imageFile(entry)
         if (file == null || !file.exists()) {
             android.widget.Toast.makeText(this, "Screenshot not found", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        val mime = clipboardManager.imageMime(entry)
+        commitImage(
+            file, clipboardManager.imageMime(entry), "screenshot",
+            unsupported = "This app does not accept images from the keyboard",
+            failed = "Could not paste the screenshot"
+        )
+    }
+
+    private fun sendSticker(name: String) {
+        performKeyFeedback()
+        val store = com.codepotro.borno.data.sticker.StickerStore.getInstance(this)
+        val file = store.file(name)
+        if (!file.isFile) return
+        val sent = commitImage(
+            file, com.codepotro.borno.data.sticker.StickerStore.mimeOf(name), "sticker",
+            unsupported = "This app does not accept this kind of picture from the keyboard",
+            failed = "Could not send the sticker"
+        )
+        if (sent) store.recordUsed(name)
+    }
+
+    private fun openStickerPicker(pack: String?) {
+        try {
+            val intent = Intent(this, com.codepotro.borno.feature.ime.stickers.StickerAddActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            if (pack != null) intent.putExtra(com.codepotro.borno.feature.ime.stickers.StickerAddActivity.EXTRA_PACK, pack)
+            startActivity(intent)
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Hands a picture from the app's own folder to the text field, if the app takes that type. */
+    private fun commitImage(file: java.io.File, mime: String, label: String, unsupported: String, failed: String): Boolean {
+        val ic = currentInputConnection ?: return false
+        val info = currentInputEditorInfo ?: return false
         val supported = androidx.core.view.inputmethod.EditorInfoCompat.getContentMimeTypes(info)
             .any { android.content.ClipDescription.compareMimeTypes(mime, it) }
         if (!supported) {
-            android.widget.Toast.makeText(this, "This app does not accept images from the keyboard", android.widget.Toast.LENGTH_SHORT).show()
-            return
+            android.widget.Toast.makeText(this, unsupported, android.widget.Toast.LENGTH_SHORT).show()
+            return false
         }
-        try {
+        val ok = try {
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val flags = if (Build.VERSION.SDK_INT >= 25) {
                 androidx.core.view.inputmethod.InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION
@@ -4288,16 +4321,15 @@ class KiebordService : InputMethodService() {
             }
             val content = androidx.core.view.inputmethod.InputContentInfoCompat(
                 uri,
-                android.content.ClipDescription("screenshot", arrayOf(mime)),
+                android.content.ClipDescription(label, arrayOf(mime)),
                 null
             )
-            val ok = androidx.core.view.inputmethod.InputConnectionCompat.commitContent(ic, info, content, flags, null)
-            if (!ok) {
-                android.widget.Toast.makeText(this, "Could not paste the screenshot", android.widget.Toast.LENGTH_SHORT).show()
-            }
+            androidx.core.view.inputmethod.InputConnectionCompat.commitContent(ic, info, content, flags, null)
         } catch (_: Exception) {
-            android.widget.Toast.makeText(this, "Could not paste the screenshot", android.widget.Toast.LENGTH_SHORT).show()
+            false
         }
+        if (!ok) android.widget.Toast.makeText(this, failed, android.widget.Toast.LENGTH_SHORT).show()
+        return ok
     }
 
     private fun handleCandidateSelect(candidate: SuggestionCandidate) {

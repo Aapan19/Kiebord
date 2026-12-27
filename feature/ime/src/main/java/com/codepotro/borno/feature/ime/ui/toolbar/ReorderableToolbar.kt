@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.GifBox
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.Dialpad
@@ -84,7 +85,8 @@ enum class ToolbarAction {
     EMOJI_ROW_TOGGLE,
     TRANSLATE,
     SHARE_BORNO,
-    SPLIT_KEYBOARD
+    SPLIT_KEYBOARD,
+    STICKERS
 }
 
 data class ToolbarItem(
@@ -121,6 +123,7 @@ fun ReorderableToolbar(
     isEmojiRowActive: Boolean = false,
     isSplitActive: Boolean = false,
     isTranslatorActive: Boolean = false,
+    isStickersActive: Boolean = false,
     isCustomizeMode: Boolean = false,
     scaleFactor: Float = 1.0f,
     isToolEnabled: (ToolbarAction) -> Boolean = { true },
@@ -176,6 +179,7 @@ fun ReorderableToolbar(
             ToolbarAction.EMOJI_ROW_TOGGLE to ToolbarItem(ToolbarAction.EMOJI_ROW_TOGGLE, icon = Icons.Outlined.Mood, description = "Emoji Row"),
             ToolbarAction.TRANSLATE to ToolbarItem(ToolbarAction.TRANSLATE, icon = Icons.Outlined.Translate, description = "Translate"),
             ToolbarAction.SPLIT_KEYBOARD to ToolbarItem(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, description = "Split Keyboard"),
+            ToolbarAction.STICKERS to ToolbarItem(ToolbarAction.STICKERS, icon = Icons.Outlined.GifBox, description = "GIF & Stickers"),
             ToolbarAction.SHARE_BORNO to ToolbarItem(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, description = "Share Borno")
         )
     }
@@ -230,6 +234,7 @@ fun ReorderableToolbar(
                         ToolbarAction.NUMBER_PAD -> isNumberPadActive
                         ToolbarAction.EMOJI_ROW_TOGGLE -> isEmojiRowActive
                         ToolbarAction.SPLIT_KEYBOARD -> isSplitActive
+                        ToolbarAction.STICKERS -> isStickersActive
                         ToolbarAction.TRANSLATE -> isTranslatorActive
                         else -> false
                     }
