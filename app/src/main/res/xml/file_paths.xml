@@ -2,5 +2,6 @@
 <paths>
     <cache-path name="shared_themes" path="shared_themes/" />
     <files-path name="clipboard_images" path="clipboard_images/" />
+    <files-path name="stickers" path="stickers/" />
 </paths>
 

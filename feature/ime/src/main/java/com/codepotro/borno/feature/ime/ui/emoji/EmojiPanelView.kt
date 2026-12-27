@@ -218,7 +218,8 @@ fun EmojiPanelView(
     modifier: Modifier = Modifier,
     height: Dp = 290.dp,
     showKeyBorders: Boolean = true,
-    sizeScale: Float = 1f
+    sizeScale: Float = 1f,
+    onOpenStickers: () -> Unit = {}
 ) {
     val colorScheme = KiebordTheme.colorScheme
     val context = LocalContext.current
@@ -336,6 +337,26 @@ fun EmojiPanelView(
             ) {
                 Text(
                     text = "ABC",
+                    color = abcFg,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            // The user's own GIFs and stickers
+            EmojiBottomKey(
+                onClick = onOpenStickers,
+                baseBackground = abcVisual.backgroundColor,
+                keyShape = abcShape,
+                verticalPadding = if (showKeyBorders) 3.dp else 6.dp,
+                showShadow = showKeyBorders,
+                colorScheme = colorScheme,
+                borderColor = abcVisual.strokeColor,
+                borderWidth = abcVisual.strokeWidthDp,
+                modifier = Modifier.width(56.dp)
+            ) {
+                Text(
+                    text = "GIF",
                     color = abcFg,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold

@@ -37,6 +37,7 @@ import com.codepotro.borno.data.dictionary.SwadhinSuggestionChoiceRepository
 import com.codepotro.borno.data.dictionary.LearnedWordsAutoBackup
 import com.codepotro.borno.data.dictionary.LearnedWordsBackup
 import com.codepotro.borno.data.dictionary.UserDictionaryRepository
+import com.codepotro.borno.data.sticker.StickerStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -316,6 +317,43 @@ fun BackupRestoreScreen(
         }
     }
 
+    val exportStickersLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val message = try {
+                val count = context.contentResolver.openOutputStream(uri, "wt")!!.use {
+                    StickerStore.getInstance(context).export(it)
+                }
+                "Saved $count stickers"
+            } catch (e: Exception) {
+                "Backup failed: ${e.localizedMessage ?: "Write error"}"
+            }
+            withContext(Dispatchers.Main) { Toast.makeText(context, message, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
+    val importStickersLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val count = try {
+                context.contentResolver.openInputStream(uri)?.use { StickerStore.getInstance(context).import(it) }
+            } catch (_: Exception) {
+                null
+            }
+            withContext(Dispatchers.Main) {
+                if (count == null) {
+                    pendingError = "This is not a KieBoard+ sticker backup file."
+                } else {
+                    Toast.makeText(context, "Restored $count stickers", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     if (pendingError != null) {
         AlertDialog(
             onDismissRequest = { pendingError = null },
@@ -385,6 +423,28 @@ fun BackupRestoreScreen(
                         autoBackupFolderLauncher.launch(null)
                     }
                 }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        SettingsCategoryHeader(title = "GIFs & Stickers")
+
+        SettingsGroup {
+            SettingsNavigationItem(
+                title = "Back Up Stickers",
+                subtitle = "Save your sticker packs to a file",
+                icon = Icons.Outlined.FileUpload,
+                position = GroupPosition.TOP,
+                onClick = { exportStickersLauncher.launch(StickerStore.BACKUP_FILE_NAME) }
+            )
+
+            SettingsNavigationItem(
+                title = "Restore Stickers",
+                subtitle = "Import from a .kbstickers backup file",
+                icon = Icons.Outlined.Restore,
+                position = GroupPosition.BOTTOM,
+                onClick = { importStickersLauncher.launch(arrayOf("*/*")) }
             )
         }
 
