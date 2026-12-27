@@ -121,6 +121,8 @@ class KiebordService : InputMethodService() {
         TransliterationManagerFactory.create("bn_swadhin", preferencesState.phoneticAutoCorrect) { currentInputConnection }
     private val composingBuffer = StringBuilder()
     private var composingCursorOffset: Int = 0
+    /** The word as it was picked up from the text box, or null when it was typed here. */
+    private var recomposedWord: String? = null
     private var composingStartOffset: Int = -1
     private var pendingComposingStart: Int = -1
     private var pendingComposingEnd: Int = -1
@@ -1643,6 +1645,17 @@ class KiebordService : InputMethodService() {
         }
 
         if (composingBuffer.isNotEmpty()) {
+            if (ic != null && newSelStart == newSelEnd && composingStartOffset >= 0 &&
+                isRecomposedWordReplaced(ic, newSelStart - composingStartOffset)
+            ) {
+                clearComposingState()
+                ic.finishComposingText()
+                if (!isPassOrPin) {
+                    val recomposed = recomposeWordAtCursor(ic, newSelStart, newSelEnd)
+                    updateSuggestions(knownNotInWord = !recomposed)
+                }
+                return
+            }
             if (isStaleSelectionCollapse) {
                 return
             }
@@ -1706,7 +1719,9 @@ class KiebordService : InputMethodService() {
             // Cursor moved outside the active composing region, selection became non-empty,
             // or the host editor invalidated the composing span.
             val wordToLearn = BengaliBstiEngine.cleanPending(composingBuffer.toString()).trim()
-            if (canLearnFromCurrentEditor() && wordToLearn.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
+            if (canLearnFromCurrentEditor() && !isUntouchedRecomposedWord() &&
+                wordToLearn.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+            ) {
                 val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                 userDictionaryRepo.recordWord(wordToLearn, prevWord)
             }
@@ -2052,11 +2067,28 @@ class KiebordService : InputMethodService() {
 
     private fun clearComposingState() {
         composingBuffer.clear()
+        recomposedWord = null
         composingCursorOffset = 0
         composingStartOffset = -1
         pendingComposingStart = -1
         pendingComposingEnd = -1
         pendingComposingSel = -1
+    }
+
+    /** True while the composed word is only one the cursor was placed on, not one typed or edited here. */
+    private fun isUntouchedRecomposedWord(): Boolean = recomposedWord == composingBuffer.toString()
+
+    /**
+     * The app can change the text of a picked-up word by itself, e.g. when a spelling suggestion is
+     * chosen from its red underline. The old word must then be forgotten, or the next key would
+     * write it back over the correction.
+     */
+    private fun isRecomposedWordReplaced(ic: InputConnection, cursorOffset: Int): Boolean {
+        if (recomposedWord == null || composingBuffer.isEmpty()) return false
+        if (cursorOffset !in 0..composingBuffer.length) return false
+        val before = ic.getTextBeforeCursor(cursorOffset, 0) ?: return false
+        val after = ic.getTextAfterCursor(composingBuffer.length - cursorOffset, 0) ?: return false
+        return before.toString() + after != composingBuffer.toString()
     }
 
     private fun isComposingAllowedForCurrentEditor(): Boolean {
@@ -2152,6 +2184,7 @@ class KiebordService : InputMethodService() {
         if (ok) {
             composingBuffer.clear()
             composingBuffer.append(around.word)
+            recomposedWord = around.word
             composingCursorOffset = around.charsBeforeCursor
             composingStartOffset = wordStart
             pendingComposingStart = wordStart
@@ -2201,7 +2234,9 @@ class KiebordService : InputMethodService() {
         if (composingBuffer.isNotEmpty()) {
             val word = composingBuffer.toString().trim()
             val clean = BengaliBstiEngine.cleanPending(word)
-            if (canLearnFromCurrentEditor() && clean.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
+            if (canLearnFromCurrentEditor() && !isUntouchedRecomposedWord() &&
+                clean.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+            ) {
                 val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                 userDictionaryRepo.recordWord(clean, prevWord)
             }
@@ -2340,6 +2375,12 @@ class KiebordService : InputMethodService() {
 
         val correctionUndo = pendingCorrectionUndo
         pendingCorrectionUndo = null
+
+        // A suggestion chosen in the app may not have been reported yet; check before writing.
+        if (isRecomposedWordReplaced(ic, composingCursorOffset)) {
+            clearComposingState()
+            ic.finishComposingText()
+        }
 
         if (key.type != KeyType.DELETE) {
             lastGestureCommittedWord = ""
@@ -2865,7 +2906,9 @@ class KiebordService : InputMethodService() {
                         val shortcutMatch = personalDictionaryRepo.getShortcutMatches(raw, config.dictLang).firstOrNull()?.word
                         val committed = shortcutMatch ?: BengaliBstiEngine.cleanPending(raw)
                         val cleanCommitted = committed.trim()
-                        if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && cleanCommitted.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {
+                        if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && !isUntouchedRecomposedWord() &&
+                            cleanCommitted.length >= UserDictionaryRepository.MIN_LEARN_LENGTH
+                        ) {
                             val prevWord = getPrecedingWord(excludeComposing = true).takeIf { it.isNotBlank() }
                             userDictionaryRepo.recordWord(cleanCommitted, prevWord)
                         }
