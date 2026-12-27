@@ -208,6 +208,9 @@ fun shouldShowKeyPopup(
 
 val LocalResetOneShotShift = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
+/** Tools shown between the drawer and voice buttons. */
+private const val MAX_PINNED_TOOLS = 7
+
 @Composable
 fun KeyboardRootView(
     layout: KeyboardLayoutDef,
@@ -495,8 +498,8 @@ fun KeyboardRootView(
 
     val moveDrawerToToolbar: (ToolbarAction) -> Unit = { drawerAct ->
         if (drawerTools.contains(drawerAct)) {
-            if (pinnedTools.size >= 5) {
-                // Toolbar is already at capacity (5 tools max): swap with the slot at finger position
+            if (pinnedTools.size >= MAX_PINNED_TOOLS) {
+                // Toolbar is already at capacity: swap with the slot at finger position
                 val finger = currentFingerInRoot
                 val targetIndex = if (finger != null && rootWidthPx > 0f) {
                     val slotWidth = rootWidthPx / pinnedTools.size
@@ -507,7 +510,7 @@ fun KeyboardRootView(
                 val targetToolbarAct = pinnedTools[targetIndex]
                 interchangeTools(drawerAct, targetToolbarAct)
             } else {
-                // Toolbar has space (< 5 items): ADD TO TOOLBAR at finger slot position!
+                // Toolbar has space: ADD TO TOOLBAR at finger slot position!
                 val finger = currentFingerInRoot
                 val newPinned = pinnedTools.toMutableList()
                 if (finger != null && rootWidthPx > 0f && pinnedTools.isNotEmpty()) {

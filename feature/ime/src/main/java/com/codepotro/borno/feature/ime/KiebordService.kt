@@ -65,6 +65,7 @@ import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
 import com.codepotro.borno.feature.ime.translit.SwadhinTransliterationManager
 import com.codepotro.borno.feature.ime.translit.MultilingualState
 import com.codepotro.borno.feature.ime.translit.SwadhinLexicon
+import com.codepotro.borno.feature.ime.translit.SwadhinSuffixes
 import com.codepotro.borno.feature.ime.translit.SwadhinSmartMatch
 import com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCore
 import com.codepotro.borno.feature.ime.translit.PhoneticAutoCorrect
@@ -106,6 +107,10 @@ import kotlinx.coroutines.launch
 private const val MAX_INLINE_SUGGESTIONS = 3
 
 class KiebordService : InputMethodService() {
+
+    private companion object {
+        const val SWADHIN_MAX_SUGGESTIONS = 20
+    }
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private lateinit var preferencesRepo: KiebordPreferencesRepository
@@ -4729,8 +4734,16 @@ class KiebordService : InputMethodService() {
             } else {
                 SwadhinSmartMatchCore.Result(null, emptyList())
             }
+            // Listed stem + ending (amarta -> আমারটা). It leads only when nothing else is a real word.
+            val composed = SwadhinSuffixes.compose(raw) { SwadhinLexicon.lookup(it) }
+            if (rest.isEmpty() && listed.isEmpty() && smart.primary == null && !SwadhinSmartMatch.isKnown(base)) {
+                composed.firstOrNull { it.clear }?.let { rest.add(it.word) }
+            }
             smart.primary?.let { rest.add(it) }
+            // For a listed spelling the composed words are likelier than the engine's own try.
+            if (listed.isNotEmpty()) composed.forEach { rest.add(it.word) }
             if (base.isNotEmpty() && !containsLatinText(base)) rest.add(base)
+            composed.forEach { rest.add(it.word) }
             for (word in smart.extras) if (!containsLatinText(word)) rest.add(word)
         }
         // ri at the start of a word is রি first; the ঋ form stays a later alternative.
@@ -4764,9 +4777,10 @@ class KiebordService : InputMethodService() {
         if (preferencesState.learnedWordsEnabled) {
             words.addAll(userDictionaryRepo.getCompletions(word, 5) { !containsLatinText(it) })
         }
-        words.addAll(NativeEngine.querySuggestions(word, "bn_exact", 12).filter { !containsLatinText(it) })
+        val maxWords = if (activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN) SWADHIN_MAX_SUGGESTIONS else 12
+        words.addAll(NativeEngine.querySuggestions(word, "bn_exact", maxWords).filter { !containsLatinText(it) })
         return filterAndMarkCandidates(
-            words.take(12).mapIndexed { i, w -> SuggestionCandidate(text = w, isPrimary = i == 0) }
+            words.take(maxWords).mapIndexed { i, w -> SuggestionCandidate(text = w, isPrimary = i == 0) }
         )
     }
 
@@ -4955,6 +4969,7 @@ class KiebordService : InputMethodService() {
                     translit.takeIf { it.isNotEmpty() && !containsLatinText(it) }.orEmpty()
                 }
 
+                val maxListed = if (isSwadhin) SWADHIN_MAX_SUGGESTIONS else 16
                 val list = mutableListOf<SuggestionCandidate>()
                 val isSwadhinRememberedChoice = !rememberedChoice.isNullOrEmpty()
 
@@ -5080,7 +5095,7 @@ class KiebordService : InputMethodService() {
                 val personalPrefixes = (if (raw.isNotBlank()) personalDictionaryRepo.getPrefixMatches(raw, "bn", 3) else emptyList()) +
                         (if (primaryWord.isNotEmpty()) personalDictionaryRepo.getPrefixMatches(primaryWord, "bn", 3) else emptyList())
                 for (entry in personalPrefixes) {
-                    if (list.size < 16 && list.none { it.text == entry.word }) {
+                    if (list.size < maxListed && list.none { it.text == entry.word }) {
                         list.add(SuggestionCandidate(text = entry.word, isPrimary = false, isLearned = true))
                     }
                 }
@@ -5123,7 +5138,7 @@ class KiebordService : InputMethodService() {
                     }
 
                     for (w in learnedCandidates.distinct()) {
-                        if (w != primaryWord && list.size < 16 && list.none { it.text == w }) {
+                        if (w != primaryWord && list.size < maxListed && list.none { it.text == w }) {
                             list.add(SuggestionCandidate(text = w, isPrimary = false))
                         }
                     }
@@ -5134,7 +5149,7 @@ class KiebordService : InputMethodService() {
                         raw.contains("oi", ignoreCase = true) ||
                         (raw.contains("ri") && !raw.contains("rri"))
                 for ((idx, alt) in phoneticAlts.withIndex()) {
-                    if (list.size < 16 && list.none { it.text == alt }) {
+                    if (list.size < maxListed && list.none { it.text == alt }) {
                         val isLearned = userDictionaryRepo.isLearned(alt)
                         val isDirectComplexKarAlt = hasComplexKarLower && idx == 0
                         // Keep whole-word phonetic alternatives even when absent from the dictionary.
@@ -5150,7 +5165,7 @@ class KiebordService : InputMethodService() {
                 if (isSwadhin && raw.length < 3) {
                     val shortEnglishPronunciation = SwadhinLexicon.englishPronunciation(raw)
                     if (!shortEnglishPronunciation.isNullOrEmpty() &&
-                        list.size < 16 && list.none { it.text == shortEnglishPronunciation }
+                        list.size < maxListed && list.none { it.text == shortEnglishPronunciation }
                     ) {
                         list.add(
                             SuggestionCandidate(
@@ -5163,22 +5178,22 @@ class KiebordService : InputMethodService() {
                 }
 
                 // 5. Dictionary completions from bn.dict matching primary transliteration prefix
-                if (primaryWord.isNotEmpty() && list.size < 16) {
+                if (primaryWord.isNotEmpty() && list.size < maxListed) {
                     val dictMatches = if (preferencesState.bengaliSmartPhonetic && isBornoFamilyLayout(activeLayout.id)) {
-                        NativeEngine.querySuggestions(primaryWord, activeLayout.id, 16)
+                        NativeEngine.querySuggestions(primaryWord, activeLayout.id, maxListed)
                     } else {
-                        NativeEngine.querySuggestions(primaryWord, "bn_exact", 16)
+                        NativeEngine.querySuggestions(primaryWord, "bn_exact", maxListed)
                     }.filter { it != primaryWord && !containsLatinText(it) }
 
                     for (match in dictMatches) {
-                        if (list.size < 16 && list.none { it.text == match }) {
+                        if (list.size < maxListed && list.none { it.text == match }) {
                             list.add(SuggestionCandidate(text = match, isPrimary = false))
                         }
                     }
                 }
 
                 insertEmojiSuggestions(list, raw, rightAfterMain = isSwadhin)
-                activeSuggestions = filterAndMarkCandidates(list.take(if (isSwadhin) 16 else 12))
+                activeSuggestions = filterAndMarkCandidates(list.take(if (isSwadhin) maxListed else 12))
                 return
             } else if (composingBuffer.isEmpty()) {
                 val notInWord = if (knownNotInWord) {
@@ -5234,13 +5249,14 @@ class KiebordService : InputMethodService() {
                 } else emptyList()
                 (direct + lower).distinct()
             } else emptyList()
-            val matches = NativeEngine.querySuggestions(queryPrefix, config.dictLang, 12)
+            val maxWords = if (activeLayout.id == KiebordPreferences.LAYOUT_BN_SWADHIN) SWADHIN_MAX_SUGGESTIONS else 12
+            val matches = NativeEngine.querySuggestions(queryPrefix, config.dictLang, maxWords)
                 .filter(config.isValidCandidate)
 
             val rawMergedWords = if (shortcutWords.isNotEmpty()) {
-                (shortcutWords + listOf(prefix) + otherPersonalWords + learned + matches).distinct().take(12)
+                (shortcutWords + listOf(prefix) + otherPersonalWords + learned + matches).distinct().take(maxWords)
             } else {
-                (personalWords + learned + matches).distinct().take(12)
+                (personalWords + learned + matches).distinct().take(maxWords)
             }
 
             val mergedWords = rawMergedWords.map { formatSuggestionCandidateCase(it, prefix) }.distinct()

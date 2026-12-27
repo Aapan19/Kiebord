@@ -16,7 +16,7 @@ object SwadhinSmartMatch {
     private fun isKnownExact(word: String): Boolean =
         SwadhinLexicon.containsWord(word) || (NativeEngine.isAvailable() && NativeEngine.isWord(word, "bn"))
 
-    private fun isKnown(word: String): Boolean {
+    fun isKnown(word: String): Boolean {
         if (isKnownExact(word)) return true
         val split = SwadhinSmartMatchCore.splitNukta(word)
         return split != word && isKnownExact(split)
