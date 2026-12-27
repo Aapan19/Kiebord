@@ -30,7 +30,7 @@ A free, open-source input method editor (IME) for Android built with Jetpack Com
 KieBoard+ keeps the features of the original Kiebord and adds:
 
 ### Bangla typing
-* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking, up to 20 suggestions, and word-plus-ending suggestions (`amarta` → আমারটা).
+* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking. *(Next release:* up to 20 suggestions, and word-plus-ending suggestions such as `amarta` → আমারটা.*)*
 * **কার after backspace:** type a vowel after a consonant and it joins as a কার, with suggestions for the whole word.
 * **Undo correction with backspace:** bring back what you typed (can be turned off).
 * **Multilingual Typing** for স্বাধীন, বর্ণ ফোনেটিক and অভ্র.
