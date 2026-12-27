@@ -22,7 +22,6 @@ enum class StylishStyle(val label: String) {
     SUPERSCRIPT("Superscript"),
     SUBSCRIPT("Subscript"),
     UPSIDE_DOWN("Upside Down"),
-    ROMAN("Roman Numerals"),
     PARENTHESIZED("Parenthesized"),
     UNDERLINE("Underline"),
     DOUBLE_UNDERLINE("Double Underline"),
@@ -68,7 +67,6 @@ enum class StylishStyle(val label: String) {
             SUPERSCRIPT -> (if (upper) SUPER_CAPITAL[i] else SUPER_SMALL[i]).ifEmpty { c.toString() }
             SUBSCRIPT -> SUB[i].ifEmpty { c.toString() }
             UPSIDE_DOWN -> if (upper) FLIP_CAPITAL[i] else FLIP_SMALL[i]
-            ROMAN -> ROMAN_LETTERS[c.uppercaseChar()]?.let { codePoint(if (upper) it else it + 0x10) } ?: c.toString()
             UNDERLINE -> "$c\u0332"
             DOUBLE_UNDERLINE -> "$c\u0333"
             STRIKETHROUGH -> "$c\u0336"
@@ -86,9 +84,6 @@ enum class StylishStyle(val label: String) {
         val FRAKTUR_GAPS = mapOf('C' to 0x212D, 'H' to 0x210C, 'I' to 0x2111, 'R' to 0x211C, 'Z' to 0x2128)
         val DOUBLE_GAPS = mapOf(
             'C' to 0x2102, 'H' to 0x210D, 'N' to 0x2115, 'P' to 0x2119, 'Q' to 0x211A, 'R' to 0x211D, 'Z' to 0x2124
-        )
-        val ROMAN_LETTERS = mapOf(
-            'I' to 0x2160, 'V' to 0x2164, 'X' to 0x2169, 'L' to 0x216C, 'C' to 0x216D, 'D' to 0x216E, 'M' to 0x216F
         )
 
         // a to z; an empty entry means Unicode has no such letter and the plain one is kept
