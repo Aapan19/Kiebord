@@ -149,7 +149,7 @@ fun SuggestionStripView(
                     style = TextStyle(
                         fontSize = fontSize,
                         fontWeight = fontWeight,
-                        fontFamily = fontFamily,
+                        fontFamily = suggestionFontFamily(candidate.text, fontFamily),
                         letterSpacing = 0.sp
                     ),
                     maxLines = 1
@@ -298,7 +298,7 @@ fun SuggestionStripView(
                                     color = if (isPrimary) primaryTextColor else colorScheme.effectiveToolbarForeground,
                                     fontSize = if (isPrimary) primaryFontSize else secondaryFontSize,
                                     fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontFamily = fontFamily,
+                                    fontFamily = suggestionFontFamily(candidate.text, fontFamily),
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false,
@@ -358,7 +358,7 @@ fun SuggestionStripView(
                                     color = if (isPrimary) primaryTextColor else colorScheme.effectiveToolbarForeground,
                                     fontSize = if (isPrimary) primaryFontSize else secondaryFontSize,
                                     fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontFamily = fontFamily,
+                                    fontFamily = suggestionFontFamily(candidate.text, fontFamily),
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false,
