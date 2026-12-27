@@ -1,14 +1,15 @@
 # KieBoard+
 **A community fork of [Kiebord (Borno Community Edition)](https://github.com/JayedAhsan/Kiebord) by [Jayed Ahsan Saad](https://jayed.me).**
 <p align="center">
-<img width="128" height="128" alt="Kiebord" src="https://github.com/user-attachments/assets/346d3099-7f42-462a-931c-959a216ebccc" />
+<img width="128" height="128" alt="KieBoard+ icon" src="docs/images/kieboardplus-icon.png" />
 </p>
 
+<p align="center">বাংলা ও ইংরেজি লেখার জন্য ফ্রি, ওপেন সোর্স অ্যান্ড্রয়েড কিবোর্ড</p>
 
 <table>
   <tr>
-<td><img width="512" alt="borno-phonetic" src="https://github.com/user-attachments/assets/35c84108-40bb-4f04-99e7-04c9f9d58019" /></td>
-<td><img width="512" alt="national" src="https://github.com/user-attachments/assets/ce2f1910-4eb1-4d67-8f2b-b00b0153ae72" /></td>
+<td><img width="512" alt="স্বাধীন layout, light theme" src="docs/images/layout-swadhin.jpg" /></td>
+<td><img width="512" alt="English layout, dark theme" src="docs/images/layout-english.jpg" /></td>
   </tr>
 </table>
 
@@ -28,18 +29,35 @@ A free, open-source input method editor (IME) for Android built with Jetpack Com
 
 KieBoard+ keeps the features of the original Kiebord and adds:
 
-* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking.
-* **Translator:** on-device (ML Kit, Bergamot) and online engines, using your own API keys.
+### Bangla typing
+* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking, up to 20 suggestions, and word-plus-ending suggestions (`amarta` → আমারটা).
+* **কার after backspace:** type a vowel after a consonant and it joins as a কার, with suggestions for the whole word.
+* **Undo correction with backspace:** bring back what you typed (can be turned off).
 * **Multilingual Typing** for স্বাধীন, বর্ণ ফোনেটিক and অভ্র.
 * **Learned-word backup and restore.**
+
+### Tools
+* **Spell checker** *(next release)*: offline Bangla and English red underlines with suggestions, in apps that use the Android spell checker.
+* **Stylish Text** *(next release)*: type English letters in 25 Unicode styles.
+* **GIFs and stickers** *(next release)*: your own files, in named packs, with backup.
+* **Translator:** on-device (ML Kit, Bergamot) and online engines, using your own API keys.
+* **Split keyboard**, with a toolbar shortcut.
+* **Toolbar:** up to 7 tools of your choice *(more than 5 from the next release)*.
+* **Autofill suggestions** in the toolbar (Android 11+, in supported apps).
 * **Clipboard:** recent screenshots, pinning, a history on/off switch, and no saving of clips marked sensitive.
 * **Emoji:** size setting and last-used emoji while the symbols keyboard is open.
 
 It installs as a separate app (`com.codepotro.borno.kiebord.plus`), so it can sit beside the original.
 
-**Download:** [Releases](https://github.com/Aapan19/Kiebord/releases). Most phones need the `arm64-v8a` Full APK. Medium has no ML Kit, Lite is online translation only, and older 32-bit phones use the `armeabi-v7a` Full APK.
+---
 
-Some features listed here may be newer than the latest release.
+## Install
+
+1. Download an APK from [Releases](https://github.com/Aapan19/Kiebord/releases). Most phones need the `arm64-v8a` Full APK. Medium has no ML Kit, Lite is online translation only, and older 32-bit phones use the `armeabi-v7a` Full APK.
+2. Open KieBoard+ and follow the steps to enable and select the keyboard.
+3. For spelling underlines, also choose **KieBoard+** as the *Spell checker* in your phone's settings.
+
+Features marked *(next release)* are already in the source code but not yet in a downloadable release.
 
 ---
 ## Overview
