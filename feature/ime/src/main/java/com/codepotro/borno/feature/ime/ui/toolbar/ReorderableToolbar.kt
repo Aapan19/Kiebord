@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.GifBox
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.outlined.CropFree
@@ -86,7 +87,8 @@ enum class ToolbarAction {
     TRANSLATE,
     SHARE_BORNO,
     SPLIT_KEYBOARD,
-    STICKERS
+    STICKERS,
+    STYLISH_TEXT
 }
 
 data class ToolbarItem(
@@ -124,6 +126,7 @@ fun ReorderableToolbar(
     isSplitActive: Boolean = false,
     isTranslatorActive: Boolean = false,
     isStickersActive: Boolean = false,
+    isStylishActive: Boolean = false,
     isCustomizeMode: Boolean = false,
     scaleFactor: Float = 1.0f,
     isToolEnabled: (ToolbarAction) -> Boolean = { true },
@@ -180,6 +183,7 @@ fun ReorderableToolbar(
             ToolbarAction.TRANSLATE to ToolbarItem(ToolbarAction.TRANSLATE, icon = Icons.Outlined.Translate, description = "Translate"),
             ToolbarAction.SPLIT_KEYBOARD to ToolbarItem(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, description = "Split Keyboard"),
             ToolbarAction.STICKERS to ToolbarItem(ToolbarAction.STICKERS, icon = Icons.Outlined.GifBox, description = "GIF & Stickers"),
+            ToolbarAction.STYLISH_TEXT to ToolbarItem(ToolbarAction.STYLISH_TEXT, icon = Icons.Outlined.TextFields, description = "Stylish Text"),
             ToolbarAction.SHARE_BORNO to ToolbarItem(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, description = "Share Borno")
         )
     }
@@ -235,6 +239,7 @@ fun ReorderableToolbar(
                         ToolbarAction.EMOJI_ROW_TOGGLE -> isEmojiRowActive
                         ToolbarAction.SPLIT_KEYBOARD -> isSplitActive
                         ToolbarAction.STICKERS -> isStickersActive
+                        ToolbarAction.STYLISH_TEXT -> isStylishActive
                         ToolbarAction.TRANSLATE -> isTranslatorActive
                         else -> false
                     }
