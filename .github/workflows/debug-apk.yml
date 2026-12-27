@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - swadhin-suggestions-toolbar
       - feature-own-stickers
       - fix-chihno-suggestions
       - move-get-borno
@@ -105,6 +106,8 @@ jobs:
           --tests "com.codepotro.borno.feature.ime.translit.MultilingualStateTest"
           --tests "com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManagerTest"
           --tests "com.codepotro.borno.feature.ime.spell.SpellRulesTest"
+          --tests "com.codepotro.borno.feature.ime.translit.SwadhinSuffixesTest"
+          --tests "com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCoreTest"
           --no-daemon
 
       - name: Run keyboard preference default tests
