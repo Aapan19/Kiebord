@@ -277,6 +277,12 @@ object EmojiSearchCatalog {
         val lastCharCount = Character.charCount(lastCodePoint)
         i -= lastCharCount
 
+        // Stylish Text lines: remove the line together with its letter.
+        if (lastCodePoint == 0x0332 || lastCodePoint == 0x0333 || lastCodePoint == 0x0336 || lastCodePoint == 0x0305) {
+            val letter = if (i > 0) text[i - 1] else ' '
+            return if (letter in 'a'..'z' || letter in 'A'..'Z') 2 else 1
+        }
+
         if (lastCodePoint < 0x2000 && lastCodePoint != 0x00A9 && lastCodePoint != 0x00AE) {
             return 1
         }

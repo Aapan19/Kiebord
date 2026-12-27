@@ -138,6 +138,7 @@ fun ToolsDrawerView(
             ToolbarAction.TRANSLATE to DrawerTool(ToolbarAction.TRANSLATE, icon = Icons.Outlined.Translate, label = "Translate"),
             ToolbarAction.SPLIT_KEYBOARD to DrawerTool(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, label = "Split"),
             ToolbarAction.STICKERS to DrawerTool(ToolbarAction.STICKERS, icon = Icons.Outlined.GifBox, label = "Stickers"),
+            ToolbarAction.STYLISH_TEXT to DrawerTool(ToolbarAction.STYLISH_TEXT, icon = Icons.Outlined.TextFields, label = "Stylish Text"),
             ToolbarAction.SHARE_BORNO to DrawerTool(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, label = "Share Borno")
         )
     }

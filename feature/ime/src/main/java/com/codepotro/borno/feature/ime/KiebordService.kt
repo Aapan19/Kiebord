@@ -60,6 +60,7 @@ import com.codepotro.borno.feature.ime.hardware.HardwareKeyEventProcessor
 import com.codepotro.borno.feature.ime.hardware.HardwareKeyboardDetector
 import com.codepotro.borno.feature.ime.ui.hardware.HardwareKeyboardBar
 import com.codepotro.borno.feature.ime.lifecycle.KeyboardViewLifecycleOwner
+import com.codepotro.borno.feature.ime.stylish.StylishStyle
 import com.codepotro.borno.feature.ime.translit.VowelContinuation
 import com.codepotro.borno.feature.ime.translit.BengaliBstiEngine
 import com.codepotro.borno.feature.ime.translit.SwadhinTransliterationManager
@@ -110,6 +111,8 @@ class KiebordService : InputMethodService() {
 
     private companion object {
         const val SWADHIN_MAX_SUGGESTIONS = 20
+        /** Under-, strike- and over-lines that Stylish Text puts after a letter. */
+        const val STYLE_LINES = "\u0332\u0333\u0336\u0305"
     }
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
@@ -126,6 +129,8 @@ class KiebordService : InputMethodService() {
         TransliterationManagerFactory.create("bn_swadhin", preferencesState.phoneticAutoCorrect) { currentInputConnection }
     private val composingBuffer = StringBuilder()
     private var composingCursorOffset: Int = 0
+    /** The chosen Stylish Text style; null while typing normally. */
+    private var stylishStyle by mutableStateOf<StylishStyle?>(null)
     /** The word as it was picked up from the text box, or null when it was typed here. */
     private var recomposedWord: String? = null
     private var composingStartOffset: Int = -1
@@ -1115,6 +1120,8 @@ class KiebordService : InputMethodService() {
                     onPasteImage = ::pasteClipImage,
                     onSendSticker = ::sendSticker,
                     onAddStickers = ::openStickerPicker,
+                    stylishStyle = stylishStyle,
+                    onStylishStyleChange = ::selectStylishStyle,
                     onRequestImageAccess = ::requestClipboardImageAccess,
                     lastDeletedBatch = lastDeletedBatchState,
                     onGestureCommit = ::handleGestureCommit,
@@ -2122,7 +2129,7 @@ class KiebordService : InputMethodService() {
     ): Boolean {
         if ((::voiceInputManager.isInitialized && voiceInputManager.isListening) || isApplyingVoiceEdit) return false
         if (isDeleteLongPressActive || isSwipeDeleting || isSpacebarTrackpadActive || SystemClock.uptimeMillis() < suppressRecomposeUntilMs) return false
-        if (ic == null || !isComposingAllowedForCurrentEditor()) return false
+        if (ic == null || !isComposingAllowedForCurrentEditor() || activeStylishStyle() != null) return false
         if (selStart != null && selEnd != null && selStart != selEnd) return false
         if (selStart == null || selEnd == null) {
             if (!ic.getSelectedText(0).isNullOrEmpty()) return false
@@ -2367,6 +2374,62 @@ class KiebordService : InputMethodService() {
         return true
     }
 
+    private fun selectStylishStyle(style: StylishStyle?) {
+        finishComposing()
+        stylishStyle = style
+        activeSuggestions = emptyList()
+        if (style == null) updateSuggestions()
+    }
+
+    /** The style applies on English and other Latin layouts, never where Bangla is produced. */
+    private fun activeStylishStyle(): StylishStyle? {
+        val style = stylishStyle ?: return null
+        val layout = primaryAlphaLayout
+        if (isBanglaLayout(layout) || isM17nLayout() || TransliterationManagerFactory.isTransliterationLayout(layout.id) ||
+            PredefinedLayouts.isNumberLayout(activeLayout.id)
+        ) return null
+        val info = currentEditorInfoState ?: currentInputEditorInfo
+        // Addresses and passwords would stop working with look-alike letters.
+        if (info == null || InputModeResolver.isPasswordField(info) || InputModeResolver.isEmailField(info) ||
+            InputModeResolver.isDirectCommit(info) ||
+            info.inputType and InputType.TYPE_MASK_VARIATION == InputType.TYPE_TEXT_VARIATION_URI
+        ) return null
+        return style
+    }
+
+    /** Writes a key in the chosen style. False when the key should be handled as usual. */
+    private fun handleStylishKey(ic: InputConnection, key: KeyDef, style: StylishStyle): Boolean {
+        // Upside-down text grows to the left, so the cursor stays in front of what is written.
+        val flipped = style == StylishStyle.UPSIDE_DOWN
+        val cursorPosition = if (flipped) 0 else 1
+        when (key.type) {
+            KeyType.CHARACTER -> {
+                val shift = if (!activeLayout.hasShiftKey() || isDedicatedNumberKey(key)) ShiftState.UNSHIFTED else shiftState
+                val text = key.textToCommit(shift)
+                if (!flipped && text.none { it in 'a'..'z' || it in 'A'..'Z' }) return false
+                finishComposing()
+                symbolModeAutoReturn.onCharacterTyped(isSymbolsMode && activeLayout.isSymbolsLayout(), text)
+                ic.commitText(style.apply(text), cursorPosition)
+                if (shiftState == ShiftState.ONE_SHOT) shiftState = ShiftState.UNSHIFTED
+            }
+            KeyType.SPACE -> {
+                if (!flipped) return false
+                ic.commitText(" ", cursorPosition)
+            }
+            KeyType.DELETE -> {
+                if (!flipped || !ic.getSelectedText(0).isNullOrEmpty()) return false
+                val after = ic.getTextAfterCursor(2, 0) ?: return false
+                if (after.isEmpty()) return false
+                val length = if (after.length > 1 && Character.isSurrogatePair(after[0], after[1])) 2 else 1
+                ic.deleteSurroundingText(0, length)
+            }
+            else -> return false
+        }
+        lastDeletedBatchState = null
+        activeSuggestions = emptyList()
+        return true
+    }
+
     private fun handleKeyTap(key: KeyDef) {
         isSpacebarTrackpadActive = false
         isDeleteLongPressActive = false
@@ -2401,6 +2464,9 @@ class KiebordService : InputMethodService() {
         if (key.type != KeyType.SHIFT) {
             lastShiftTapTime = 0L
         }
+
+        val style = activeStylishStyle()
+        if (style != null && handleStylishKey(ic, key, style)) return
 
         when (key.type) {
             KeyType.CHARACTER -> {
@@ -3158,12 +3224,17 @@ class KiebordService : InputMethodService() {
             (absDistance / stepPx).toInt().coerceIn(0, textLen)
         }
 
+        fun wholeCharacter(at: Int): Int {
+            val splits = at in 1 until textLen &&
+                (swipeDeleteInitialText[at].isLowSurrogate() || swipeDeleteInitialText[at] in STYLE_LINES)
+            return if (splits) at - 1 else at
+        }
         if (swipeDeleteInitialCursor != -1) {
             val cur = swipeDeleteInitialCursor.coerceIn(0, textLen)
-            val start = (cur - charsToSelect).coerceIn(0, textLen)
+            val start = wholeCharacter((cur - charsToSelect).coerceIn(0, textLen))
             ic.setSelection(start, cur)
         } else {
-            val start = (textLen - charsToSelect).coerceIn(0, textLen)
+            val start = wholeCharacter((textLen - charsToSelect).coerceIn(0, textLen))
             ic.setSelection(start, textLen)
         }
     }
@@ -4586,7 +4657,7 @@ class KiebordService : InputMethodService() {
         val editorInfo = currentEditorInfoState ?: currentInputEditorInfo
         if (!preferencesState.gestureTypingEnabled || !activeLayout.isQwertyBased() ||
             InputModeResolver.isDirectCommit(editorInfo) || InputModeResolver.isPasswordField(editorInfo)) return
-        if (trail.size < 2 || centroids.isEmpty()) return
+        if (trail.size < 2 || centroids.isEmpty() || activeStylishStyle() != null) return
 
         gestureCommitJob?.cancel()
         gestureCommitJob = serviceScope.launch(kotlinx.coroutines.Dispatchers.Default) {
@@ -4903,7 +4974,7 @@ class KiebordService : InputMethodService() {
             !NativeEngine.isAvailable() || isSymbolsMode || PredefinedLayouts.isNumberLayout(activeLayout.id) ||
             InputModeResolver.isPasswordField(editorInfo) ||
             InputModeResolver.isDirectCommit(editorInfo) ||
-            InputModeResolver.shouldSuppressSuggestions(editorInfo)) {
+            InputModeResolver.shouldSuppressSuggestions(editorInfo) || activeStylishStyle() != null) {
             rawNextWordPredictions = emptyList()
             nextWordManualShiftActive = false
             activeSuggestions = emptyList()

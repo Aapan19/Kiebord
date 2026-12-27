@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - stylish-text
       - swadhin-suggestions-toolbar
       - feature-own-stickers
       - fix-chihno-suggestions
@@ -106,6 +107,7 @@ jobs:
           --tests "com.codepotro.borno.feature.ime.translit.MultilingualStateTest"
           --tests "com.codepotro.borno.feature.ime.clipboard.SandboxedClipboardManagerTest"
           --tests "com.codepotro.borno.feature.ime.spell.SpellRulesTest"
+          --tests "com.codepotro.borno.feature.ime.stylish.StylishTextTest"
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSuffixesTest"
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCoreTest"
           --no-daemon
