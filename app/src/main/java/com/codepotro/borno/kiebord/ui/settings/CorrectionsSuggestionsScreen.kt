@@ -495,7 +495,7 @@ fun CorrectionsSuggestionsScreen(
             )
 
             SettingsNavigationItem(
-                title = "বানান পরীক্ষা",
+                title = "Spell Check Test",
                 subtitle = "Check what the KieBoard+ spell checker answers for your words",
                 position = GroupPosition.BOTTOM,
                 onClick = { context.startActivity(Intent(context, SpellTestActivity::class.java)) }
