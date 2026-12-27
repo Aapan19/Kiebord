@@ -30,20 +30,6 @@ class SpellRules(
         }
     }
 
-    /** Says why [check] answers as it does; used by the spelling test page. */
-    fun explain(word: String): String {
-        val result = check(word)
-        if (result != null) return "Misspelled. Suggestions: " + result.suggestions.joinToString(", ")
-        val clean = normalize(word.trim())
-        return when {
-            isUserWord(clean) -> "Not marked: in your personal dictionary"
-            clean.all(::isBanglaChar) && forms(clean).any(isBanglaWord) -> "Correct: in the word list"
-            clean.all(::isBanglaChar) && knownWithSuffix(clean) -> "Correct: known word with an ending"
-            isLearnedWord(clean) -> "Not marked: learned from your typing"
-            else -> "Not marked: no close word found, or it is fine"
-        }
-    }
-
     private fun known(word: String): Boolean =
         forms(word).any { isBanglaWord(it) || isUserWord(it) }
 

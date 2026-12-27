@@ -171,11 +171,6 @@
                 android:resource="@xml/method" />
         </service>
 
-        <activity
-            android:name="com.codepotro.borno.feature.ime.spell.SpellTestActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
-
         <service
             android:name="com.codepotro.borno.feature.ime.spell.KiebordSpellCheckerService"
             android:exported="true"
