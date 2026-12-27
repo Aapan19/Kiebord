@@ -1,4 +1,7 @@
 <resources>
     <string name="ime_service_name">Kiebord Service</string>
     <string name="ime_name">Kiebord</string>
+    <string name="spell_checker_name">Kiebord Spell Checker</string>
+    <string name="spell_checker_bangla">Bangla</string>
+    <string name="spell_checker_english">English</string>
 </resources>
