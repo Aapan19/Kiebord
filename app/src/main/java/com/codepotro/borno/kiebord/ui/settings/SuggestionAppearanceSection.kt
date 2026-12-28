@@ -1,6 +1,20 @@
 package com.codepotro.borno.kiebord.ui.settings
 
 import android.widget.Toast
+import com.codepotro.borno.theme.KeyboardFontFamily
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -68,13 +82,8 @@ fun SuggestionAppearanceSection(
     SettingsCategoryHeader(title = "Font & Suggestion Size")
 
     SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
-        choices.forEachIndexed { index, (choice, label) ->
-            SettingsRadioOption(
-                title = label,
-                selected = current == choice,
-                position = if (index == 0) GroupPosition.TOP else GroupPosition.MIDDLE,
-                onSelect = { onUpdateFont(choice) }
-            )
+        SettingsItemCard(position = GroupPosition.TOP) {
+            FontDropdown(choices, current, onUpdateFont)
         }
         SettingsToggleItem(
             title = "Use this font on the keys too",
@@ -130,5 +139,63 @@ fun SuggestionAppearanceSection(
         if (preferences.suggestionSizeStep != KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) {
             TextButton(onClick = { onUpdateSizeStep(KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) }) { Text("Default size") }
         }
+    }
+}
+
+private const val FONT_SAMPLE_BANGLA = "চিহ্ন অপরাহ্ণ ক্ষমা স্বাধীন বিজ্ঞান কর্মী "
+private const val FONT_SAMPLE_ENGLISH = "Hello World"
+
+/** The chosen font; tapping it lists every font, each with a sample written in it. */
+@Composable
+private fun FontDropdown(
+    choices: List<Pair<String, String>>,
+    current: String,
+    onSelect: (String) -> Unit
+) {
+    val colors = LocalSettingsColors.current
+    var open by remember { mutableStateOf(false) }
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { open = true }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = "Font", color = colors.sectionTitle, fontSize = 13.sp)
+                Text(text = fontSample(choices.first { it.first == current }), fontSize = 16.sp)
+            }
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = "Choose font")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            choices.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(text = fontSample(item), fontSize = 17.sp) },
+                    trailingIcon = if (item.first == current) {
+                        { Icon(Icons.Filled.Check, contentDescription = "Selected") }
+                    } else {
+                        null
+                    },
+                    onClick = {
+                        open = false
+                        onSelect(item.first)
+                    }
+                )
+            }
+        }
+    }
+}
+
+/** "Hadi - sample": the name in the usual font, the sample in the font itself. */
+@Composable
+private fun fontSample(choice: Pair<String, String>): AnnotatedString {
+    val context = LocalContext.current
+    val family = remember(choice.first) { SuggestionFonts.family(context, choice.first) }
+    return buildAnnotatedString {
+        append("${choice.second} - ")
+        // Default: the phone's font for Bangla and the keyboard font for English, as in the bar.
+        withStyle(SpanStyle(fontFamily = family ?: FontFamily.Default)) { append(FONT_SAMPLE_BANGLA) }
+        withStyle(SpanStyle(fontFamily = family ?: KeyboardFontFamily)) { append(FONT_SAMPLE_ENGLISH) }
     }
 }
