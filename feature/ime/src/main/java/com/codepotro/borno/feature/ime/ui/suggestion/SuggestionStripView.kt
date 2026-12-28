@@ -92,6 +92,7 @@ fun SuggestionStripView(
 
     val colorScheme = KiebordTheme.colorScheme
     val fontFamily = KiebordTheme.fontFamily
+    val style = LocalSuggestionStyle.current
     val isScrollableMode = mode == KiebordPreferences.SUGGESTION_BAR_MODE_SCROLLABLE
 
     BoxWithConstraints(
@@ -110,8 +111,8 @@ fun SuggestionStripView(
             scaleFactor.coerceIn(0.85f, 1.25f)
         }
 
-        val primaryFontSize = (18.5f * effectiveScale).coerceIn(15f, 20f).sp
-        val secondaryFontSize = (17.5f * effectiveScale).coerceIn(14f, 19f).sp
+        val primaryFontSize = ((18.5f * effectiveScale).coerceIn(15f, 20f) * style.sizeScale).sp
+        val secondaryFontSize = ((17.5f * effectiveScale).coerceIn(14f, 19f) * style.sizeScale).sp
 
         val expandBtnSize = (36 * effectiveScale).coerceIn(28f, 38f).dp
         val expandBtnIconSize = (22 * effectiveScale).coerceIn(18f, 22f).dp
@@ -135,6 +136,7 @@ fun SuggestionStripView(
             maxVisibleCandidates,
             onExpandToggle != null,
             fontFamily,
+            style.family,
             primaryFontSize,
             secondaryFontSize,
             chipPaddingPx,
@@ -149,7 +151,7 @@ fun SuggestionStripView(
                     style = TextStyle(
                         fontSize = fontSize,
                         fontWeight = fontWeight,
-                        fontFamily = suggestionFontFamily(candidate.text, fontFamily),
+                        fontFamily = suggestionFontFamily(candidate.text, fontFamily, style.family),
                         letterSpacing = 0.sp
                     ),
                     maxLines = 1
@@ -298,7 +300,7 @@ fun SuggestionStripView(
                                     color = if (isPrimary) primaryTextColor else colorScheme.effectiveToolbarForeground,
                                     fontSize = if (isPrimary) primaryFontSize else secondaryFontSize,
                                     fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontFamily = suggestionFontFamily(candidate.text, fontFamily),
+                                    fontFamily = suggestionFontFamily(candidate.text, fontFamily, style.family),
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false,
@@ -358,7 +360,7 @@ fun SuggestionStripView(
                                     color = if (isPrimary) primaryTextColor else colorScheme.effectiveToolbarForeground,
                                     fontSize = if (isPrimary) primaryFontSize else secondaryFontSize,
                                     fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontFamily = suggestionFontFamily(candidate.text, fontFamily),
+                                    fontFamily = suggestionFontFamily(candidate.text, fontFamily, style.family),
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
                                     softWrap = false,

@@ -1,0 +1,121 @@
+package com.codepotro.borno.kiebord.ui.settings
+
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.codepotro.borno.data.prefs.KiebordPreferences
+import com.codepotro.borno.feature.ime.ui.suggestion.SuggestionFonts
+import com.codepotro.borno.feature.ime.ui.suggestion.rememberSuggestionStyle
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Font and size of the words in the suggestion bar, with a preview. */
+@Composable
+fun SuggestionAppearanceSection(
+    preferences: KiebordPreferences,
+    onUpdateFont: (String) -> Unit,
+    onUpdateSizeStep: (Int) -> Unit
+) {
+    val context = LocalContext.current
+    val colors = LocalSettingsColors.current
+    val scope = rememberCoroutineScope()
+    var custom by remember { mutableStateOf(SuggestionFonts.customFonts(context)) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val name = withContext(Dispatchers.IO) { SuggestionFonts.import(context, uri) }
+            if (name == null) {
+                Toast.makeText(context, "Could not add this file. Choose a .ttf or .otf font.", Toast.LENGTH_LONG).show()
+            } else {
+                custom = SuggestionFonts.customFonts(context)
+                onUpdateFont(SuggestionFonts.customChoice(name))
+            }
+        }
+    }
+
+    val choices = listOf(
+        SuggestionFonts.DEFAULT to "Default",
+        SuggestionFonts.HADI to "Hadi",
+        SuggestionFonts.SOLAIMAN to "SolaimanLipi"
+    ) + custom.map { SuggestionFonts.customChoice(it) to it.substringBeforeLast('.') }
+
+    SettingsCategoryHeader(title = "Suggestion Font & Size")
+
+    SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
+        choices.forEachIndexed { index, (choice, label) ->
+            SettingsRadioOption(
+                title = label,
+                selected = preferences.suggestionFont == choice,
+                position = if (index == 0) GroupPosition.TOP else GroupPosition.MIDDLE,
+                onSelect = { onUpdateFont(choice) }
+            )
+        }
+        SettingsSliderItem(
+            title = "Suggestion text size",
+            subtitle = "Bigger text means fewer words in view.",
+            value = preferences.suggestionSizeStep.toFloat(),
+            valueRange = 0f..(KiebordPreferences.SUGGESTION_SIZE_SCALES.size - 1).toFloat(),
+            steps = KiebordPreferences.SUGGESTION_SIZE_SCALES.size - 2,
+            valueLabel = when (preferences.suggestionSizeStep) {
+                KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP -> "Default"
+                in 0 until KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP -> "Smaller"
+                else -> "Bigger"
+            },
+            position = GroupPosition.BOTTOM,
+            onValueChange = { onUpdateSizeStep(it.roundToInt()) }
+        )
+    }
+
+    val style = rememberSuggestionStyle(preferences.suggestionFont, preferences.suggestionSizeScale)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        listOf("স্বাধীন", "চিহ্ন", "বিজ্ঞান", "Hello").forEach {
+            Text(
+                text = it,
+                color = colors.sectionTitle,
+                fontSize = (18.5f * style.sizeScale).sp,
+                fontFamily = style.family ?: FontFamily.Default
+            )
+        }
+    }
+
+    Row(modifier = Modifier.padding(horizontal = 16.dp)) {
+        TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("+ Add font file") }
+        val selected = custom.firstOrNull { SuggestionFonts.customChoice(it) == preferences.suggestionFont }
+        if (selected != null) {
+            TextButton(onClick = {
+                SuggestionFonts.delete(context, selected)
+                custom = SuggestionFonts.customFonts(context)
+                onUpdateFont(SuggestionFonts.DEFAULT)
+            }) { Text("Remove this font") }
+        }
+        if (preferences.suggestionSizeStep != KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) {
+            TextButton(onClick = { onUpdateSizeStep(KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) }) { Text("Default size") }
+        }
+    }
+}

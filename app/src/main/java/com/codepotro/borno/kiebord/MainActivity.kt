@@ -750,6 +750,12 @@ fun KiebordSettingsApp(
                     is SettingsScreen.CorrectionsSuggestions -> {
                         CorrectionsSuggestionsScreen(
                             preferences = preferences,
+                            onUpdateSuggestionFont = { choice ->
+                                scope.launch { preferencesRepo.updateSuggestionFont(choice) }
+                            },
+                            onUpdateSuggestionSizeStep = { step ->
+                                scope.launch { preferencesRepo.updateSuggestionSizeStep(step) }
+                            },
                             onUpdateSuggestionsEnabled = { enabled ->
                                 scope.launch { preferencesRepo.updateSuggestionsEnabled(enabled) }
                             },

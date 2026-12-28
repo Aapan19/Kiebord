@@ -1001,7 +1001,11 @@ class KiebordService : InputMethodService() {
             }
 
             androidx.compose.runtime.CompositionLocalProvider(
-                com.codepotro.borno.feature.ime.ui.LocalResetOneShotShift provides ::resetOneShotShiftIfNeeded
+                com.codepotro.borno.feature.ime.ui.LocalResetOneShotShift provides ::resetOneShotShiftIfNeeded,
+                com.codepotro.borno.feature.ime.ui.suggestion.LocalSuggestionStyle provides
+                    com.codepotro.borno.feature.ime.ui.suggestion.rememberSuggestionStyle(
+                        preferencesState.suggestionFont, preferencesState.suggestionSizeScale
+                    )
             ) {
             KiebordTheme(colorScheme = colorScheme) {
                 if (compactHardwareMode) {

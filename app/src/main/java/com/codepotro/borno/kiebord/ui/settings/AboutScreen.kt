@@ -375,6 +375,13 @@ fun AboutScreen(
                 url = "https://codepotro.com"
             ),
             OpenSourceLib(
+                name = "SolaimanLipi font",
+                author = "Solaiman Karim (Ekushey)",
+                license = "SIL Open Font License 1.0",
+                description = "Optional font for suggested words.",
+                url = "http://www.ekushey.org"
+            ),
+            OpenSourceLib(
                 name = "Material Symbols & Google Icons",
                 author = "Google LLC",
                 license = "Apache 2.0",
