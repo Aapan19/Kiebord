@@ -16,8 +16,8 @@ android {
         applicationId = "com.codepotro.borno.kiebord.plus"
         minSdk = 24
         targetSdk = 36
-        versionCode = 35
-        versionName = "1.0.4"
+        versionCode = 36
+        versionName = "1.1.0"
         buildConfigField("String", "REPO_SLUG", "\"$repoSlug\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

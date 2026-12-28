@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - release-v110
       - fix-swadhin-oi-ending
       - safety-fixes-before-release
       - stylish-text
