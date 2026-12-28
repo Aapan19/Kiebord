@@ -37,6 +37,18 @@ class SwadhinSuffixesTest {
     }
 
     @Test
+    fun oiAfterAConsonantAlsoReadsAsTheWordAndI() {
+        val stems = mapOf("bolar" to listOf("বোলার", "বলার"), "liger" to listOf("লিগের", "লীগের"), "k" to listOf("ক"))
+        fun forms(raw: String) = SwadhinSuffixes.endingWithI(raw) { stems[it].orEmpty() }
+        assertEquals(listOf("বোলারই", "বলারই"), forms("bolaroi"))
+        assertEquals(listOf("লিগেরই", "লীগেরই"), forms("ligeroi"))
+        assertEquals(listOf("কই"), forms("koi"))
+        assertTrue(forms("oi").isEmpty())
+        assertTrue(forms("bolarOI").isEmpty())
+        assertTrue(forms("baioi").isEmpty())
+    }
+
+    @Test
     fun nothingIsBuiltWithoutAListedBanglaStem() {
         assertTrue(words("xyzta").isEmpty())
         assertTrue(words("tomta").isEmpty())

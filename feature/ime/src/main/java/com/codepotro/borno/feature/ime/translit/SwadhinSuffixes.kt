@@ -37,6 +37,7 @@ object SwadhinSuffixes {
 
     private const val MAX_STEM_WORDS = 2
     private const val MIN_CLEAR_STEM = 4
+    private const val MAX_I_FORMS = 4
 
     class Candidate(val word: String, val clear: Boolean)
 
@@ -56,6 +57,24 @@ object SwadhinSuffixes {
             }
         }
         return out.values.toList()
+    }
+
+    /**
+     * The engine reads a consonant + "oi" as ৈ (bolaroi -> বলারৈ), but it is very often the word
+     * followed by ই (বলারই). Gives those readings for every such spelling, in the order of the
+     * stem's own words. [stemWords] gives the Bangla spellings of the part before "oi".
+     */
+    fun endingWithI(raw: String, stemWords: (String) -> List<String>): List<String> {
+        if (!raw.endsWith("oi")) return emptyList()
+        val stem = raw.dropLast(2)
+        val last = stem.lastOrNull()?.lowercaseChar() ?: return emptyList()
+        if (last !in 'a'..'z' || last in "aeiou") return emptyList()
+        return stemWords(stem)
+            .filter { word -> word.isNotEmpty() && word.all { it in '\u0980'..'\u09FF' } }
+            .filter { endsWithConsonant(it) || it.last() in "ংঃৎ" }
+            .map { it + "ই" }
+            .distinct()
+            .take(MAX_I_FORMS)
     }
 
     private fun endsWithConsonant(word: String): Boolean {

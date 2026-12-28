@@ -22,6 +22,22 @@ object SwadhinSmartMatch {
         return split != word && isKnownExact(split)
     }
 
+    /**
+     * The likely spellings of a stem the word lists do not have: the engine's own [base] and the
+     * real words close to it (liger -> লিগের, লীগের). Real words come first.
+     */
+    @Synchronized
+    fun spellings(raw: String, base: String): List<String> {
+        if (base.isEmpty()) return emptyList()
+        return try {
+            val known: (String) -> Boolean = { isKnown(SwadhinSmartMatchCore.normalizeNukta(it)) }
+            val variants = SwadhinSmartMatchCore.validatedVariants(base, raw, known)
+            if (SwadhinSmartMatchCore.isKnownWithSuffix(base, known)) listOf(base) + variants else variants + base
+        } catch (_: Throwable) {
+            listOf(base)
+        }
+    }
+
     @Synchronized
     fun resolve(raw: String, base: String, avro: String? = null): SwadhinSmartMatchCore.Result {
         val key = "$raw\u0000$base\u0000${avro.orEmpty()}"
