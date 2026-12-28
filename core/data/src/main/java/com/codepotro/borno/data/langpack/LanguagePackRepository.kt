@@ -190,7 +190,8 @@ class LanguagePackRepository internal constructor(
                 require(manifestFile.exists()) { "Invalid .bornolang pack: pack.json is missing" }
 
                 val meta = json.decodeFromString<LanguagePackMetadata>(manifestFile.readText(Charsets.UTF_8))
-                require(meta.id.isNotBlank()) { "Pack id must not be blank" }
+                // The id becomes a folder name that is emptied first, so it must not point elsewhere.
+                require(isSafePackId(meta.id)) { "Invalid .bornolang pack: unsupported pack id" }
 
                 val targetPackDir = File(langpacksDir, meta.id)
                 if (targetPackDir.exists()) {
@@ -435,6 +436,10 @@ class LanguagePackRepository internal constructor(
 
     companion object {
         private const val UNINSTALLED_PACKS_FILE = ".uninstalled_packs"
+        private val PACK_ID_PATTERN = Regex("[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+
+        /** True when [id] names one folder directly inside the language pack folder. */
+        internal fun isSafePackId(id: String): Boolean = PACK_ID_PATTERN.matches(id) && ".." !in id
 
         const val DEFAULT_CATALOG_URL =
             "https://raw.githubusercontent.com/JayedAhsan/Kiebord/main/language-packs/index.json"

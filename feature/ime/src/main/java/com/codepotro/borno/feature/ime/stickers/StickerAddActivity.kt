@@ -23,7 +23,11 @@ class StickerAddActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pack = savedInstanceState?.getString(EXTRA_PACK) ?: intent.getStringExtra(EXTRA_PACK)
-        if (savedInstanceState?.getBoolean(STATE_PICKING) == true) return
+        // The file picker is already open; remember that through any further recreation.
+        if (savedInstanceState?.getBoolean(STATE_PICKING) == true) {
+            picking = true
+            return
+        }
         if (pack == null) askPackName() else pickFiles()
     }
 

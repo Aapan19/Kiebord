@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - safety-fixes-before-release
       - stylish-text
       - swadhin-suggestions-toolbar
       - feature-own-stickers
@@ -120,6 +121,7 @@ jobs:
           --tests "com.codepotro.borno.data.dictionary.LearnedWordsBackupTest"
           --tests "com.codepotro.borno.data.dictionary.SwadhinSuggestionChoiceRepositoryTest"
           --tests "com.codepotro.borno.data.sticker.StickerStoreTest"
+          --tests "com.codepotro.borno.data.langpack.LanguagePackIdTest"
           --no-daemon
 
       - name: Compile Medium and Lite editions
