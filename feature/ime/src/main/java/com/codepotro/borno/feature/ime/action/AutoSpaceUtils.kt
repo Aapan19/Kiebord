@@ -7,14 +7,18 @@ package com.codepotro.borno.feature.ime.action
  */
 object AutoSpaceUtils {
 
-    /**
-     * Returns true only when Auto-Space after Suggestion should append a trailing space:
-     * - User preference is enabled for the active language
-     * - The active layout does not specify the `NoAutoSpace` flag
-     * - [candidateText] is non-empty and does not already end with whitespace
-     * - The cursor is at the tail of the text field ([textAfterCursor] is null or empty),
-     *   ensuring no space is inserted before an existing space, punctuation, newline, or word.
-     */
+    private fun isIgnorableAfterCursor(c: Char): Boolean =
+        c == '\u200B' || c == '\u200C' || c == '\u200D' ||
+            c == '\uFEFF' || c == '\u2060' || c == '\uFFFC'
+
+    private fun isHorizontalWhitespace(c: Char): Boolean =
+        c == ' ' || c == '\t' || c == '\u00A0'
+
+    private fun isAttachingPunctuation(c: Char): Boolean = when (c) {
+        '.', ',', '!', '?', ':', ';', '।', '॥', ')', ']', '}', '%', '…', '—', '\'', '"', '’', '”' -> true
+        else -> false
+    }
+
     fun shouldAutoSpaceAfterSuggestion(
         isPreferenceEnabled: Boolean,
         layoutNoAutoSpace: Boolean,
@@ -24,7 +28,13 @@ object AutoSpaceUtils {
         if (!isPreferenceEnabled) return false
         if (layoutNoAutoSpace) return false
         if (candidateText.isEmpty() || candidateText.last().isWhitespace()) return false
-        if (!textAfterCursor.isNullOrEmpty()) return false
-        return true
+        if (textAfterCursor.isNullOrEmpty()) return true
+        var i = 0
+        while (i < textAfterCursor.length && isIgnorableAfterCursor(textAfterCursor[i])) {
+            i++
+        }
+        if (i >= textAfterCursor.length) return true
+        val next = textAfterCursor[i]
+        return !isHorizontalWhitespace(next) && !isAttachingPunctuation(next)
     }
 }

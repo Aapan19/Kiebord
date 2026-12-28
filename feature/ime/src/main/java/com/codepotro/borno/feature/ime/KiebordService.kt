@@ -117,6 +117,7 @@ class KiebordService : InputMethodService() {
     private var pendingComposingSel: Int = -1
     private var lastKnownSelStart: Int = -1
     private var lastKnownSelEnd: Int = -1
+    private var hasTextSelection by mutableStateOf(false)
     private var isSpacebarTrackpadActive: Boolean = false
     private var isDeleteLongPressActive: Boolean = false
     private var suppressRecomposeUntilMs: Long = 0L
@@ -606,14 +607,14 @@ class KiebordService : InputMethodService() {
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
+        if (KiebordPreferences.isAdaptiveTheme(preferencesState.theme)) {
+            val isDark = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark)
+        }
         super.onConfigurationChanged(newConfig)
         if (::hardwareKeyboardDetector.isInitialized) {
             hardwareKeyboardDetector.onConfigurationChanged(newConfig)
             isHardwareKeyboardConnected = hardwareKeyboardDetector.isConnected
-        }
-        if (KiebordPreferences.isAdaptiveTheme(preferencesState.theme)) {
-            val isDark = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            colorScheme = com.codepotro.borno.theme.ThemeRepository.getInstance(this).getColorScheme(preferencesState.theme, this, isDark = isDark)
         }
         if (newConfig.orientation != lastNavBarInsetOrientation) {
             lastNavBarInsetOrientation = newConfig.orientation
@@ -785,6 +786,7 @@ class KiebordService : InputMethodService() {
             lifecycleOwner.attachToView(decorView)
         }
 
+        inputComposeView?.disposeComposition()
         val composeView = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnLifecycleDestroyed(lifecycleOwner))
             lifecycleOwner.attachToView(this)
@@ -911,6 +913,7 @@ class KiebordService : InputMethodService() {
                     onKeyTap = ::handleKeyTap,
                     onKeyLongPress = ::handleKeyLongPress,
                     onTextAction = ::handleTextAction,
+                    hasTextSelection = hasTextSelection,
                     onSpacebarTrackpadStart = ::handleSpacebarTrackpadStart,
                     onSpacebarTrackpadMove = ::handleSpacebarTrackpadMove,
                     onSpacebarTrackpadEnd = ::handleSpacebarTrackpadEnd,
@@ -1257,6 +1260,7 @@ class KiebordService : InputMethodService() {
         suppressRecomposeUntilMs = 0L
         lastKnownSelStart = info?.initialSelStart ?: -1
         lastKnownSelEnd = info?.initialSelEnd ?: -1
+        hasTextSelection = lastKnownSelStart >= 0 && lastKnownSelEnd >= 0 && lastKnownSelStart != lastKnownSelEnd
         lastGestureCommittedWord = ""
         isGestureAlternativeActive = false
         lastSpaceTapTime = 0L
@@ -1331,6 +1335,7 @@ class KiebordService : InputMethodService() {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         lastKnownSelStart = newSelStart
         lastKnownSelEnd = newSelEnd
+        hasTextSelection = newSelStart >= 0 && newSelEnd >= 0 && newSelStart != newSelEnd
         if ((::voiceInputManager.isInitialized && voiceInputManager.isListening) || isApplyingVoiceEdit) {
             return
         }
@@ -1532,6 +1537,7 @@ class KiebordService : InputMethodService() {
         symbolModeAutoReturn.reset()
         lastKnownSelStart = -1
         lastKnownSelEnd = -1
+        hasTextSelection = false
         lastDeletedBatchState = null
         super.onFinishInputView(finishingInput)
         if (::voiceInputManager.isInitialized) {
@@ -3621,8 +3627,15 @@ class KiebordService : InputMethodService() {
             TextAction.SELECT_ALL -> {
                 selectionAnchor = null
                 selectionCursor = null
-                ic.performContextMenuAction(android.R.id.selectAll)
-                true
+                val hasText = !ic.getSelectedText(0).isNullOrEmpty() ||
+                    !ic.getTextBeforeCursor(1, 0).isNullOrEmpty() ||
+                    !ic.getTextAfterCursor(1, 0).isNullOrEmpty()
+                if (!hasText) {
+                    false
+                } else {
+                    ic.performContextMenuAction(android.R.id.selectAll)
+                    true
+                }
             }
             TextAction.CUT -> {
                 selectionAnchor = null
@@ -3896,9 +3909,14 @@ class KiebordService : InputMethodService() {
         val remainingInComposing = if (composingBuffer.isNotEmpty()) {
             (composingBuffer.length - composingCursorOffset.coerceIn(0, composingBuffer.length)).coerceAtLeast(0)
         } else 0
-        val rawAfterCursor = ic.getTextAfterCursor(remainingInComposing + 1, 0)
+        val rawAfterCursor = ic.getTextAfterCursor(remainingInComposing + 8, 0)
         val textAfterWord = if (composingBuffer.isNotEmpty()) {
-            ComposingWordUtils.textAfterComposingWord(rawAfterCursor, composingBuffer.length, composingCursorOffset)
+            ComposingWordUtils.textAfterComposingWord(
+                textAfterCursor = rawAfterCursor,
+                composingLength = composingBuffer.length,
+                cursorOffset = composingCursorOffset,
+                composingText = composingBuffer
+            )
         } else {
             rawAfterCursor
         }
@@ -4148,7 +4166,7 @@ class KiebordService : InputMethodService() {
                         isPreferenceEnabled = preferencesState.isAutoSpaceAfterSuggestionEnabled(activeLang),
                         layoutNoAutoSpace = activeLayout.noAutoSpace || primaryAlphaLayout.noAutoSpace,
                         candidateText = primaryText,
-                        textAfterCursor = ic?.getTextAfterCursor(1, 0)
+                        textAfterCursor = ic?.getTextAfterCursor(8, 0)
                     )
                     val textToCommit = if (shouldInsertSpace) "$primaryText " else primaryText
                     if (canLearnFromCurrentEditor() && preferencesState.learnedWordsEnabled && primaryText.length >= UserDictionaryRepository.MIN_LEARN_LENGTH) {

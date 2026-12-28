@@ -338,7 +338,7 @@ data class KeyboardColorScheme(
             keyBackground = Color(0xFFFFFFFF),
             keyForeground = Color(0xFF000000),
             keyBorder = Color(0x00000000),
-            keyShadow = Color(0x4D000000),
+            keyShadow = Color(0x1F000000),
             actionKeyBackground = Color(0xFFDCDFE5),
             actionKeyForeground = Color(0xFFFFFFFF),
             shiftActiveColor = Color(0xFF90CAF9),
