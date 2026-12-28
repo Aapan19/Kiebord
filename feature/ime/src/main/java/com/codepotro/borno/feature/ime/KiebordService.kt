@@ -4810,7 +4810,16 @@ class KiebordService : InputMethodService() {
             if (rest.isEmpty() && listed.isEmpty() && smart.primary == null && !SwadhinSmartMatch.isKnown(base)) {
                 composed.firstOrNull { it.clear }?.let { rest.add(it.word) }
             }
+            // bolaroi -> বলারই, ligeroi -> লীগেরই: besides ৈ, "oi" may be the word followed by ই.
+            val withI = SwadhinSuffixes.endingWithI(raw) { stem ->
+                SwadhinLexicon.lookup(stem).ifEmpty {
+                    SwadhinSmartMatch.spellings(stem, manager?.engineTransliterationFor(stem).orEmpty())
+                } + SwadhinSuffixes.compose(stem) { SwadhinLexicon.lookup(it) }.map { it.word }
+            }
             smart.primary?.let { rest.add(it) }
+            // A ৈ spelling that is a real word stays ahead of the ই readings.
+            if (withI.isNotEmpty() && listed.isEmpty() && base.isNotEmpty() && SwadhinSmartMatch.isKnown(base)) rest.add(base)
+            rest.addAll(withI)
             // For a listed spelling the composed words are likelier than the engine's own try.
             if (listed.isNotEmpty()) composed.forEach { rest.add(it.word) }
             if (base.isNotEmpty() && !containsLatinText(base)) rest.add(base)

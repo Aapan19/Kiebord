@@ -30,19 +30,19 @@ A free, open-source input method editor (IME) for Android built with Jetpack Com
 KieBoard+ keeps the features of the original Kiebord and adds:
 
 ### Bangla typing
-* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking. *(Next release:* up to 20 suggestions, and word-plus-ending suggestions such as `amarta` → আমারটা.*)*
+* **স্বাধীন (Swadhin):** a smart Bengali phonetic layout with its own word list and suggestion ranking. Up to 20 suggestions, including word-plus-ending ones such as `amarta` → আমারটা.
 * **কার after backspace:** type a vowel after a consonant and it joins as a কার, with suggestions for the whole word.
 * **Undo correction with backspace:** bring back what you typed (can be turned off).
 * **Multilingual Typing** for স্বাধীন, বর্ণ ফোনেটিক and অভ্র.
 * **Learned-word backup and restore.**
 
 ### Tools
-* **Spell checker** *(next release)*: offline Bangla and English red underlines with suggestions, in apps that use the Android spell checker.
-* **Stylish Text** *(next release)*: type English letters in 25 Unicode styles.
-* **GIFs and stickers** *(next release)*: your own files, in named packs, with backup.
+* **Spell checker**: offline Bangla and English red underlines with suggestions, in apps that use the Android spell checker.
+* **Stylish Text**: type English letters in 25 Unicode styles.
+* **GIFs and stickers**: your own files, in named packs, with backup.
 * **Translator:** on-device (ML Kit, Bergamot) and online engines, using your own API keys.
 * **Split keyboard**, with a toolbar shortcut.
-* **Toolbar:** up to 7 tools of your choice *(more than 5 from the next release)*.
+* **Toolbar:** up to 7 tools of your choice.
 * **Autofill suggestions** in the toolbar (Android 11+, in supported apps).
 * **Clipboard:** recent screenshots, pinning, a history on/off switch, and no saving of clips marked sensitive.
 * **Emoji:** size setting and last-used emoji while the symbols keyboard is open.
@@ -57,8 +57,6 @@ It installs as a separate app (`com.codepotro.borno.kiebord.plus`), so it can si
 2. Open KieBoard+ and follow the steps to enable and select the keyboard.
 3. Some features need a one-time setup, described below.
 
-Features marked *(next release)* are already in the source code but not yet in a downloadable release.
-
 ---
 ## Setting up features
 
@@ -68,7 +66,7 @@ Features marked *(next release)* are already in the source code but not yet in a
 * Turn on স্বাধীন in **Settings > Keyboard Layouts**, then switch layouts with the 🌐 key.
 * To mix Bangla and English, turn on **Settings > Preferences > Multilingual Typing**, then pick the English or Bangla suggestion to keep typing in that language.
 
-### Spell checker *(next release)*
+### Spell checker
 1. Open **phone settings** and search for **Spell checker** (usually under *Languages & input*).
 2. Turn it on and choose **KieBoard+** as the spell checker.
 3. **The first time, restart your phone once.**
@@ -79,14 +77,14 @@ Some apps show no underlines at all.
 ### Toolbar
 * Open the toolbar drawer and drag a tool up to the toolbar, or drag a toolbar icon down to remove it.
 
-### Stylish Text *(next release)*
+### Stylish Text
 1. Switch to an English (Latin) layout.
 2. Open the toolbar drawer, tap **Stylish Text** and choose a style.
 3. Choose **Normal typing** to stop.
 
 While a style is on, suggestions and glide typing are off. It does not work in password, email or web address fields.
 
-### GIFs and stickers *(next release)*
+### GIFs and stickers
 1. Open them from **Stickers** in the toolbar drawer, or the GIF button in the emoji panel.
 2. Tap **+ New pack**, then **+ Add** to choose files from your phone (up to 8 MB each).
 3. Tap a picture to send it; long-press it to remove it.
@@ -111,7 +109,7 @@ Only apps that accept images from a keyboard can receive them.
 * Turn it on from the **Split** tool in the toolbar drawer, or in **Settings > Preferences**. It applies in landscape and on large screens.
 
 ### Backup
-* **Settings > Backup & Restore** saves learned words, stickers *(next release)*, clipboard and personal dictionary to files. Do this before uninstalling or changing phones.
+* **Settings > Backup & Restore** saves learned words, stickers, clipboard and personal dictionary to files. Do this before uninstalling or changing phones.
 
 ---
 ## Overview
