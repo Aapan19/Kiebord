@@ -2622,8 +2622,22 @@ class KiebordService : InputMethodService() {
             }
             KeyType.SYMBOLS -> {
                 finishComposing()
-                when (key.label) {
-                    "?123", "?১২৩", "*#", "* #" -> {
+                when {
+                    activeLayout.id == "num_phone" && (key.label == "*#" || key.label == "* #") -> {
+                        isSymbolsMode = false
+                        returnNumberLayout = PredefinedLayouts.NumberPadPhone
+                        symbolModeAutoReturn.onExitSymbolsMode()
+                        activeLayout = PredefinedLayouts.NumberPadPhoneSymbols
+                        shiftState = ShiftState.UNSHIFTED
+                    }
+                    activeLayout.id == "num_phone_symbols" && key.label == "123" -> {
+                        isSymbolsMode = false
+                        returnNumberLayout = null
+                        symbolModeAutoReturn.onExitSymbolsMode()
+                        activeLayout = PredefinedLayouts.NumberPadPhone
+                        shiftState = ShiftState.UNSHIFTED
+                    }
+                    key.label == "?123" || key.label == "?১২৩" || key.label == "*#" || key.label == "* #" -> {
                         if (!isSymbolsMode) {
                             if (PredefinedLayouts.isNumberLayout(activeLayout.id)) {
                                 returnNumberLayout = activeLayout
@@ -2636,14 +2650,14 @@ class KiebordService : InputMethodService() {
                         }
                         activeLayout = PredefinedLayouts.resolveSymbolsLayout(primaryAlphaLayout)
                     }
-                    "=\\<", "=<" -> {
+                    key.label == "=\\<" || key.label == "=<" -> {
                         if (!isSymbolsMode) {
                             symbolModeAutoReturn.onEnterSymbolsMode()
                         }
                         isSymbolsMode = true
                         activeLayout = primaryAlphaLayout.effectiveMoreSymbolsLayout() ?: PredefinedLayouts.SymbolsMore
                     }
-                    "ABC" -> {
+                    key.label == "ABC" -> {
                         isSymbolsMode = false
                         symbolModeAutoReturn.onExitSymbolsMode()
                         val targetNumberLayout = returnNumberLayout

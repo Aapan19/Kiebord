@@ -1136,8 +1136,50 @@ object PredefinedLayouts {
         )
     )
 
+    val NumberPadPhoneSymbols = KeyboardLayoutDef(
+        id = "num_phone_symbols",
+        name = "Phone Symbols",
+        displayName = "Phone",
+        language = "sym",
+        rows = listOf(
+            KeyRow(
+                listOf(
+                    KeyDef("(", widthWeight = 1.0f),
+                    KeyDef("/", widthWeight = 1.0f),
+                    KeyDef(")", widthWeight = 1.0f),
+                    KeyDef("-", widthWeight = 1.0f)
+                )
+            ),
+            KeyRow(
+                listOf(
+                    KeyDef("N", commitText = "N", shiftedCommitText = "N", widthWeight = 1.0f),
+                    KeyDef("Pause(,)", commitText = ",", shiftedCommitText = ",", widthWeight = 1.0f),
+                    KeyDef(",", widthWeight = 1.0f),
+                    KeyDef(".", widthWeight = 1.0f)
+                )
+            ),
+            KeyRow(
+                listOf(
+                    KeyDef("*", widthWeight = 1.0f),
+                    KeyDef("Wait(;)", commitText = ";", shiftedCommitText = ";", widthWeight = 1.0f),
+                    KeyDef("#", widthWeight = 1.0f),
+                    KeyDef(type = KeyType.DELETE, icon = "backspace", widthWeight = 1.0f)
+                )
+            ),
+            KeyRow(
+                listOf(
+                    KeyDef("123", type = KeyType.SYMBOLS, widthWeight = 1.0f),
+                    KeyDef("+", widthWeight = 1.0f),
+                    KeyDef(" ", type = KeyType.SPACE, icon = "space", widthWeight = 1.0f),
+                    KeyDef(type = KeyType.ACTION, icon = "enter", widthWeight = 1.0f)
+                )
+            )
+        )
+    )
+
     fun isNumberLayout(id: String): Boolean =
-        id == "num_extended" || id == "num_normal" || id == "num_datetime" || id == "num_phone" || id == "num_password"
+        id == "num_extended" || id == "num_normal" || id == "num_datetime" ||
+            id == "num_phone" || id == "num_phone_symbols" || id == "num_password"
 
     fun resolveNumberLayout(inputClass: Int, variation: Int): KeyboardLayoutDef? {
         return when (inputClass) {
@@ -1157,7 +1199,11 @@ object PredefinedLayouts {
     }
 
     fun resolveSymbolsLayout(layout: KeyboardLayoutDef): KeyboardLayoutDef {
-        return layout.effectiveSymbolsLayout() ?: if (layout.language == "bn") BengaliSymbols else Symbols
+        return when (layout.id) {
+            "num_phone" -> NumberPadPhoneSymbols
+            "num_phone_symbols" -> NumberPadPhone
+            else -> layout.effectiveSymbolsLayout() ?: if (layout.language == "bn") BengaliSymbols else Symbols
+        }
     }
 
     val allPredefined: List<KeyboardLayoutDef> by lazy {
@@ -1178,6 +1224,7 @@ object PredefinedLayouts {
             "num_normal", "num_password" -> NumberPadNormal
             "num_datetime" -> NumberPadDateTime
             "num_phone" -> NumberPadPhone
+            "num_phone_symbols" -> NumberPadPhoneSymbols
             else -> EnglishQwerty
         }
     }
@@ -1197,7 +1244,7 @@ object PredefinedLayouts {
             "num_extended" -> "Number Pad"
             "num_normal", "num_password" -> "123"
             "num_datetime" -> "Date & Time"
-            "num_phone" -> "Phone"
+            "num_phone", "num_phone_symbols" -> "Phone"
             else -> "English"
         }
     }

@@ -23,6 +23,7 @@ class PredefinedLayoutsTest {
         assertEquals("123", PredefinedLayouts.displayName("num_normal"))
         assertEquals("Date & Time", PredefinedLayouts.displayName("num_datetime"))
         assertEquals("Phone", PredefinedLayouts.displayName("num_phone"))
+        assertEquals("Phone", PredefinedLayouts.displayName("num_phone_symbols"))
         assertEquals("123", PredefinedLayouts.displayName("num_password"))
     }
 
@@ -1717,5 +1718,37 @@ class PredefinedLayoutsTest {
                 other.resolveCoreRowsForAlpha(showNumberRow = true)
             )
         }
+    }
+
+    @Test
+    fun testNumberPadPhoneSymbolsLayout() {
+        val layout = PredefinedLayouts.fromId("num_phone_symbols")
+        assertEquals(PredefinedLayouts.NumberPadPhoneSymbols, layout)
+        assertTrue(PredefinedLayouts.isNumberLayout("num_phone_symbols"))
+        assertEquals(
+            PredefinedLayouts.NumberPadPhoneSymbols,
+            PredefinedLayouts.resolveSymbolsLayout(PredefinedLayouts.NumberPadPhone)
+        )
+        assertEquals(
+            PredefinedLayouts.NumberPadPhone,
+            PredefinedLayouts.resolveSymbolsLayout(PredefinedLayouts.NumberPadPhoneSymbols)
+        )
+        assertEquals(4, layout.rows.size)
+        assertEquals(listOf("(", "/", ")", "-"), layout.rows[0].keys.map { it.label })
+        assertEquals(listOf("N", "Pause(,)", ",", "."), layout.rows[1].keys.map { it.label })
+        assertEquals(listOf("*", "Wait(;)", "#", ""), layout.rows[2].keys.map { it.label })
+        assertEquals(listOf("123", "+", " ", ""), layout.rows[3].keys.map { it.label })
+
+        val pauseKey = layout.rows[1].keys[1]
+        assertEquals(",", pauseKey.textToCommit(com.codepotro.borno.common.model.ShiftState.UNSHIFTED))
+        val waitKey = layout.rows[2].keys[1]
+        assertEquals(";", waitKey.textToCommit(com.codepotro.borno.common.model.ShiftState.UNSHIFTED))
+        val backKey = layout.rows[3].keys[0]
+        assertEquals(KeyType.SYMBOLS, backKey.type)
+        val spaceKey = layout.rows[3].keys[2]
+        assertEquals(KeyType.SPACE, spaceKey.type)
+        assertEquals(" ", spaceKey.textToCommit(com.codepotro.borno.common.model.ShiftState.UNSHIFTED))
+        assertEquals(KeyType.DELETE, layout.rows[2].keys[3].type)
+        assertEquals(KeyType.ACTION, layout.rows[3].keys[3].type)
     }
 }

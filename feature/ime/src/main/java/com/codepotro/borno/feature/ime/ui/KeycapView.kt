@@ -863,6 +863,8 @@ fun KeycapView(
                 val isMultiline = displaySymbolLabel.contains("\n")
                 val baseCharSize = if (isMultiline) {
                     11.5f
+                } else if (displaySymbolLabel.length > 4) {
+                    if (isBangla) 13f else 14f
                 } else if (displaySymbolLabel.length > 2) {
                     if (isBangla) 15f else 17f
                 } else if (displaySymbolLabel.length > 1) {
