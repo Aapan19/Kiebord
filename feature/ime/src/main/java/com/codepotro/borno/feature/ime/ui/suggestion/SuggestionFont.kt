@@ -28,11 +28,12 @@ val LocalSuggestionStyle = compositionLocalOf { SuggestionStyle() }
 fun suggestionFontFamily(text: String, keyboardFont: FontFamily, chosen: FontFamily? = null): FontFamily =
     chosen ?: if (text.any { it in '\u0980'..'\u09FF' }) FontFamily.Default else keyboardFont
 
-/** The fonts for suggested words: two shipped with the app and any the person adds. */
+/** The fonts for suggested words: the phone's own, two shipped with the app and any the person adds. */
 object SuggestionFonts {
     const val DEFAULT = "default"
     const val HADI = "hadi"
-    const val SOLAIMAN = "solaiman"
+    const val BORNOMALA = "bornomala"
+    const val SYSTEM = "system"
     private const val CUSTOM_PREFIX = "custom:"
     private const val FOLDER = "suggestion_fonts"
     private const val MAX_BYTES = 10 * 1024 * 1024
@@ -49,7 +50,8 @@ object SuggestionFonts {
     fun family(context: Context, choice: String): FontFamily? = try {
         when {
             choice == HADI -> FontFamily(Font(R.font.hadi))
-            choice == SOLAIMAN -> FontFamily(Font(R.font.solaimanlipi))
+            choice == BORNOMALA -> FontFamily(Font(R.font.bornomala))
+            choice == SYSTEM -> FontFamily.Default
             choice.startsWith(CUSTOM_PREFIX) -> {
                 val file = File(folder(context), choice.removePrefix(CUSTOM_PREFIX))
                 load(file)?.let { FontFamily(it) }

@@ -29,12 +29,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Font and size of the words in the suggestion bar, with a preview. */
+/** Font and size of the words in the suggestion bar (the font optionally on the keys too), with a preview. */
 @Composable
 fun SuggestionAppearanceSection(
     preferences: KiebordPreferences,
     onUpdateFont: (String) -> Unit,
-    onUpdateSizeStep: (Int) -> Unit
+    onUpdateSizeStep: (Int) -> Unit,
+    onUpdateFontOnKeys: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val colors = LocalSettingsColors.current
@@ -55,21 +56,33 @@ fun SuggestionAppearanceSection(
 
     val choices = listOf(
         SuggestionFonts.DEFAULT to "Default",
+        SuggestionFonts.SYSTEM to "System",
         SuggestionFonts.HADI to "Hadi",
-        SuggestionFonts.SOLAIMAN to "SolaimanLipi"
+        SuggestionFonts.BORNOMALA to "Bornomala"
     ) + custom.map { SuggestionFonts.customChoice(it) to it.substringBeforeLast('.') }
 
-    SettingsCategoryHeader(title = "Suggestion Font & Size")
+    // A font that is no longer offered or was removed behaves like Default, so show it that way.
+    val current = preferences.suggestionFont.takeIf { saved -> choices.any { it.first == saved } }
+        ?: SuggestionFonts.DEFAULT
+
+    SettingsCategoryHeader(title = "Font & Suggestion Size")
 
     SettingsGroup(modifier = Modifier.padding(horizontal = 16.dp)) {
         choices.forEachIndexed { index, (choice, label) ->
             SettingsRadioOption(
                 title = label,
-                selected = preferences.suggestionFont == choice,
+                selected = current == choice,
                 position = if (index == 0) GroupPosition.TOP else GroupPosition.MIDDLE,
                 onSelect = { onUpdateFont(choice) }
             )
         }
+        SettingsToggleItem(
+            title = "Use this font on the keys too",
+            subtitle = "Off: only the suggestion bar changes. Default keeps the usual key font.",
+            checked = preferences.fontOnKeys,
+            position = GroupPosition.MIDDLE,
+            onCheckedChange = onUpdateFontOnKeys
+        )
         SettingsSliderItem(
             title = "Suggestion text size",
             subtitle = "Bigger text means fewer words in view.",

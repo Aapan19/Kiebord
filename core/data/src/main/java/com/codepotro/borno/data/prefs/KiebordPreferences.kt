@@ -25,6 +25,8 @@ data class KiebordPreferences(
     val emojiSizeStep: Int = DEFAULT_EMOJI_SIZE_STEP,
     val suggestionFont: String = DEFAULT_SUGGESTION_FONT,
     val suggestionSizeStep: Int = DEFAULT_SUGGESTION_SIZE_STEP,
+    /** Whether the chosen suggestion font is used for the letters on the keys too. */
+    val fontOnKeys: Boolean = false,
     /** Show the last used emoji in the toolbar while the symbols keyboard (?123) is open. */
     val emojiInSymbols: Boolean = true,
     /** Two halves with a gap, on wide screens only. */

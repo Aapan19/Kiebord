@@ -753,6 +753,9 @@ fun KiebordSettingsApp(
                             onUpdateSuggestionFont = { choice ->
                                 scope.launch { preferencesRepo.updateSuggestionFont(choice) }
                             },
+                            onUpdateFontOnKeys = { enabled ->
+                                scope.launch { preferencesRepo.updateFontOnKeys(enabled) }
+                            },
                             onUpdateSuggestionSizeStep = { step ->
                                 scope.launch { preferencesRepo.updateSuggestionSizeStep(step) }
                             },

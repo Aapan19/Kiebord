@@ -52,6 +52,7 @@ fun CorrectionsSuggestionsScreen(
     onUpdateSuggestionsEnabled: (Boolean) -> Unit,
     onUpdateSuggestionFont: (String) -> Unit = {},
     onUpdateSuggestionSizeStep: (Int) -> Unit = {},
+    onUpdateFontOnKeys: (Boolean) -> Unit = {},
     onUpdateNextWordPrediction: (Boolean) -> Unit,
     onUpdatePhoneticAutoCorrect: (Boolean) -> Unit = {},
     onUpdateUndoCorrectionOnBackspace: (Boolean) -> Unit = {},
@@ -228,7 +229,7 @@ fun CorrectionsSuggestionsScreen(
                 )
             }
 
-            SuggestionAppearanceSection(preferences, onUpdateSuggestionFont, onUpdateSuggestionSizeStep)
+            SuggestionAppearanceSection(preferences, onUpdateSuggestionFont, onUpdateSuggestionSizeStep, onUpdateFontOnKeys)
         }
 
         Spacer(modifier = Modifier.height(8.dp))

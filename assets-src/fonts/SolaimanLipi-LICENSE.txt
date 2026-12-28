@@ -1,6 +1,0 @@
-SolaimanLipi (feature/ime/src/main/res/font/solaimanlipi.ttf, unmodified copy)
-Designer: Solaiman Karim. Manufacturer: Al Mamun Sumon. http://www.ekushey.org
-
-The font's own license record reads: "This Font Software is licensed under the SIL Open Font
-License, Version 1.0. No modification of the license is permitted, only verbatim copy is allowed.
-This license and a FAQ is also available at: http://scripts.sil.org/OFL"

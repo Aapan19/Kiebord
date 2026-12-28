@@ -185,6 +185,7 @@ class KiebordPreferencesRepository private constructor(
         val RECENT_EMOJIS = stringPreferencesKey("pref_recent_emojis")
         val EMOJI_SIZE_STEP = intPreferencesKey("pref_emoji_size_step")
         val SUGGESTION_FONT = stringPreferencesKey("pref_suggestion_font")
+        val FONT_ON_KEYS = booleanPreferencesKey("pref_font_on_keys")
         val SUGGESTION_SIZE_STEP = intPreferencesKey("pref_suggestion_size_step")
         val EMOJI_IN_SYMBOLS = booleanPreferencesKey("pref_emoji_in_symbols")
         val SPLIT_KEYBOARD = booleanPreferencesKey("pref_split_keyboard")
@@ -289,6 +290,7 @@ class KiebordPreferencesRepository private constructor(
                 showEmojiKey = prefs[PreferencesKeys.SHOW_EMOJI_KEY] ?: false,
                 showEmojiRow = prefs[PreferencesKeys.SHOW_EMOJI_ROW] ?: false,
                 recentEmojis = prefs[PreferencesKeys.RECENT_EMOJIS]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
+                fontOnKeys = prefs[PreferencesKeys.FONT_ON_KEYS] ?: false,
                 suggestionFont = prefs[PreferencesKeys.SUGGESTION_FONT] ?: KiebordPreferences.DEFAULT_SUGGESTION_FONT,
                 suggestionSizeStep = (prefs[PreferencesKeys.SUGGESTION_SIZE_STEP] ?: KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP).coerceIn(0, KiebordPreferences.SUGGESTION_SIZE_SCALES.lastIndex),
                 emojiSizeStep = (prefs[PreferencesKeys.EMOJI_SIZE_STEP] ?: KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP).coerceIn(0, KiebordPreferences.EMOJI_SIZE_SCALES.lastIndex),
@@ -717,6 +719,10 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateSuggestionFont(choice: String) {
         context.kiebordDataStore.edit { it[PreferencesKeys.SUGGESTION_FONT] = choice }
+    }
+
+    suspend fun updateFontOnKeys(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.FONT_ON_KEYS] = enabled }
     }
 
     suspend fun updateSuggestionSizeStep(step: Int) {
