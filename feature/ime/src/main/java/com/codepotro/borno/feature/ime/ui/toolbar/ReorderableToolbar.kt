@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.VerticalSplit
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
@@ -78,6 +79,7 @@ enum class ToolbarAction {
     TRADITIONAL_MODE,
     UNDO,
     REDO,
+    SPLIT_KEYBOARD,
     NUMBER_PAD,
     EMOJI_ROW_TOGGLE,
     SHARE_BORNO
@@ -116,6 +118,7 @@ fun ReorderableToolbar(
     isNumberPadActive: Boolean = false,
     isEmojiRowActive: Boolean = false,
     isCustomizeMode: Boolean = false,
+    isSplitActive: Boolean = false,
     scaleFactor: Float = 1.0f,
     isToolEnabled: (ToolbarAction) -> Boolean = { true },
     onDraggingStateChange: (draggingAction: ToolbarAction?, fingerPosInRoot: Offset?) -> Unit = { _, _ -> }
@@ -166,6 +169,7 @@ fun ReorderableToolbar(
             ToolbarAction.TRADITIONAL_MODE to ToolbarItem(ToolbarAction.TRADITIONAL_MODE, iconResId = R.drawable.ic_traditional, description = "Traditional Mode"),
             ToolbarAction.UNDO to ToolbarItem(ToolbarAction.UNDO, iconResId = R.drawable.ic_undo, description = "Undo"),
             ToolbarAction.REDO to ToolbarItem(ToolbarAction.REDO, iconResId = R.drawable.ic_redo, description = "Redo"),
+            ToolbarAction.SPLIT_KEYBOARD to ToolbarItem(ToolbarAction.SPLIT_KEYBOARD, icon = Icons.Outlined.VerticalSplit, description = "Split Keyboard"),
             ToolbarAction.NUMBER_PAD to ToolbarItem(ToolbarAction.NUMBER_PAD, icon = Icons.Outlined.Dialpad, description = "Number Pad"),
             ToolbarAction.EMOJI_ROW_TOGGLE to ToolbarItem(ToolbarAction.EMOJI_ROW_TOGGLE, icon = Icons.Outlined.Mood, description = "Emoji Row"),
             ToolbarAction.SHARE_BORNO to ToolbarItem(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, description = "Share Borno")
@@ -219,6 +223,7 @@ fun ReorderableToolbar(
                         ToolbarAction.TEXT_EDIT -> isTextEditActive
                         ToolbarAction.CLIPBOARD -> isClipboardActive
                         ToolbarAction.TRADITIONAL_MODE -> isTraditionalModeActive
+                        ToolbarAction.SPLIT_KEYBOARD -> isSplitActive
                         ToolbarAction.NUMBER_PAD -> isNumberPadActive
                         ToolbarAction.EMOJI_ROW_TOGGLE -> isEmojiRowActive
                         else -> false

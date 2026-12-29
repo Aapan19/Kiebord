@@ -683,6 +683,12 @@ fun KiebordSettingsApp(
                             onUpdateHardwareDoubleSpacePeriod = { enabled ->
                                 scope.launch { preferencesRepo.updateHardwareDoubleSpacePeriod(enabled) }
                             },
+                            onUpdateSplitKeyboard = { enabled ->
+                                scope.launch { preferencesRepo.updateSplitKeyboard(enabled) }
+                            },
+                            onUpdateSplitGapStep = { step ->
+                                scope.launch { preferencesRepo.updateSplitGapStep(step) }
+                            },
                             onBack = navigateBack
                         )
                     }

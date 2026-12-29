@@ -227,6 +227,8 @@ class KiebordPreferencesRepository private constructor(
 
         val PINNED_TOOLS = stringPreferencesKey("pref_pinned_tools")
         val DRAWER_TOOLS = stringPreferencesKey("pref_drawer_tools")
+        val SPLIT_KEYBOARD = booleanPreferencesKey("pref_split_keyboard")
+        val SPLIT_GAP_STEP = intPreferencesKey("pref_split_gap_step")
         val VOICE_TYPING_ENABLED = booleanPreferencesKey("pref_voice_typing_enabled")
         val VOICE_TYPING_PROVIDER = stringPreferencesKey("pref_voice_typing_provider")
         val AUTO_DELETE_RECENT_CLIPS = booleanPreferencesKey("pref_auto_delete_recent_clips")
@@ -352,7 +354,7 @@ class KiebordPreferencesRepository private constructor(
                 pinnedTools = run {
                     val defaultPinned = listOf("EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS")
                     val validActionNames = listOf(
-                        "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING",
+                        "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING", "SPLIT_KEYBOARD",
                         "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "TRADITIONAL_MODE",
                         "UNDO", "REDO", "EMOJI_ROW_TOGGLE", "SHARE_BORNO"
                     )
@@ -364,7 +366,7 @@ class KiebordPreferencesRepository private constructor(
                     val defaultPinned = listOf("EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS")
                     val defaultDrawer = listOf("RESIZER", "FLOATING", "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "THEME_TOGGLE", "TRADITIONAL_MODE", "UNDO", "REDO", "EMOJI_ROW_TOGGLE")
                     val coreActionNames = listOf(
-                        "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING",
+                        "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING", "SPLIT_KEYBOARD",
                         "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "TRADITIONAL_MODE",
                         "UNDO", "REDO", "EMOJI_ROW_TOGGLE"
                     )
@@ -398,6 +400,8 @@ class KiebordPreferencesRepository private constructor(
                 hardwareEnglishCompose = prefs[PreferencesKeys.HARDWARE_ENGLISH_COMPOSE] ?: true,
                 hardwareCandidateSelection = prefs[PreferencesKeys.HARDWARE_CANDIDATE_SELECTION] ?: true,
                 hardwareDoubleSpacePeriod = prefs[PreferencesKeys.HARDWARE_DOUBLE_SPACE_PERIOD] ?: true,
+                splitKeyboard = prefs[PreferencesKeys.SPLIT_KEYBOARD] ?: false,
+                splitGapStep = (prefs[PreferencesKeys.SPLIT_GAP_STEP] ?: 1).coerceIn(0, 2),
                 setupCompleted = (prefs[PreferencesKeys.SETUP_COMPLETED] ?: false).also { isCompleted ->
                     if (isCompleted && !fastCache.getBoolean("setup_completed", false)) {
                         fastCache.edit().putBoolean("setup_completed", true).apply()
@@ -775,9 +779,17 @@ class KiebordPreferencesRepository private constructor(
         context.kiebordDataStore.edit { it[PreferencesKeys.EMOJI_SUGGESTIONS] = enabled }
     }
 
+    suspend fun updateSplitKeyboard(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SPLIT_KEYBOARD] = enabled }
+    }
+
+    suspend fun updateSplitGapStep(step: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SPLIT_GAP_STEP] = step.coerceIn(0, 2) }
+    }
+
     suspend fun updateToolbarTools(pinned: List<String>, drawer: List<String>) {
         val coreActionNames = listOf(
-            "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING",
+            "EMOJI", "TEXT_EDIT", "NUMBER_PAD", "CLIPBOARD", "SETTINGS", "THEME_TOGGLE", "RESIZER", "FLOATING", "SPLIT_KEYBOARD",
             "NUMBER_ROW_TOGGLE", "SECONDARY_KEYS_TOGGLE", "KEY_POPUP_TOGGLE", "ONE_HANDED", "TRADITIONAL_MODE",
             "UNDO", "REDO", "EMOJI_ROW_TOGGLE"
         )

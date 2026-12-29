@@ -104,6 +104,10 @@ data class KiebordPreferences(
     val hardwareDoubleSpacePeriod: Boolean = true,
 
     // Onboarding / Setup status
+    /** Two halves with a gap, on wide screens only. */
+    val splitKeyboard: Boolean = false,
+    /** 0 = small gap, 1 = medium, 2 = large. */
+    val splitGapStep: Int = 1,
     val setupCompleted: Boolean = false
 ) {
     fun isExtraRowEnabled(layoutId: String, rowId: String, default: Boolean = true): Boolean {
