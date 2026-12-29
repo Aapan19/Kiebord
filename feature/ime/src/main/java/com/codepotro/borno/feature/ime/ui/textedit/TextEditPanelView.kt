@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,14 +45,22 @@ import com.codepotro.borno.theme.ThemeColorUtils
 
 @Composable
 fun TextEditPanelView(
-    onTextAction: (TextAction, isSelecting: Boolean) -> Unit,
+    onTextAction: (TextAction, isSelecting: Boolean) -> Boolean,
     onClose: () -> Unit,
     height: Dp,
+    hasTextSelection: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = KiebordTheme.colorScheme
     val accentColor = colorScheme.accentColor
     var isSelecting by remember { mutableStateOf(false) }
+    var isAllSelected by remember { mutableStateOf(false) }
+
+    LaunchedEffect(hasTextSelection) {
+        if (!hasTextSelection) {
+            isAllSelected = false
+        }
+    }
 
     val buttonShape = RoundedCornerShape(12.dp)
     val navKeyBg = colorScheme.keyBackground
@@ -154,7 +163,10 @@ fun TextEditPanelView(
                         .fillMaxHeight()
                         .clip(buttonShape)
                         .background(navKeyBg)
-                        .clickable { onTextAction(TextAction.MOVE_LEFT, isSelecting) },
+                        .clickable {
+                            isAllSelected = false
+                            onTextAction(TextAction.MOVE_LEFT, isSelecting)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -179,7 +191,10 @@ fun TextEditPanelView(
                             .weight(1f)
                             .clip(buttonShape)
                             .background(navKeyBg)
-                            .clickable { onTextAction(TextAction.MOVE_UP, isSelecting) },
+                            .clickable {
+                                isAllSelected = false
+                                onTextAction(TextAction.MOVE_UP, isSelecting)
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -199,6 +214,7 @@ fun TextEditPanelView(
                             .background(if (isSelecting) accentColor else navKeyBg)
                             .clickable {
                                 isSelecting = !isSelecting
+                                if (!isSelecting) isAllSelected = false
                                 onTextAction(TextAction.SELECT, isSelecting)
                             }
                             .padding(horizontal = 2.dp),
@@ -223,7 +239,10 @@ fun TextEditPanelView(
                             .weight(1f)
                             .clip(buttonShape)
                             .background(navKeyBg)
-                            .clickable { onTextAction(TextAction.MOVE_DOWN, isSelecting) },
+                            .clickable {
+                                isAllSelected = false
+                                onTextAction(TextAction.MOVE_DOWN, isSelecting)
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -242,7 +261,10 @@ fun TextEditPanelView(
                         .fillMaxHeight()
                         .clip(buttonShape)
                         .background(navKeyBg)
-                        .clickable { onTextAction(TextAction.MOVE_RIGHT, isSelecting) },
+                        .clickable {
+                            isAllSelected = false
+                            onTextAction(TextAction.MOVE_RIGHT, isSelecting)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -260,7 +282,6 @@ fun TextEditPanelView(
                         .fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(itemGap)
                 ) {
-                    // Select all
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -268,14 +289,20 @@ fun TextEditPanelView(
                             .clip(buttonShape)
                             .background(actionKeyBg)
                             .clickable {
-                                isSelecting = true
-                                onTextAction(TextAction.SELECT_ALL, true)
+                                if (isAllSelected) {
+                                    isAllSelected = false
+                                    isSelecting = false
+                                    onTextAction(TextAction.CUT, false)
+                                } else if (onTextAction(TextAction.SELECT_ALL, true)) {
+                                    isSelecting = true
+                                    isAllSelected = true
+                                }
                             }
                             .padding(horizontal = 2.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Select all",
+                            text = if (isAllSelected) "Cut" else "Select all",
                             color = actionKeyFg,
                             fontSize = actionFontSize,
                             fontWeight = FontWeight.Normal,
@@ -316,7 +343,11 @@ fun TextEditPanelView(
                             .weight(1f)
                             .clip(buttonShape)
                             .background(actionKeyBg)
-                            .clickable { onTextAction(TextAction.PASTE, isSelecting) }
+                            .clickable {
+                                isAllSelected = false
+                                isSelecting = false
+                                onTextAction(TextAction.PASTE, false)
+                            }
                             .padding(horizontal = 2.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -348,7 +379,10 @@ fun TextEditPanelView(
                         .fillMaxHeight()
                         .clip(buttonShape)
                         .background(navKeyBg)
-                        .clickable { onTextAction(TextAction.LINE_START, isSelecting) },
+                        .clickable {
+                            isAllSelected = false
+                            onTextAction(TextAction.LINE_START, isSelecting)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -366,7 +400,10 @@ fun TextEditPanelView(
                         .fillMaxHeight()
                         .clip(buttonShape)
                         .background(navKeyBg)
-                        .clickable { onTextAction(TextAction.LINE_END, isSelecting) },
+                        .clickable {
+                            isAllSelected = false
+                            onTextAction(TextAction.LINE_END, isSelecting)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -384,7 +421,11 @@ fun TextEditPanelView(
                         .fillMaxHeight()
                         .clip(buttonShape)
                         .background(actionKeyBg)
-                        .clickable { onTextAction(TextAction.DELETE_BACKWARD, isSelecting) },
+                        .clickable {
+                            isAllSelected = false
+                            isSelecting = false
+                            onTextAction(TextAction.DELETE_BACKWARD, false)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(

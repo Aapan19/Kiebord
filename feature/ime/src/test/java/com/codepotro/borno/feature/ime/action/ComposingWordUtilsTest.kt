@@ -91,11 +91,10 @@ class ComposingWordUtilsTest {
 
     @Test
     fun textAfterComposingWord_stripsRemainingWordTail() {
-        // Cursor at Dino|saor at end of field
         assertEquals("", ComposingWordUtils.textAfterComposingWord("saor", 8, 4))
-        // Cursor at Dino|saor followed by space
         assertEquals(" ", ComposingWordUtils.textAfterComposingWord("saor ", 8, 4))
-        // Cursor at end of word Dinosaor| followed by period
         assertEquals(".", ComposingWordUtils.textAfterComposingWord(".", 8, 8))
+        assertEquals(" ", ComposingWordUtils.textAfterComposingWord("saor ", 8, 4, "Dinosaor"))
+        assertEquals(" world", ComposingWordUtils.textAfterComposingWord(" world", 8, 4, "Dinosaor"))
     }
 }

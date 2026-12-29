@@ -119,18 +119,33 @@ object ComposingWordUtils {
         return updated to newOffset
     }
 
-    /**
-     * Given [textAfterCursor] fetched from `InputConnection.getTextAfterCursor(...)`,
-     * strips the remaining characters of the active composing word so that auto-space
-     * checks inspect the character immediately following the end of the word.
-     */
     fun textAfterComposingWord(
         textAfterCursor: CharSequence?,
         composingLength: Int,
-        cursorOffset: Int
+        cursorOffset: Int,
+        composingText: CharSequence? = null
     ): CharSequence? {
-        val remainingInWord = (composingLength - cursorOffset.coerceIn(0, composingLength)).coerceAtLeast(0)
+        val safeOffset = cursorOffset.coerceIn(0, composingLength)
+        val remainingInWord = (composingLength - safeOffset).coerceAtLeast(0)
         if (textAfterCursor == null) return null
+        if (remainingInWord == 0) return textAfterCursor
+        if (composingText != null && composingText.length == composingLength) {
+            if (textAfterCursor.length < remainingInWord) {
+                var prefixMatches = true
+                for (i in 0 until textAfterCursor.length) {
+                    if (textAfterCursor[i] != composingText[safeOffset + i]) {
+                        prefixMatches = false
+                        break
+                    }
+                }
+                return if (prefixMatches) "" else textAfterCursor
+            }
+            for (i in 0 until remainingInWord) {
+                if (textAfterCursor[i] != composingText[safeOffset + i]) {
+                    return textAfterCursor
+                }
+            }
+        }
         if (textAfterCursor.length <= remainingInWord) return ""
         return textAfterCursor.subSequence(remainingInWord, textAfterCursor.length)
     }

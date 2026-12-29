@@ -59,8 +59,8 @@ class AutoSpaceUtilsTest {
     }
 
     @Test
-    fun `skips space when another word or letter follows cursor`() {
-        assertFalse(
+    fun `inserts space when another word or letter follows cursor`() {
+        assertTrue(
             AutoSpaceUtils.shouldAutoSpaceAfterSuggestion(
                 isPreferenceEnabled = true,
                 layoutNoAutoSpace = false,
@@ -71,13 +71,41 @@ class AutoSpaceUtilsTest {
     }
 
     @Test
-    fun `skips space when newline follows cursor`() {
-        assertFalse(
+    fun `inserts space when newline follows cursor`() {
+        assertTrue(
             AutoSpaceUtils.shouldAutoSpaceAfterSuggestion(
                 isPreferenceEnabled = true,
                 layoutNoAutoSpace = false,
                 candidateText = "receive",
                 textAfterCursor = "\n"
+            )
+        )
+    }
+
+    @Test
+    fun `ignores zero-width format characters after cursor`() {
+        assertTrue(
+            AutoSpaceUtils.shouldAutoSpaceAfterSuggestion(
+                isPreferenceEnabled = true,
+                layoutNoAutoSpace = false,
+                candidateText = "receive",
+                textAfterCursor = "\u200B\uFEFF"
+            )
+        )
+        assertFalse(
+            AutoSpaceUtils.shouldAutoSpaceAfterSuggestion(
+                isPreferenceEnabled = true,
+                layoutNoAutoSpace = false,
+                candidateText = "receive",
+                textAfterCursor = "\u200B "
+            )
+        )
+        assertFalse(
+            AutoSpaceUtils.shouldAutoSpaceAfterSuggestion(
+                isPreferenceEnabled = true,
+                layoutNoAutoSpace = false,
+                candidateText = "receive",
+                textAfterCursor = "\u200B."
             )
         )
     }

@@ -226,6 +226,7 @@ fun KeyboardRootView(
     onKeyTap: (KeyDef) -> Unit,
     onKeyLongPress: (KeyDef) -> Unit,
     onTextAction: (TextAction, Boolean) -> Boolean = { _, _ -> false },
+    hasTextSelection: Boolean = false,
     onSpacebarTrackpadStart: () -> Unit = {},
     onSpacebarTrackpadMove: ((Int) -> Boolean)? = null,
     onSpacebarTrackpadEnd: () -> Unit = {},
@@ -1391,9 +1392,10 @@ fun KeyboardRootView(
 
         if (isTextEditOpen) {
             TextEditPanelView(
-                onTextAction = { action, isSelecting -> onTextAction(action, isSelecting) },
+                onTextAction = onTextAction,
                 onClose = { isTextEditOpen = false },
                 height = toolbarHeight + keyboardContentHeight,
+                hasTextSelection = hasTextSelection,
                 modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
             )
         } else if (isClipboardOpen) {
