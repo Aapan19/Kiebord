@@ -112,13 +112,16 @@ fun SuggestionAppearanceSection(
             steps = KiebordPreferences.SUGGESTION_SIZE_SCALES.size - 2,
             valueLabel = "",
             trailing = {
-                FilledTonalButton(
-                    onClick = { onUpdateSizeStep(KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) },
-                    shape = RoundedCornerShape(50),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
-                ) {
-                    Text("Default", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                // Only offered once the size has been changed.
+                if (preferences.suggestionSizeStep != KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) {
+                    FilledTonalButton(
+                        onClick = { onUpdateSizeStep(KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) },
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) {
+                        Text("Default", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                    }
                 }
             },
             position = GroupPosition.BOTTOM,
