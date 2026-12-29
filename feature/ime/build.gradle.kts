@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Lite edition: build with -Plite=true to leave the offline ML Kit engine (about 15 MB) out of the APK.
+val liteEdition = project.hasProperty("lite")
+
 android {
     namespace = "com.codepotro.borno.feature.ime"
     compileSdk = 36
@@ -30,6 +33,7 @@ android {
     sourceSets {
         named("main") {
             jniLibs.srcDirs("src/main/jniLibs")
+            java.srcDir(if (liteEdition) "src/lite/java" else "src/full/java")
         }
     }
 }
@@ -119,6 +123,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
     implementation(libs.androidx.emoji2.emojipicker)
     implementation(libs.androidx.emoji2)
+
+    if (!liteEdition) implementation("com.google.mlkit:translate:17.0.3")
 
     testImplementation(libs.junit)
 }

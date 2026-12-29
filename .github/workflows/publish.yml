@@ -48,37 +48,59 @@ jobs:
           echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "ndk;26.2.11394342"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.2.11394342" >> $GITHUB_ENV
 
+      - name: Cache ccache (Bergamot)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-bergamot-${{ hashFiles('scripts/build-bergamot.sh') }}
+          restore-keys: ccache-bergamot-
+
+      - name: Build Bergamot offline engine (arm64)
+        env:
+          ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/27.3.13750724
+          CCACHE: "1"
+        run: |
+          sudo apt-get -y install cmake ninja-build ccache >/dev/null
+          bash scripts/build-bergamot.sh
+
       - name: Decode Release Keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > $RUNNER_TEMP/release.jks
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
 
-      - name: Build Signed APK
+      - name: Build Signed APKs
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1024m"
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew assembleRelease --no-daemon
-
-      - name: Rename APK with Version Tag
-        run: |
           VERSION="${GITHUB_REF_NAME:-$GITHUB_SHA}"
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/Kiebord-${VERSION}.apk
+          VERSION="${VERSION//\//-}"
+          mkdir -p out
+          # Full edition (default): ML Kit + Bergamot offline engines.
+          # Lite edition: Bergamot only, without the ML Kit library.
+          ./gradlew assembleRelease --no-daemon -Plite=true
+          for abi in arm64-v8a armeabi-v7a; do
+            cp app/build/outputs/apk/release/app-${abi}-release.apk out/Kiebord-${VERSION}-lite-${abi}.apk
+          done
+          ./gradlew assembleRelease --no-daemon
+          for abi in arm64-v8a armeabi-v7a; do
+            cp app/build/outputs/apk/release/app-${abi}-release.apk out/Kiebord-${VERSION}-full-${abi}.apk
+          done
 
       - name: Upload APK to Workflow Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Kiebord-release-apk
-          path: app/build/outputs/apk/release/Kiebord-*.apk
+          path: out/Kiebord-*.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/release/Kiebord-*.apk
+          files: out/Kiebord-*.apk
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

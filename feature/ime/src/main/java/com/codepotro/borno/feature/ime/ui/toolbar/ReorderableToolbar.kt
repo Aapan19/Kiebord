@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.Dialpad
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Mood
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.filled.Pin
 import androidx.compose.material.icons.filled.Settings
@@ -80,6 +81,7 @@ enum class ToolbarAction {
     REDO,
     NUMBER_PAD,
     EMOJI_ROW_TOGGLE,
+    TRANSLATE,
     SHARE_BORNO
 }
 
@@ -115,6 +117,7 @@ fun ReorderableToolbar(
     isTraditionalModeActive: Boolean = false,
     isNumberPadActive: Boolean = false,
     isEmojiRowActive: Boolean = false,
+    isTranslatorActive: Boolean = false,
     isCustomizeMode: Boolean = false,
     scaleFactor: Float = 1.0f,
     isToolEnabled: (ToolbarAction) -> Boolean = { true },
@@ -168,6 +171,7 @@ fun ReorderableToolbar(
             ToolbarAction.REDO to ToolbarItem(ToolbarAction.REDO, iconResId = R.drawable.ic_redo, description = "Redo"),
             ToolbarAction.NUMBER_PAD to ToolbarItem(ToolbarAction.NUMBER_PAD, icon = Icons.Outlined.Dialpad, description = "Number Pad"),
             ToolbarAction.EMOJI_ROW_TOGGLE to ToolbarItem(ToolbarAction.EMOJI_ROW_TOGGLE, icon = Icons.Outlined.Mood, description = "Emoji Row"),
+            ToolbarAction.TRANSLATE to ToolbarItem(ToolbarAction.TRANSLATE, icon = Icons.Outlined.Translate, description = "Translate"),
             ToolbarAction.SHARE_BORNO to ToolbarItem(ToolbarAction.SHARE_BORNO, icon = Icons.Outlined.Share, description = "Share Borno")
         )
     }
@@ -221,6 +225,7 @@ fun ReorderableToolbar(
                         ToolbarAction.TRADITIONAL_MODE -> isTraditionalModeActive
                         ToolbarAction.NUMBER_PAD -> isNumberPadActive
                         ToolbarAction.EMOJI_ROW_TOGGLE -> isEmojiRowActive
+                        ToolbarAction.TRANSLATE -> isTranslatorActive
                         else -> false
                     }
                     val isDraggingThisItem = draggingAction == action

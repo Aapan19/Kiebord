@@ -55,6 +55,8 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.codepotro.borno.kiebord.ui.settings.AboutScreen
+import com.codepotro.borno.kiebord.ui.settings.ApiSettingsScreen
+import com.codepotro.borno.kiebord.ui.settings.TranslatorSettingsScreen
 import com.codepotro.borno.kiebord.ui.settings.AppearanceThemesScreen
 import com.codepotro.borno.kiebord.ui.settings.BackupRestoreScreen
 import com.codepotro.borno.kiebord.ui.settings.ClipboardSettingsScreen
@@ -357,6 +359,7 @@ fun KiebordSettingsApp(
             target == "extensions" || target == "language_extensions" || target == "languages" || pendingLangPackImportUri != null -> SettingsScreen.LanguageExtensions
             target == "backup" || target == "backup_restore" || target == "restore" || pendingClipboardImportUri != null || pendingDictionaryImportUri != null -> SettingsScreen.BackupRestore
             target == "clipboard" -> SettingsScreen.Clipboard
+            target == "translator" -> SettingsScreen.Translator
             target == "dictionary" || target == "personal_dictionary" -> SettingsScreen.PersonalDictionary
             target == "preferences" -> SettingsScreen.Preferences
             !isSetupFinished -> SettingsScreen.Onboarding
@@ -789,6 +792,17 @@ fun KiebordSettingsApp(
                             onPrefillConsumed = onClearPendingDictPrefill,
                             onBack = navigateBack
                         )
+                    }
+
+                    is SettingsScreen.Translator -> {
+                        TranslatorSettingsScreen(
+                            onOpenApi = { navigateTo(SettingsScreen.Api) },
+                            onBack = navigateBack
+                        )
+                    }
+
+                    is SettingsScreen.Api -> {
+                        ApiSettingsScreen(onBack = navigateBack)
                     }
 
                     is SettingsScreen.Clipboard -> {

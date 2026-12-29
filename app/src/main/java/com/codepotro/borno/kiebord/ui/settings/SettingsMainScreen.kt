@@ -37,6 +37,8 @@ import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -268,6 +270,20 @@ fun SettingsMainScreen(
                 icon = Icons.Outlined.ContentPaste,
                 position = GroupPosition.TOP,
                 onClick = { onNavigate(SettingsScreen.Clipboard) }
+            )
+
+            SettingsNavigationItem(
+                title = "Translator",
+                icon = Icons.Outlined.Translate,
+                position = GroupPosition.MIDDLE,
+                onClick = { onNavigate(SettingsScreen.Translator) }
+            )
+
+            SettingsNavigationItem(
+                title = "API",
+                icon = Icons.Outlined.Key,
+                position = GroupPosition.MIDDLE,
+                onClick = { onNavigate(SettingsScreen.Api) }
             )
 
             SettingsNavigationItem(
