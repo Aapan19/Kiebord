@@ -1,6 +1,19 @@
 package com.codepotro.borno.kiebord.ui.settings
 
 import android.widget.Toast
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.graphics.Path
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.Canvas
 import com.codepotro.borno.theme.KeyboardFontFamily
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -9,11 +22,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,13 +48,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codepotro.borno.data.prefs.KiebordPreferences
 import com.codepotro.borno.feature.ime.ui.suggestion.SuggestionFonts
-import com.codepotro.borno.feature.ime.ui.suggestion.rememberSuggestionStyle
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Font and size of the words in the suggestion bar (the font optionally on the keys too), with a preview. */
+/** Font and size of the words in the suggestion bar (the font optionally on the keys too). */
 @Composable
 fun SuggestionAppearanceSection(
     preferences: KiebordPreferences,
@@ -108,26 +118,19 @@ fun SuggestionAppearanceSection(
         )
     }
 
-    val style = rememberSuggestionStyle(preferences.suggestionFont, preferences.suggestionSizeScale)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        listOf("স্বাধীন", "চিহ্ন", "বিজ্ঞান", "Hello").forEach {
-            Text(
-                text = it,
-                color = colors.sectionTitle,
-                fontSize = (18.5f * style.sizeScale).sp,
-                fontFamily = style.family ?: FontFamily.Default
-            )
+        FilledTonalButton(
+            onClick = { picker.launch(arrayOf("*/*")) },
+            shape = RoundedCornerShape(10.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            Icon(Icons.Outlined.FileUpload, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Upload font", fontSize = 13.sp)
         }
-    }
-
-    Row(modifier = Modifier.padding(horizontal = 16.dp)) {
-        TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("+ Add font file") }
         val selected = custom.firstOrNull { SuggestionFonts.customChoice(it) == preferences.suggestionFont }
         if (selected != null) {
             TextButton(onClick = {
@@ -154,7 +157,8 @@ private fun FontDropdown(
 ) {
     val colors = LocalSettingsColors.current
     var open by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.fillMaxWidth()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val menuWidth = maxWidth
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -164,16 +168,21 @@ private fun FontDropdown(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = "Font", color = colors.sectionTitle, fontSize = 13.sp)
-                Text(text = fontSample(choices.first { it.first == current }), fontSize = 16.sp)
+                Text(text = fontSample(choices.first { it.first == current }), fontSize = 14.sp)
             }
             Icon(Icons.Filled.ArrowDropDown, contentDescription = "Choose font")
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            modifier = Modifier.width(menuWidth)
+        ) {
             choices.forEach { item ->
                 DropdownMenuItem(
-                    text = { Text(text = fontSample(item), fontSize = 17.sp) },
+                    text = { Text(text = fontSample(item), fontSize = 14.sp, lineHeight = 21.sp) },
+                    contentPadding = PaddingValues(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
                     trailingIcon = if (item.first == current) {
-                        { Icon(Icons.Filled.Check, contentDescription = "Selected") }
+                        { SelectedTick() }
                     } else {
                         null
                     },
@@ -184,6 +193,28 @@ private fun FontDropdown(
                 )
             }
         }
+    }
+}
+
+/** A heavy, tapered tick like the check-mark bullet in word processors. */
+@Composable
+private fun SelectedTick() {
+    val color = LocalContentColor.current
+    Canvas(modifier = Modifier.size(20.dp).semantics { contentDescription = "Selected" }) {
+        val w = size.width
+        val h = size.height
+        val tick = Path().apply {
+            moveTo(w * 0.02f, h * 0.58f)
+            quadraticTo(w * 0.16f, h * 0.40f, w * 0.30f, h * 0.50f)
+            lineTo(w * 0.40f, h * 0.64f)
+            quadraticTo(w * 0.62f, h * 0.24f, w * 0.96f, h * 0.06f)
+            lineTo(w, h * 0.14f)
+            quadraticTo(w * 0.70f, h * 0.46f, w * 0.46f, h * 0.96f)
+            lineTo(w * 0.32f, h * 0.96f)
+            quadraticTo(w * 0.20f, h * 0.72f, w * 0.02f, h * 0.58f)
+            close()
+        }
+        drawPath(tick, color)
     }
 }
 
