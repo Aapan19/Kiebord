@@ -623,6 +623,12 @@ fun KiebordSettingsApp(
                             onUpdateSoundVolume = { volume ->
                                 scope.launch { preferencesRepo.updateSoundVolume(volume) }
                             },
+                            onUpdateEmojiSizeStep = { step ->
+                                scope.launch { preferencesRepo.updateEmojiSizeStep(step) }
+                            },
+                            onUpdateEmojiInSymbols = { enabled ->
+                                scope.launch { preferencesRepo.updateEmojiInSymbols(enabled) }
+                            },
                             onUpdateLongPressDelay = { delayMs ->
                                 scope.launch { preferencesRepo.updateLongPressDelayMs(delayMs) }
                             },

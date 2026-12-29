@@ -182,6 +182,8 @@ class KiebordPreferencesRepository private constructor(
         val SHOW_EMOJI_KEY = booleanPreferencesKey("pref_show_emoji_key")
         val SHOW_EMOJI_ROW = booleanPreferencesKey("pref_show_emoji_row")
         val RECENT_EMOJIS = stringPreferencesKey("pref_recent_emojis")
+        val EMOJI_SIZE_STEP = intPreferencesKey("pref_emoji_size_step")
+        val EMOJI_IN_SYMBOLS = booleanPreferencesKey("pref_emoji_in_symbols")
 
         val VIBRATE_ON_KEYPRESS = booleanPreferencesKey("pref_vibrate_on_keypress")
         val VIBRATION_TYPE = stringPreferencesKey("pref_vibration_type")
@@ -279,6 +281,8 @@ class KiebordPreferencesRepository private constructor(
                 showEmojiKey = prefs[PreferencesKeys.SHOW_EMOJI_KEY] ?: false,
                 showEmojiRow = prefs[PreferencesKeys.SHOW_EMOJI_ROW] ?: false,
                 recentEmojis = prefs[PreferencesKeys.RECENT_EMOJIS]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
+                emojiSizeStep = (prefs[PreferencesKeys.EMOJI_SIZE_STEP] ?: KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP).coerceIn(0, KiebordPreferences.EMOJI_SIZE_SCALES.lastIndex),
+                emojiInSymbols = prefs[PreferencesKeys.EMOJI_IN_SYMBOLS] ?: true,
 
                 vibrateOnKeypress = prefs[PreferencesKeys.VIBRATE_ON_KEYPRESS] ?: true,
                 vibrationType = prefs[PreferencesKeys.VIBRATION_TYPE] ?: KiebordPreferences.VIBRATION_TYPE_HAPTIC,
@@ -688,6 +692,14 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateNextWordPrediction(enabled: Boolean) {
         context.kiebordDataStore.edit { it[PreferencesKeys.NEXT_WORD_PREDICTION] = enabled }
+    }
+
+    suspend fun updateEmojiSizeStep(step: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.EMOJI_SIZE_STEP] = step.coerceIn(0, KiebordPreferences.EMOJI_SIZE_SCALES.lastIndex) }
+    }
+
+    suspend fun updateEmojiInSymbols(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.EMOJI_IN_SYMBOLS] = enabled }
     }
 
     suspend fun updatePhoneticAutoCorrect(enabled: Boolean) {
