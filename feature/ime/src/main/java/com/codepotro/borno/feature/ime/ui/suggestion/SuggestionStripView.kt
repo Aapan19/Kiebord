@@ -48,7 +48,8 @@ data class SuggestionCandidate(
     val isPrimary: Boolean = false,
     val rawInput: String? = null,
     val isLearned: Boolean = false,
-    val isEmoji: Boolean = false
+    val isEmoji: Boolean = false,
+    val isEnglishCandidate: Boolean = false
 )
 
 @OptIn(ExperimentalFoundationApi::class)

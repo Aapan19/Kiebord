@@ -28,6 +28,8 @@ open class GenericTransliterationManager(
     var isAutoCorrectEnabled: Boolean = true
 ) : TransliterationManager {
     var suggestionChoiceProvider: ((raw: String) -> String?)? = null
+    /** When this returns true the typed English letters are kept as they are. */
+    var keepRawProvider: (() -> Boolean)? = null
     protected val buffer = StringBuilder()
     private var cachedTransliteration: String = ""
     private var isTransliterationDirty: Boolean = false
@@ -39,7 +41,11 @@ open class GenericTransliterationManager(
         get() = isAutoCorrectEnabled && (layoutId == "bn_borno" || layoutId == "bn_avro") &&
                 buffer.isNotEmpty() && PhoneticAutoCorrect.lookup(buffer.toString()) != null
 
-    protected fun resolveTransliteration(raw: String): String {
+    protected fun resolveTransliteration(raw: String): String =
+        if (keepRawProvider?.invoke() == true) raw else transliterationFor(raw)
+
+    /** The Bengali result for [raw], even while raw English is being kept. */
+    fun transliterationFor(raw: String): String {
         if (raw.isEmpty()) return ""
         val customChoice = suggestionChoiceProvider?.invoke(raw)
         if (!customChoice.isNullOrEmpty()) {
