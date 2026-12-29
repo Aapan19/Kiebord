@@ -46,6 +46,7 @@ import com.codepotro.borno.common.model.KeyType
 import com.codepotro.borno.common.model.KeyboardLayoutDef
 import com.codepotro.borno.common.model.ShiftState
 import com.codepotro.borno.data.dictionary.BornoSuggestionChoiceRepository
+import com.codepotro.borno.data.dictionary.LearnedWordsAutoBackup
 import com.codepotro.borno.data.dictionary.PersonalDictionaryRepository
 import com.codepotro.borno.data.dictionary.UserDictionaryRepository
 import com.codepotro.borno.data.langpack.LanguagePackRepository
@@ -274,11 +275,10 @@ class KiebordService : InputMethodService() {
         }
         (transliterationManager as? GenericTransliterationManager)?.let { mgr ->
             mgr.suggestionChoiceProvider = { raw ->
-                if (::bornoSuggestionChoiceRepo.isInitialized &&
-                    preferencesState.bornoRememberSuggestionChoice &&
-                    activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO
+                if (::bornoSuggestionChoiceRepo.isInitialized && ::avroSuggestionChoiceRepo.isInitialized &&
+                    preferencesState.bornoRememberSuggestionChoice
                 ) {
-                    bornoSuggestionChoiceRepo.getChoice(raw)
+                    choiceRepoForActiveLayout()?.getChoice(raw)
                 } else null
             }
         }
@@ -308,6 +308,14 @@ class KiebordService : InputMethodService() {
     }
     private lateinit var userDictionaryRepo: UserDictionaryRepository
     private lateinit var bornoSuggestionChoiceRepo: BornoSuggestionChoiceRepository
+    /** Remembered choices of the Avro layout, kept apart from Borno Phonetic's. */
+    private lateinit var avroSuggestionChoiceRepo: BornoSuggestionChoiceRepository
+
+    private fun choiceRepoForActiveLayout(): BornoSuggestionChoiceRepository? = when (activeLayout.id) {
+        KiebordPreferences.LAYOUT_BN_BORNO -> bornoSuggestionChoiceRepo
+        KiebordPreferences.LAYOUT_BN_AVRO -> avroSuggestionChoiceRepo
+        else -> null
+    }
     private lateinit var personalDictionaryRepo: PersonalDictionaryRepository
     private lateinit var languagePackRepo: LanguagePackRepository
     private lateinit var layoutRepo: LayoutRepository
@@ -473,6 +481,7 @@ class KiebordService : InputMethodService() {
         clipboardManager.syncFromSystemClipboard(this)
         userDictionaryRepo = UserDictionaryRepository.getInstance(this)
         bornoSuggestionChoiceRepo = BornoSuggestionChoiceRepository.getInstance(this)
+        avroSuggestionChoiceRepo = BornoSuggestionChoiceRepository.getAvroInstance(this)
         personalDictionaryRepo = PersonalDictionaryRepository.getInstance(this)
         voiceInputManager = VoiceInputManager(this).apply {
             onPartialResult = { text ->
@@ -926,7 +935,7 @@ class KiebordService : InputMethodService() {
                     onSetMapping = ::openPersonalDictionaryForMapping,
                     onUnlearnWord = { word ->
                         userDictionaryRepo.unlearnWord(word)
-                        val removedChoice = bornoSuggestionChoiceRepo.unlearnWord(word)
+                        val removedChoice = bornoSuggestionChoiceRepo.unlearnWord(word) or avroSuggestionChoiceRepo.unlearnWord(word)
                         if (removedChoice) {
                             val translitMgr = getTransliterationManager()
                             (translitMgr as? GenericTransliterationManager)?.refreshComposing()
@@ -1153,6 +1162,7 @@ class KiebordService : InputMethodService() {
         lastDeletedBatchState = null
         resetPanelsOnNextShow = true
         super.onWindowHidden()
+        serviceScope.launch(Dispatchers.IO) { LearnedWordsAutoBackup.backupIfDue(applicationContext) }
         lifecycleOwner.onStop()
     }
 
@@ -3984,12 +3994,12 @@ class KiebordService : InputMethodService() {
         val translitMgr = getTransliterationManager()
         if (canLearnFromCurrentEditor() &&
             preferencesState.bornoRememberSuggestionChoice &&
-            activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
+            choiceRepoForActiveLayout() != null &&
             translitMgr.isComposing
         ) {
             val raw = translitMgr.currentRawInput.trim()
             if (raw.length > BornoSuggestionChoiceRepository.MIN_RAW_LENGTH && candidateText.isNotEmpty() && candidateText != raw) {
-                bornoSuggestionChoiceRepo.recordChoice(raw, candidateText)
+                choiceRepoForActiveLayout()?.recordChoice(raw, candidateText)
             }
         }
         if (translitMgr.isComposing) {
@@ -4216,13 +4226,13 @@ class KiebordService : InputMethodService() {
 
     private fun markLearnedCandidates(candidates: List<SuggestionCandidate>): List<SuggestionCandidate> {
         val checkLearnedWords = preferencesState.learnedWordsEnabled
-        val checkBornoChoices = preferencesState.bornoRememberSuggestionChoice && activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO
+        val checkBornoChoices = preferencesState.bornoRememberSuggestionChoice && choiceRepoForActiveLayout() != null
         if (!checkLearnedWords && !checkBornoChoices) return candidates
 
         return candidates.map { cand ->
             if (cand.isLearned) cand else {
                 val isLearnedInDict = checkLearnedWords && userDictionaryRepo.isLearned(cand.text)
-                val isLearnedInChoice = checkBornoChoices && bornoSuggestionChoiceRepo.isChoiceWord(cand.text)
+                val isLearnedInChoice = checkBornoChoices && choiceRepoForActiveLayout()?.isChoiceWord(cand.text) == true
                 cand.copy(isLearned = isLearnedInDict || isLearnedInChoice)
             }
         }
@@ -4306,8 +4316,7 @@ class KiebordService : InputMethodService() {
                 }
 
                 val isBornoRememberedChoice = preferencesState.bornoRememberSuggestionChoice &&
-                        activeLayout.id == KiebordPreferences.LAYOUT_BN_BORNO &&
-                        bornoSuggestionChoiceRepo.hasChoice(raw)
+                        choiceRepoForActiveLayout()?.hasChoice(raw) == true
 
                 if (primaryWord.isNotEmpty() && list.none { it.text == primaryWord }) {
                     list.add(

@@ -23,15 +23,19 @@ internal data class BornoSuggestionChoicesPayload(
  * Repository that stores chosen suggestions for phonetic input sequences
  * in the Borno Phonetic layout.
  */
-class BornoSuggestionChoiceRepository internal constructor(private val baseDir: File) {
+class BornoSuggestionChoiceRepository internal constructor(
+    private val baseDir: File,
+    private val fileName: String = DEFAULT_FILE_NAME
+) {
 
-    constructor(context: Context) : this(
+    constructor(context: Context, fileName: String = DEFAULT_FILE_NAME) : this(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             val safe = if (context.isDeviceProtectedStorage) context else context.createDeviceProtectedStorageContext()
             safe.filesDir
         } else {
             context.filesDir
-        }
+        },
+        fileName
     )
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -47,7 +51,7 @@ class BornoSuggestionChoiceRepository internal constructor(private val baseDir: 
     private val reverseIndex = ConcurrentHashMap<String, MutableSet<String>>()
 
     private val storageFile: File by lazy {
-        File(baseDir, "borno_suggestion_choices.json")
+        File(baseDir, fileName)
     }
 
     init {
@@ -130,6 +134,21 @@ class BornoSuggestionChoiceRepository internal constructor(private val baseDir: 
         return true
     }
 
+    /** All remembered "typed spelling -> chosen word" pairs. */
+    fun snapshot(): Map<String, String> = choices.toSortedMap()
+
+    /** Adds backed-up choices. A choice already made on this device is kept. */
+    fun merge(backup: Map<String, String>): Int {
+        var added = 0
+        backup.forEach { (raw, word) ->
+            if (!choices.containsKey(raw.trim()) && word.isNotBlank()) {
+                recordChoice(raw, word)
+                added++
+            }
+        }
+        return added
+    }
+
     /**
      * Clears all remembered choices.
      */
@@ -195,6 +214,18 @@ class BornoSuggestionChoiceRepository internal constructor(private val baseDir: 
 
     companion object {
         const val MIN_RAW_LENGTH = 1
+        private const val DEFAULT_FILE_NAME = "borno_suggestion_choices.json"
+        private const val AVRO_FILE_NAME = "avro_suggestion_choices.json"
+
+        @Volatile
+        private var avroInstance: BornoSuggestionChoiceRepository? = null
+
+        /** Separate store for the Avro layout, kept apart from Borno Phonetic's choices. */
+        fun getAvroInstance(context: Context): BornoSuggestionChoiceRepository {
+            return avroInstance ?: synchronized(this) {
+                avroInstance ?: BornoSuggestionChoiceRepository(context.applicationContext, AVRO_FILE_NAME).also { avroInstance = it }
+            }
+        }
 
         @Volatile
         private var instance: BornoSuggestionChoiceRepository? = null
