@@ -41,7 +41,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -634,13 +636,30 @@ fun KeycapView(
                 .padding(horizontal = horizontalPadding, vertical = verticalPadding)
                 .then(
                     if (keyVisual.shadowElevationDp > 0.dp && keyVisual.shadowColor.alpha > 0.01f) {
-                        Modifier.shadow(
-                            elevation = keyVisual.shadowElevationDp,
-                            shape = keyShape,
-                            clip = false,
-                            ambientColor = keyVisual.shadowColor,
-                            spotColor = keyVisual.shadowColor
-                        )
+                        if (colorScheme.isAdaptive) {
+                            val shadowRadiusDp = customRadiusDp?.value ?: (8f * scaleFactor).coerceAtLeast(3f)
+                            Modifier.drawBehind {
+                                val r = if (keyVisual.isPill) {
+                                    minOf(size.width, size.height) * 0.5f
+                                } else {
+                                    shadowRadiusDp.dp.toPx()
+                                }
+                                drawRoundRect(
+                                    color = keyVisual.shadowColor,
+                                    topLeft = Offset(0f, 1.dp.toPx()),
+                                    size = size,
+                                    cornerRadius = CornerRadius(r, r)
+                                )
+                            }
+                        } else {
+                            Modifier.shadow(
+                                elevation = keyVisual.shadowElevationDp,
+                                shape = keyShape,
+                                clip = false,
+                                ambientColor = keyVisual.shadowColor,
+                                spotColor = keyVisual.shadowColor
+                            )
+                        }
                     } else {
                         Modifier
                     }
@@ -844,6 +863,8 @@ fun KeycapView(
                 val isMultiline = displaySymbolLabel.contains("\n")
                 val baseCharSize = if (isMultiline) {
                     11.5f
+                } else if (displaySymbolLabel.length > 4) {
+                    if (isBangla) 13f else 14f
                 } else if (displaySymbolLabel.length > 2) {
                     if (isBangla) 15f else 17f
                 } else if (displaySymbolLabel.length > 1) {

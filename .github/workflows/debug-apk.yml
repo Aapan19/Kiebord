@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - toolbar-drag-drop
+      - upstream-sync-1229
       - release-v110
       - fix-swadhin-oi-ending
       - safety-fixes-before-release
@@ -115,6 +115,8 @@ jobs:
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSuffixesTest"
           --tests "com.codepotro.borno.feature.ime.ui.suggestion.SuggestionFontsTest"
           --tests "com.codepotro.borno.feature.ime.ui.toolbar.ToolbarDropTest"
+          --tests "com.codepotro.borno.feature.ime.action.AutoSpaceUtilsTest"
+          --tests "com.codepotro.borno.feature.ime.action.ComposingWordUtilsTest"
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCoreTest"
           --no-daemon
 

@@ -1,4 +1,4 @@
-﻿package com.codepotro.borno.theme
+package com.codepotro.borno.theme
 
 import android.content.Context
 import android.content.res.Configuration
@@ -39,8 +39,7 @@ object DynamicKeyboardTheme {
         }
 
         val border = if (isStroked) {
-            val alpha = if (isDark) 0.35f else 0.45f
-            m3Scheme.outlineVariant.copy(alpha = alpha)
+            m3Scheme.outlineVariant.copy(alpha = 0.35f)
         } else {
             Color.Transparent
         }
@@ -71,7 +70,7 @@ object DynamicKeyboardTheme {
         val pressedBg = if (isDark) m3Scheme.primary else m3Scheme.surfaceContainerHigh
         val keyPressedFg = if (isDark) accentFg else actionFg
         val popBg = m3Scheme.surfaceContainerHighest
-        val shadow = if (isDark) Color(0x33000000) else Color(0x1F000000)
+        val shadow = if (isDark) Color(0x33000000) else Color(0x18000000)
 
         return KeyboardColorScheme(
             containerBackground = containerBg,
