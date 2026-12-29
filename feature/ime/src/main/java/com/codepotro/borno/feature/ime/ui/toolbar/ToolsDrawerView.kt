@@ -104,6 +104,7 @@ fun ToolsDrawerView(
     isFloating: Boolean = false,
     isToolEnabled: (ToolbarAction) -> Boolean = { true },
     isActionActive: (ToolbarAction) -> Boolean = { false },
+    isOverToolbar: Boolean = false,
     onDraggingStateChange: (draggingAction: ToolbarAction?, fingerPosInRoot: Offset?) -> Unit = { _, _ -> }
 ) {
     val colorScheme = KiebordTheme.colorScheme
@@ -116,6 +117,7 @@ fun ToolsDrawerView(
     val currentOnDraggingStateChange by rememberUpdatedState(onDraggingStateChange)
     val currentHoveredToolbarAction by rememberUpdatedState(hoveredToolbarAction)
     val currentHoveredDrawerAction by rememberUpdatedState(hoveredDrawerAction)
+    val currentIsOverToolbar by rememberUpdatedState(isOverToolbar)
 
     val allToolsMap = remember {
         mapOf(
@@ -267,8 +269,8 @@ fun ToolsDrawerView(
                                                         if (currentHoveredToolbarAction != null && currentHoveredToolbarAction != draggedAct) {
                                                             // Hovered over specific toolbar option -> SWAP!
                                                             currentOnInterchange(draggedAct, currentHoveredToolbarAction!!)
-                                                        } else if (accumulatedDragY < -addThresholdPx) {
-                                                            // Dragged up into toolbar gap/space -> MOVE TO TOOLBAR!
+                                                        } else if (currentIsOverToolbar) {
+                                                            // Dropped anywhere on the toolbar -> MOVE TO TOOLBAR!
                                                             currentOnMoveToToolbar(draggedAct)
                                                         } else if (currentHoveredDrawerAction != null && currentHoveredDrawerAction != draggedAct) {
                                                             // Hovered over another drawer option -> SWAP!

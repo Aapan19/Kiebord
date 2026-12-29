@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - suggestion-font-size
+      - toolbar-drag-drop
       - release-v110
       - fix-swadhin-oi-ending
       - safety-fixes-before-release
@@ -114,6 +114,7 @@ jobs:
           --tests "com.codepotro.borno.feature.ime.stylish.StylishTextTest"
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSuffixesTest"
           --tests "com.codepotro.borno.feature.ime.ui.suggestion.SuggestionFontsTest"
+          --tests "com.codepotro.borno.feature.ime.ui.toolbar.ToolbarDropTest"
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCoreTest"
           --no-daemon
 

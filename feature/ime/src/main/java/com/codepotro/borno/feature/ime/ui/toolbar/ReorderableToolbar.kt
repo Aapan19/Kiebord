@@ -110,6 +110,7 @@ fun ReorderableToolbar(
     isOverDrawerBlankSpace: Boolean,
     hoveredByDrawerAction: ToolbarAction?,
     modifier: Modifier = Modifier,
+    isDrawerDropTarget: Boolean = false,
     isActionActive: ((ToolbarAction) -> Boolean)? = null,
     isEmojiActive: Boolean = false,
     isResizerActive: Boolean = false,
@@ -215,6 +216,11 @@ fun ReorderableToolbar(
         modifier = modifier
             .fillMaxWidth()
             .fillMaxHeight()
+            // Shows that letting go now puts the dragged icon here.
+            .background(
+                if (isDrawerDropTarget) colorScheme.accentColor.copy(alpha = 0.18f) else Color.Transparent,
+                RoundedCornerShape(10.dp)
+            )
             .onGloballyPositioned { coords ->
                 toolbarWidthPx = coords.size.width.toFloat()
             },
