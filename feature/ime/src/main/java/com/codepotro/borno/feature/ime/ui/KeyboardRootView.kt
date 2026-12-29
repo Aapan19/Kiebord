@@ -149,6 +149,10 @@ import com.codepotro.borno.theme.effectiveToolbarBackground
 import com.codepotro.borno.theme.effectiveToolbarChipBackground
 import com.codepotro.borno.theme.effectiveToolbarChipForeground
 import com.codepotro.borno.theme.effectiveToolbarForeground
+import com.codepotro.borno.feature.ime.clipboard.ClipboardEntry
+import com.codepotro.borno.feature.ime.clipboard.ScreenshotWatcher
+import com.codepotro.borno.feature.ime.ui.clipboard.ClipboardImage
+import androidx.compose.material.icons.outlined.Close
 
 sealed class UndoRedoPillState {
     data class CanUndo(val text: String, val isPaste: Boolean = false, val isBatchDelete: Boolean = false) : UndoRedoPillState()
@@ -230,6 +234,15 @@ fun KeyboardRootView(
     onSetMapping: (String) -> Unit = {},
     clipboardManager: SandboxedClipboardManager? = null,
     onPasteClip: (String) -> Unit = {},
+    onPasteImage: (ClipboardEntry) -> Unit = {},
+    clipboardEditText: () -> String = { "" },
+    clipboardEditCursor: () -> Int = { 0 },
+    onClipboardEditCursorMove: (Int) -> Unit = {},
+    clipboardEditActive: Boolean = false,
+    onStartClipboardEdit: (ClipboardEntry) -> Unit = {},
+    onSaveClipboardEdit: () -> Unit = {},
+    onCancelClipboardEdit: () -> Unit = {},
+    onRequestImageAccess: () -> Unit = {},
     onOpenClipboardSettings: () -> Unit = {},
     lastDeletedBatch: String? = null,
     onGestureCommit: (List<Offset>, List<KeyCentroid>, Float) -> Unit = { _, _, _ -> },
@@ -722,7 +735,7 @@ fun KeyboardRootView(
 
     LaunchedEffect(quickPasteClip) {
         if (quickPasteClip != null) {
-            delay(8000)
+            delay(if (quickPasteClip.isImage) 12000 else 8000)
             clipboardManager?.clearQuickPaste()
         }
     }
@@ -734,9 +747,22 @@ fun KeyboardRootView(
         }
     }
 
+    var hasImageAccess by remember { mutableStateOf(true) }
     LaunchedEffect(isClipboardOpen) {
         if (isClipboardOpen) {
             clipboardManager?.syncFromSystemClipboard(context)
+            hasImageAccess = ScreenshotWatcher.hasImageAccess(context)
+            if (!hasImageAccess && ScreenshotWatcher.shouldAskFirstTime(context)) {
+                onRequestImageAccess()
+            }
+            while (true) {
+                delay(1500)
+                val granted = ScreenshotWatcher.hasImageAccess(context)
+                if (granted != hasImageAccess) {
+                    hasImageAccess = granted
+                    if (granted) clipboardManager?.screenshotWatcher()?.start()
+                }
+            }
         }
     }
 
@@ -1282,12 +1308,24 @@ fun KeyboardRootView(
             ClipboardPanelView(
                 clips = clipboardManager?.clips ?: emptyList(),
                 onClipClick = { clip ->
-                    onPasteClip(clip.text)
-                    clipboardManager?.clearQuickPaste()
-                    undoActionPillState = UndoRedoPillState.CanUndo(text = clip.text, isPaste = true)
+                    if (clip.isImage) {
+                        onPasteImage(clip)
+                        clipboardManager?.clearQuickPaste()
+                    } else {
+                        onPasteClip(clip.text)
+                        clipboardManager?.clearQuickPaste()
+                        undoActionPillState = UndoRedoPillState.CanUndo(text = clip.text, isPaste = true)
+                    }
                 },
+                imageFile = { clip -> clipboardManager?.imageFile(clip) },
+                hasImageAccess = hasImageAccess,
+                onRequestImageAccess = onRequestImageAccess,
                 onTogglePin = { clip -> clipboardManager?.togglePin(clip) },
                 onDeleteClip = { clip -> clipboardManager?.deleteClip(clip) },
+                onEditClip = { clip ->
+                    isClipboardOpen = false
+                    onStartClipboardEdit(clip)
+                },
                 onClearAll = { clipboardManager?.clearAllUnpinned() },
                 onOpenSettings = {
                     isClipboardOpen = false
@@ -1369,6 +1407,17 @@ fun KeyboardRootView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = topBarStartInset, end = topBarEndInset)
+                )
+            }
+
+            if (clipboardEditActive) {
+                com.codepotro.borno.feature.ime.ui.clipboard.ClipboardEditBar(
+                    text = clipboardEditText,
+                    cursor = clipboardEditCursor,
+                    onCursorMove = onClipboardEditCursorMove,
+                    onSave = onSaveClipboardEdit,
+                    onCancel = onCancelClipboardEdit,
+                    modifier = Modifier.padding(start = topBarStartInset, end = topBarEndInset)
                 )
             }
 
@@ -1521,7 +1570,57 @@ fun KeyboardRootView(
                             horizontalArrangement = Arrangement.spacedBy((10 * scaleFactor).coerceIn(6f, 12f).dp, Alignment.CenterHorizontally)
                         ) {
                             // SHOW ONLY ONE PILL AT A TIME (never beside each other)
-                            if (quickPasteClip != null) {
+                            if (quickPasteClip != null && quickPasteClip.isImage) {
+                                Row(
+                                    modifier = Modifier
+                                        .height(pillHeight)
+                                        .clip(CircleShape)
+                                        .background(colorScheme.keyBackground),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .clickable {
+                                                onPasteImage(quickPasteClip)
+                                                clipboardManager?.clearQuickPaste()
+                                            }
+                                            .padding(start = 6.dp, end = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                    ) {
+                                        ClipboardImage(
+                                            file = clipboardManager?.imageFile(quickPasteClip),
+                                            maxDim = 96,
+                                            crop = true,
+                                            modifier = Modifier
+                                                .size(pillHeight - 10.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                        )
+                                        Text(
+                                            text = "Paste screenshot",
+                                            color = colorScheme.effectiveToolbarForeground,
+                                            fontSize = pillFontSize,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .width(pillHeight)
+                                            .clickable { clipboardManager?.clearQuickPaste() },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Close,
+                                            contentDescription = "Dismiss",
+                                            tint = colorScheme.effectiveToolbarForeground,
+                                            modifier = Modifier.size(pillIconSize)
+                                        )
+                                    }
+                                }
+                            } else if (quickPasteClip != null) {
                                 val textToPaste = quickPasteClip.text
                                 val ellipsized = if (textToPaste.length > 20) textToPaste.take(20) + "…" else textToPaste
                                 val pillBg = colorScheme.effectiveToolbarChipBackground

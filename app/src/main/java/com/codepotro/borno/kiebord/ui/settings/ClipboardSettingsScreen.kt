@@ -141,7 +141,7 @@ fun ClipboardSettingsScreen(
         clipboardManager.updateAutoDeletePolicy(autoDeleteEnabled, clamped)
     }
 
-    val allClips = clipboardManager.clips
+    val allClips = clipboardManager.clips.filter { !it.isImage }
 
     Column(
         modifier = Modifier
@@ -193,6 +193,58 @@ fun ClipboardSettingsScreen(
                     contentDescription = null,
                     tint = colors.textSecondary.copy(alpha = 0.6f),
                     modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp)),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = colors.cardBackground),
+            border = BorderStroke(1.dp, colors.cardBorder)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 12.dp)
+                ) {
+                    Text(
+                        text = "Clipboard History",
+                        color = colors.textPrimary,
+                        fontSize = 15.5.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = if (clipboardManager.historyEnabled) {
+                            "Saves copied text and screenshots"
+                        } else {
+                            "Nothing new is saved. Saved clips stay until you delete them"
+                        },
+                        color = colors.textSecondary,
+                        fontSize = 12.5.sp,
+                        lineHeight = 16.sp
+                    )
+                }
+
+                Switch(
+                    checked = clipboardManager.historyEnabled,
+                    onCheckedChange = { clipboardManager.updateHistoryEnabled(it) },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = colors.accent,
+                        uncheckedThumbColor = colors.textSecondary,
+                        uncheckedTrackColor = colors.iconBackground
+                    )
                 )
             }
         }
@@ -352,7 +404,7 @@ fun ClipboardManagerScreen(
         selectedIds = emptySet()
     }
 
-    val allClips = clipboardManager.clips
+    val allClips = clipboardManager.clips.filter { !it.isImage }
     val searchedClips = if (searchQuery.isBlank()) {
         allClips.toList()
     } else {
