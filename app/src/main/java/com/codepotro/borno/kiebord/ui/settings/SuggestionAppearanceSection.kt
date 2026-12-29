@@ -1,6 +1,8 @@
 package com.codepotro.borno.kiebord.ui.settings
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.Path
@@ -108,10 +110,16 @@ fun SuggestionAppearanceSection(
             value = preferences.suggestionSizeStep.toFloat(),
             valueRange = 0f..(KiebordPreferences.SUGGESTION_SIZE_SCALES.size - 1).toFloat(),
             steps = KiebordPreferences.SUGGESTION_SIZE_SCALES.size - 2,
-            valueLabel = when (preferences.suggestionSizeStep) {
-                KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP -> "Default"
-                in 0 until KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP -> "Smaller"
-                else -> "Bigger"
+            valueLabel = "",
+            trailing = {
+                FilledTonalButton(
+                    onClick = { onUpdateSizeStep(KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) },
+                    shape = RoundedCornerShape(50),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                    modifier = Modifier.height(32.dp)
+                ) {
+                    Text("Default", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
             },
             position = GroupPosition.BOTTOM,
             onValueChange = { onUpdateSizeStep(it.roundToInt()) }
@@ -138,9 +146,6 @@ fun SuggestionAppearanceSection(
                 custom = SuggestionFonts.customFonts(context)
                 onUpdateFont(SuggestionFonts.DEFAULT)
             }) { Text("Remove this font") }
-        }
-        if (preferences.suggestionSizeStep != KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) {
-            TextButton(onClick = { onUpdateSizeStep(KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP) }) { Text("Default size") }
         }
     }
 }
