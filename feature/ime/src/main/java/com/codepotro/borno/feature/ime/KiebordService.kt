@@ -1000,10 +1000,19 @@ class KiebordService : InputMethodService() {
                 layoutRepo.getAvailableLayouts().map { it.id }.toSet()
             }
 
+            val suggestionStyle = com.codepotro.borno.feature.ime.ui.suggestion.rememberSuggestionStyle(
+                preferencesState.suggestionFont, preferencesState.suggestionSizeScale
+            )
+
             androidx.compose.runtime.CompositionLocalProvider(
-                com.codepotro.borno.feature.ime.ui.LocalResetOneShotShift provides ::resetOneShotShiftIfNeeded
+                com.codepotro.borno.feature.ime.ui.LocalResetOneShotShift provides ::resetOneShotShiftIfNeeded,
+                com.codepotro.borno.feature.ime.ui.suggestion.LocalSuggestionStyle provides suggestionStyle
             ) {
-            KiebordTheme(colorScheme = colorScheme) {
+            // With the switch off (or the Default font) the keys keep their usual font.
+            KiebordTheme(
+                colorScheme = colorScheme,
+                fontFamily = if (preferencesState.fontOnKeys) suggestionStyle.family else null
+            ) {
                 if (compactHardwareMode) {
                     HardwareKeyboardBar(
                         activeLayout = activeLayout,

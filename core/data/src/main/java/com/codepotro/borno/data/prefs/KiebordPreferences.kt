@@ -23,6 +23,10 @@ data class KiebordPreferences(
     val recentEmojis: List<String> = emptyList(),
     /** 0..5, default 2. Smaller steps show more, smaller emoji per row; larger steps fewer, bigger ones. */
     val emojiSizeStep: Int = DEFAULT_EMOJI_SIZE_STEP,
+    val suggestionFont: String = DEFAULT_SUGGESTION_FONT,
+    val suggestionSizeStep: Int = DEFAULT_SUGGESTION_SIZE_STEP,
+    /** Whether the chosen suggestion font is used for the letters on the keys too. */
+    val fontOnKeys: Boolean = false,
     /** Show the last used emoji in the toolbar while the symbols keyboard (?123) is open. */
     val emojiInSymbols: Boolean = true,
     /** Two halves with a gap, on wide screens only. */
@@ -117,6 +121,9 @@ data class KiebordPreferences(
     val setupCompleted: Boolean = false
 ) {
     /** Multiplier applied to emoji size (and, in the emoji panel, the number per row is divided by it). */
+    val suggestionSizeScale: Float
+        get() = SUGGESTION_SIZE_SCALES[suggestionSizeStep.coerceIn(0, SUGGESTION_SIZE_SCALES.lastIndex)]
+
     val emojiSizeScale: Float
         get() = EMOJI_SIZE_SCALES[emojiSizeStep.coerceIn(0, EMOJI_SIZE_SCALES.lastIndex)]
 
@@ -139,6 +146,9 @@ data class KiebordPreferences(
     }
 
     companion object {
+        const val DEFAULT_SUGGESTION_FONT = "default"
+        const val DEFAULT_SUGGESTION_SIZE_STEP = 2
+        val SUGGESTION_SIZE_SCALES = floatArrayOf(0.85f, 0.92f, 1.0f, 1.1f, 1.2f, 1.3f)
         const val DEFAULT_EMOJI_SIZE_STEP = 2
         val EMOJI_SIZE_SCALES = floatArrayOf(0.8f, 0.9f, 1.0f, 1.15f, 1.3f, 1.5f)
 

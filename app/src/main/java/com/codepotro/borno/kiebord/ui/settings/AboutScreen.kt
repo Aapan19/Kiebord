@@ -371,7 +371,14 @@ fun AboutScreen(
                 name = "Hadi font",
                 author = "Codepotro (Jayed Ahsan Saad & Codepotro Font Designers)",
                 license = "SIL Open Font License 1.1",
-                description = "Display font used only for the layout name on the spacebar.",
+                description = "Display font for the layout name on the spacebar; optional for suggestions and keys.",
+                url = "https://codepotro.com"
+            ),
+            OpenSourceLib(
+                name = "Bornomala font",
+                author = "Codepotro (Jayed Ahsan Saad)",
+                license = "SIL Open Font License 1.0",
+                description = "Optional font for suggestions and keys.",
                 url = "https://codepotro.com"
             ),
             OpenSourceLib(

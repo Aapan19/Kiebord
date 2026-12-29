@@ -184,6 +184,9 @@ class KiebordPreferencesRepository private constructor(
         val SHOW_EMOJI_ROW = booleanPreferencesKey("pref_show_emoji_row")
         val RECENT_EMOJIS = stringPreferencesKey("pref_recent_emojis")
         val EMOJI_SIZE_STEP = intPreferencesKey("pref_emoji_size_step")
+        val SUGGESTION_FONT = stringPreferencesKey("pref_suggestion_font")
+        val FONT_ON_KEYS = booleanPreferencesKey("pref_font_on_keys")
+        val SUGGESTION_SIZE_STEP = intPreferencesKey("pref_suggestion_size_step")
         val EMOJI_IN_SYMBOLS = booleanPreferencesKey("pref_emoji_in_symbols")
         val SPLIT_KEYBOARD = booleanPreferencesKey("pref_split_keyboard")
         val SPLIT_GAP_STEP = intPreferencesKey("pref_split_gap_step")
@@ -287,6 +290,9 @@ class KiebordPreferencesRepository private constructor(
                 showEmojiKey = prefs[PreferencesKeys.SHOW_EMOJI_KEY] ?: false,
                 showEmojiRow = prefs[PreferencesKeys.SHOW_EMOJI_ROW] ?: false,
                 recentEmojis = prefs[PreferencesKeys.RECENT_EMOJIS]?.split(",")?.filter { it.isNotEmpty() } ?: emptyList(),
+                fontOnKeys = prefs[PreferencesKeys.FONT_ON_KEYS] ?: false,
+                suggestionFont = prefs[PreferencesKeys.SUGGESTION_FONT] ?: KiebordPreferences.DEFAULT_SUGGESTION_FONT,
+                suggestionSizeStep = (prefs[PreferencesKeys.SUGGESTION_SIZE_STEP] ?: KiebordPreferences.DEFAULT_SUGGESTION_SIZE_STEP).coerceIn(0, KiebordPreferences.SUGGESTION_SIZE_SCALES.lastIndex),
                 emojiSizeStep = (prefs[PreferencesKeys.EMOJI_SIZE_STEP] ?: KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP).coerceIn(0, KiebordPreferences.EMOJI_SIZE_SCALES.lastIndex),
                 emojiInSymbols = prefs[PreferencesKeys.EMOJI_IN_SYMBOLS] ?: true,
                 splitKeyboard = prefs[PreferencesKeys.SPLIT_KEYBOARD] ?: false,
@@ -709,6 +715,18 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateSplitGapStep(step: Int) {
         context.kiebordDataStore.edit { it[PreferencesKeys.SPLIT_GAP_STEP] = step.coerceIn(0, 2) }
+    }
+
+    suspend fun updateSuggestionFont(choice: String) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SUGGESTION_FONT] = choice }
+    }
+
+    suspend fun updateFontOnKeys(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.FONT_ON_KEYS] = enabled }
+    }
+
+    suspend fun updateSuggestionSizeStep(step: Int) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.SUGGESTION_SIZE_STEP] = step.coerceIn(0, KiebordPreferences.SUGGESTION_SIZE_SCALES.lastIndex) }
     }
 
     suspend fun updateEmojiSizeStep(step: Int) {

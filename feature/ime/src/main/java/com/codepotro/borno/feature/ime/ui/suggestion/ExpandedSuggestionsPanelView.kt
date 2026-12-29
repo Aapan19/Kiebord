@@ -67,8 +67,8 @@ fun ExpandedSuggestionsPanelView(
     val panelInteractionSource = remember { MutableInteractionSource() }
 
     val effectiveScale = if (isFloating) scaleFactor.coerceIn(0.85f, 1.15f) else scaleFactor.coerceIn(0.85f, 1.25f)
-    val primaryFontSize = (20f * effectiveScale).coerceIn(16f, 22f).sp
-    val secondaryFontSize = (19f * effectiveScale).coerceIn(15f, 21f).sp
+    val primaryFontSize = ((20f * effectiveScale).coerceIn(16f, 22f) * LocalSuggestionStyle.current.sizeScale).sp
+    val secondaryFontSize = ((19f * effectiveScale).coerceIn(15f, 21f) * LocalSuggestionStyle.current.sizeScale).sp
     val chipPaddingH = (14 * effectiveScale).coerceIn(10f, 16f).dp
     val chipPaddingV = (10 * effectiveScale).coerceIn(8f, 12f).dp
     val dividerHeight = (18 * effectiveScale).coerceIn(14f, 20f).dp
@@ -166,7 +166,7 @@ fun ExpandedSuggestionsPanelView(
                                     },
                                     fontSize = if (isPrimary) primaryFontSize else secondaryFontSize,
                                     fontWeight = if (isPrimary) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontFamily = suggestionFontFamily(candidate.text, KiebordTheme.fontFamily),
+                                    fontFamily = suggestionFontFamily(candidate.text, KiebordTheme.fontFamily, LocalSuggestionStyle.current.family),
                                     textAlign = TextAlign.Center
                                 )
                             }
