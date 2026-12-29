@@ -139,6 +139,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import com.codepotro.borno.feature.ime.ui.toolbar.ReorderableToolbar
+import com.codepotro.borno.feature.ime.ui.toolbar.ToolbarDrop
 import com.codepotro.borno.feature.ime.ui.toolbar.ToolbarAction
 import com.codepotro.borno.feature.ime.ui.toolbar.ToolsDrawerView
 import com.codepotro.borno.feature.ime.ui.dialog.LanguageSelectionDialog
@@ -501,32 +502,23 @@ fun KeyboardRootView(
         }
     }
 
+    val toolbarCentersX: () -> List<Float> = {
+        pinnedTools.mapNotNull { toolbarItemBounds[it]?.center?.x }
+    }
+
     val moveDrawerToToolbar: (ToolbarAction) -> Unit = { drawerAct ->
         if (drawerTools.contains(drawerAct)) {
+            val finger = currentFingerInRoot
             if (pinnedTools.size >= MAX_PINNED_TOOLS) {
-                // Toolbar is already at capacity: swap with the slot at finger position
-                val finger = currentFingerInRoot
-                val targetIndex = if (finger != null && rootWidthPx > 0f) {
-                    val slotWidth = rootWidthPx / pinnedTools.size
-                    (finger.x / slotWidth).toInt().coerceIn(0, pinnedTools.lastIndex)
-                } else {
-                    pinnedTools.lastIndex
-                }
-                val targetToolbarAct = pinnedTools[targetIndex]
-                interchangeTools(drawerAct, targetToolbarAct)
+                // Toolbar is already at capacity: swap with the slot nearest the finger
+                val nearest = if (finger != null) ToolbarDrop.nearestIndex(toolbarCentersX(), finger.x) else -1
+                interchangeTools(drawerAct, pinnedTools.getOrNull(nearest) ?: pinnedTools.last())
             } else {
-                // Toolbar has space: ADD TO TOOLBAR at finger slot position!
-                val finger = currentFingerInRoot
+                // Toolbar has space: add at the finger position, nothing leaves the toolbar
                 val newPinned = pinnedTools.toMutableList()
-                if (finger != null && rootWidthPx > 0f && pinnedTools.isNotEmpty()) {
-                    val slotWidth = rootWidthPx / (pinnedTools.size + 1)
-                    val targetIndex = (finger.x / slotWidth).toInt().coerceIn(0, newPinned.size)
-                    newPinned.add(targetIndex, drawerAct)
-                } else {
-                    newPinned.add(drawerAct)
-                }
-                val newDrawer = (drawerTools - drawerAct).distinct()
-                updateTools(newPinned.distinct(), newDrawer)
+                val index = if (finger != null) ToolbarDrop.insertIndex(toolbarCentersX(), finger.x) else newPinned.size
+                newPinned.add(index.coerceIn(0, newPinned.size), drawerAct)
+                updateTools(newPinned.distinct(), (drawerTools - drawerAct).distinct())
             }
         }
     }
@@ -744,16 +736,18 @@ fun KeyboardRootView(
     var dragChinPadding by remember(isLandscape, chinPadding) { mutableStateOf(chinPadding) }
     var dragHorizontalMargin by remember(isLandscape, horizontalMargin) { mutableStateOf(horizontalMargin) }
 
-    val hoveredToolbarAction: ToolbarAction? = if (activeDraggingFromDrawer != null && currentFingerInRoot != null) {
-        val finger = currentFingerInRoot!!
-        val toolbarHeightPx = with(density) { toolbarHeight.toPx() }
-        if (finger.y <= toolbarHeightPx * 2.2f && pinnedTools.isNotEmpty()) {
-            val validToolbarBounds = toolbarItemBounds.filterKeys { it in pinnedTools && it != activeDraggingFromDrawer }
-            validToolbarBounds.entries.firstOrNull { (_, rect) ->
-                rect.inflate(14f).contains(finger)
-            }?.key
+    // The whole toolbar, and a little below it, accepts an icon dragged up from the drawer.
+    val isDrawerDragOverToolbar = activeDraggingFromDrawer != null && currentFingerInRoot?.let { finger ->
+        val bottom = pinnedTools.mapNotNull { toolbarItemBounds[it]?.bottom }.maxOrNull()
+            ?: with(density) { toolbarHeight.toPx() }
+        finger.y <= bottom + with(density) { 20.dp.toPx() }
+    } == true
+
+    // Only a full toolbar needs an icon to give up its place.
+    val hoveredToolbarAction: ToolbarAction? =
+        if (isDrawerDragOverToolbar && pinnedTools.size >= MAX_PINNED_TOOLS) {
+            pinnedTools.getOrNull(ToolbarDrop.nearestIndex(toolbarCentersX(), currentFingerInRoot!!.x))
         } else null
-    } else null
     val context = LocalContext.current
     remember(context) {
         if (!PerKeyReferenceLayouts.hasProvider) {
@@ -1951,6 +1945,7 @@ fun KeyboardRootView(
                             hoveredDrawerAction = hoveredDrawerAction,
                             isOverDrawerBlankSpace = isOverDrawerBlankSpace,
                             hoveredByDrawerAction = hoveredToolbarAction,
+                            isDrawerDropTarget = isDrawerDragOverToolbar,
                             isActionActive = isActionActive,
                             isToolEnabled = isToolEnabled,
                             isEmojiActive = isEmojiOpen,
@@ -2866,6 +2861,7 @@ fun KeyboardRootView(
                     hoveredDrawerAction = hoveredDrawerAction,
                     isOverDrawerBlankSpace = isOverDrawerBlankSpace,
                     hoveredToolbarAction = hoveredToolbarAction,
+                    isOverToolbar = isDrawerDragOverToolbar,
                     isActionActive = isActionActive,
                     scaleFactor = scaleFactor,
                     isLandscape = isLandscape,
