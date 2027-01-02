@@ -89,7 +89,7 @@ fun VoiceTypingScreen(
             )
             SettingsToggleItem(
                 title = "Spoken Punctuation",
-                subtitle = "Pause, then say only দাড়ি, কমা, কোলন, সেমিকোলন, প্রশ্নবোধক or বিস্ময়বোধক to type the mark",
+                subtitle = "Pause, then say only a mark's name: দাড়ি, কমা, কোলন, সেমিকোলন, প্রশ্নবোধক, বিস্ময়বোধক, হাইফেন, ড্যাশ, স্ল্যাশ, or full stop, question mark, exclamation mark",
                 checked = preferences.voiceSpokenPunctuation,
                 position = GroupPosition.BOTTOM,
                 onCheckedChange = onUpdateVoiceSpokenPunctuation

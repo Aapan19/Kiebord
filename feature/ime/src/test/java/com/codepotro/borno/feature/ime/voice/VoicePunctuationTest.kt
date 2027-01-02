@@ -21,6 +21,22 @@ class VoicePunctuationTest {
     }
 
     @Test
+    fun englishNamesAndJoiningMarks() {
+        assertEquals(".", VoicePunctuation.markFor("Full stop."))
+        assertEquals("!", VoicePunctuation.markFor("exclamation mark"))
+        assertEquals("?", VoicePunctuation.markFor("কোয়েশ্চন মার্ক"))
+        assertEquals("!", VoicePunctuation.markFor("এক্সক্লেমেশন মার্ক"))
+        assertEquals("-", VoicePunctuation.markFor("হাইফেন"))
+        assertEquals("—", VoicePunctuation.markFor("Dash"))
+        assertEquals("/", VoicePunctuation.markFor("স্ল্যাশ"))
+        val tracker = VoiceSessionTracker()
+        var text = "আমি "
+        text = apply(text, tracker.onPunctuation("-") { n -> text.takeLast(n) })
+        text = apply(text, tracker.onFinalResult("তুমি") { n -> text.takeLast(n) })
+        assertEquals("আমি-তুমি ", text)
+    }
+
+    @Test
     fun ordinarySpeechIsLeftAlone() {
         assertNull(VoicePunctuation.markFor("দাম কমা"))
         assertNull(VoicePunctuation.markFor("তার দাড়ি"))
