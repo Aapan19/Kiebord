@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - voice-punctuation
+      - tinyasr-voice
       - release-v110
       - fix-swadhin-oi-ending
       - safety-fixes-before-release
@@ -99,6 +99,9 @@ jobs:
 
       - name: Run Rust transliteration tests
         run: cargo test --manifest-path native/borno-engine/Cargo.toml
+
+      - name: Test offline speech bridge
+        run: cargo test --locked --manifest-path native/tinyasr-jni/Cargo.toml
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew

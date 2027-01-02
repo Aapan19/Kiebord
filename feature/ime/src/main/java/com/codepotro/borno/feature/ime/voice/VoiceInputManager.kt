@@ -42,6 +42,14 @@ class VoiceInputManager(private val context: Context) {
     var onFinalResult: ((String) -> Unit)? = null
     var onSpeechDismissed: (() -> Unit)? = null
 
+    /** The user chose offline recognition. */
+    var preferOffline: () -> Boolean = { false }
+
+    /** True while the words come from the offline recognizer. */
+    var isOfflineSession = false
+        private set
+    private var offline: OfflineRecognizer? = null
+
     private var isListeningActive = false
     private var currentLanguage = "en"
     private var currentIntent: Intent? = null
@@ -137,6 +145,14 @@ class VoiceInputManager(private val context: Context) {
             return
         }
 
+        // Offline has a Bengali model only; other languages keep using the system recognizer.
+        isOfflineSession = preferOffline() && layoutLanguage.startsWith("bn") &&
+            OfflineVoiceModel.supported && OfflineVoiceModel.isReady(context)
+        if (isOfflineSession) {
+            startOffline()
+            return
+        }
+
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             _state.value = VoiceInputState.Error("Speech recognition not available")
             val resetRunnable = Runnable {
@@ -166,6 +182,34 @@ class VoiceInputManager(private val context: Context) {
         currentIntent = intent
 
         initAndStart(intent)
+    }
+
+    private fun startOffline() {
+        isListeningActive = true
+        _state.value = VoiceInputState.Listening("Loading offline model...")
+        val recognizer = offline ?: OfflineRecognizer(context.applicationContext).also { offline = it }
+        recognizer.start(object : OfflineRecognizer.Listener {
+            override fun onReady() {
+                _state.value = VoiceInputState.Listening("Speak now")
+            }
+
+            override fun onPiece(piece: OfflineTranscript.Piece) {
+                if (!isListeningActive) return
+                _state.value = VoiceInputState.Listening("Listening...")
+                if (piece.final) onFinalResult?.invoke(piece.text) else onPartialResult?.invoke(piece.text)
+            }
+
+            override fun onFailed(message: String) {
+                stop()
+                _state.value = VoiceInputState.Error(message)
+                val resetRunnable = Runnable {
+                    pendingErrorResetRunnable = null
+                    if (_state.value is VoiceInputState.Error) _state.value = VoiceInputState.Idle
+                }
+                pendingErrorResetRunnable = resetRunnable
+                mainHandler.postDelayed(resetRunnable, 3500)
+            }
+        })
     }
 
     private fun initAndStart(intent: Intent) {
@@ -323,6 +367,7 @@ class VoiceInputManager(private val context: Context) {
     fun stop() {
         if (!isListeningActive && _state.value is VoiceInputState.Idle && speechRecognizer == null) return
         isListeningActive = false
+        offline?.stop()
         activeSessionId++
         lastEmittedPartial = ""
         cancelPendingCallbacks()
@@ -345,6 +390,8 @@ class VoiceInputManager(private val context: Context) {
 
     fun destroy() {
         stop()
+        offline?.destroy()
+        offline = null
         if (activeManagerInstance === this) {
             activeManagerInstance = null
         }

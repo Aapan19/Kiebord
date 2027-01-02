@@ -1,0 +1,22 @@
+[package]
+name = "tinyasr-jni"
+version = "0.1.0"
+edition = "2021"
+description = "Android bridge to tinyasr (offline speech recognition)"
+
+[lib]
+name = "tinyasr_jni"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+jni = { version = "0.21.1", default-features = false }
+libc = "0.2"
+tinyasr = { path = "../tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+# a failure inside the recognizer must not take the keyboard down: it is caught at the JNI boundary
+panic = "unwind"
+strip = true

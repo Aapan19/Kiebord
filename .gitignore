@@ -12,6 +12,7 @@ release/
 .cxx
 native/kiebord-engine/target/
 native/borno-engine/target/
+native/tinyasr-jni/target/
 *.apk
 *.aab
 *.keystore

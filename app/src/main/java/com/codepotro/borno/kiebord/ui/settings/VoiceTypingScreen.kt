@@ -1,5 +1,9 @@
 ﻿package com.codepotro.borno.kiebord.ui.settings
 
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.codepotro.borno.feature.ime.voice.OfflineVoiceModel
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -106,22 +110,27 @@ fun VoiceTypingScreen(
                 title = "Google Speech Recognizer",
                 subtitle = "Default speech recognition engine with live continuous dictation",
                 selected = preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_GOOGLE,
-                position = GroupPosition.TOP,
+                position = if (OfflineVoiceModel.supported) GroupPosition.TOP else GroupPosition.ALONE,
                 onSelect = { onUpdateVoiceTypingProvider(KiebordPreferences.VOICE_PROVIDER_GOOGLE) }
             )
 
-            SettingsRadioOption(
-                title = "Offline models (Coming Soon)",
-                subtitle = "",
-                selected = false,
-                position = GroupPosition.BOTTOM,
-                onSelect = {
-                    // Coming soon notice
-                }
-            )
+            if (OfflineVoiceModel.supported) {
+                SettingsRadioOption(
+                    title = "Offline বাংলা (experimental)",
+                    subtitle = "Telegram TinyASR on your phone. English layouts still use Google.",
+                    selected = preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE,
+                    position = GroupPosition.BOTTOM,
+                    onSelect = { onUpdateVoiceTypingProvider(KiebordPreferences.VOICE_PROVIDER_OFFLINE) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+
+        if (OfflineVoiceModel.supported && preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE) {
+            OfflineModelCard()
+            Spacer(modifier = Modifier.height(20.dp))
+        }
 
         // 3. Microphone Permission Status Card
         SettingsCategoryHeader(title = "Microphone Permission")
@@ -194,5 +203,40 @@ fun VoiceTypingScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+}
+
+/** Download, progress and removal of the offline speech model. */
+@Composable
+private fun OfflineModelCard() {
+    val context = LocalContext.current
+    val colors = LocalSettingsColors.current
+    val state by OfflineVoiceModel.state.collectAsState()
+    LaunchedEffect(Unit) { OfflineVoiceModel.refresh(context) }
+
+    SettingsGroup {
+        SettingsItemCard(position = GroupPosition.ALONE) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                Text(
+                    text = when (val current = state) {
+                        OfflineVoiceModel.State.Missing -> "Bengali model: about 36 MB, downloaded once from GitHub. Until then Google is used."
+                        is OfflineVoiceModel.State.Downloading -> "Downloading... ${current.percent}%"
+                        OfflineVoiceModel.State.Ready -> "Bengali model is ready. It works without internet."
+                        is OfflineVoiceModel.State.Failed -> "Download failed: ${current.message}"
+                    },
+                    fontSize = 13.sp,
+                    color = colors.textSecondary
+                )
+                when (state) {
+                    OfflineVoiceModel.State.Ready -> TextButton(onClick = { OfflineVoiceModel.delete(context) }) {
+                        Text("Delete model")
+                    }
+                    is OfflineVoiceModel.State.Downloading -> Unit
+                    else -> TextButton(onClick = { OfflineVoiceModel.download(context) }) {
+                        Text("Download model")
+                    }
+                }
+            }
+        }
     }
 }

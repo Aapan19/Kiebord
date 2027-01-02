@@ -116,7 +116,8 @@ class VoiceSessionTracker {
      */
     fun onPunctuation(
         mark: String,
-        textBeforeCursorProvider: (Int) -> String?
+        textBeforeCursorProvider: (Int) -> String?,
+        replacePrevious: Boolean = false
     ): VoiceTextEdit {
         val spoken = activeUtterance
         reset()
@@ -129,7 +130,9 @@ class VoiceSessionTracker {
         val earlier = before.dropLast(spoken.length)
         val kept = earlier.trimEnd(' ')
         val spaces = if (kept.isEmpty() || kept.last() == '\n') 0 else earlier.length - kept.length
-        return VoiceTextEdit(spoken.length + spaces, insert)
+        // [replacePrevious]: the mark said aloud takes the place of one the recognizer had guessed.
+        val guessed = if (replacePrevious && kept.isNotEmpty() && kept.last() in GUESSED_MARKS) 1 else 0
+        return VoiceTextEdit(spoken.length + spaces + guessed, insert)
     }
 
     /**
@@ -186,6 +189,7 @@ class VoiceSessionTracker {
 
     companion object {
         private const val SPACE_WINDOW = 8
+        private const val GUESSED_MARKS = "।.,?!;:"
         private const val OPENING_PUNCTUATION = "([{\"'“‘«"
 
         internal fun needsLeadingSpace(textBeforeCursor: String?): Boolean {

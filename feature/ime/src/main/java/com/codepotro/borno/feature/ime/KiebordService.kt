@@ -614,6 +614,7 @@ class KiebordService : InputMethodService() {
         avroSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getAvroInstance(this)
         personalDictionaryRepo = PersonalDictionaryRepository.getInstance(this)
         voiceInputManager = VoiceInputManager(this).apply {
+            preferOffline = { preferencesState.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE }
             onPartialResult = { text ->
                 val edit = voiceSessionTracker.onPartialResult(text, ::readTextBeforeCursorForVoice)
                 applyVoiceEdit(edit)
@@ -621,7 +622,8 @@ class KiebordService : InputMethodService() {
             onFinalResult = { text ->
                 val mark = if (preferencesState.voiceSpokenPunctuation) VoicePunctuation.markFor(text) else null
                 val edit = if (mark != null) {
-                    voiceSessionTracker.onPunctuation(mark, ::readTextBeforeCursorForVoice)
+                    // the offline model punctuates by itself, so a spoken mark replaces its guess
+                    voiceSessionTracker.onPunctuation(mark, ::readTextBeforeCursorForVoice, voiceInputManager.isOfflineSession)
                 } else {
                     voiceSessionTracker.onFinalResult(text, ::readTextBeforeCursorForVoice)
                 }

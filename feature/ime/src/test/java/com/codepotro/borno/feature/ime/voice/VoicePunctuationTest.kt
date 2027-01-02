@@ -34,6 +34,21 @@ class VoicePunctuationTest {
     }
 
     @Test
+    fun aSpokenMarkCanReplaceAGuessedOne() {
+        val tracker = VoiceSessionTracker()
+        val text = "যাই। "
+        assertEquals("যাই? ", apply(text, tracker.onPunctuation("?", { n -> text.takeLast(n) }, true)))
+    }
+
+    @Test
+    fun offlineEventLinesBecomePieces() {
+        assertEquals(
+            listOf(OfflineTranscript.Piece("আমি যাই।", true), OfflineTranscript.Piece("তুমি", false)),
+            OfflineTranscript.parse("C\tআমি যাই.\nP\tতুমি\nP\t\n")
+        )
+    }
+
+    @Test
     fun aMarkWithoutAShownWordStillJoins() {
         val tracker = VoiceSessionTracker()
         assertEquals("ভাই, ", apply("ভাই ", tracker.onPunctuation(",") { n -> "ভাই ".takeLast(n) }))
