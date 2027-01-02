@@ -47,7 +47,8 @@ import com.codepotro.borno.data.prefs.KiebordPreferences
 fun VoiceTypingScreen(
     preferences: KiebordPreferences,
     onUpdateVoiceTypingEnabled: (Boolean) -> Unit,
-    onUpdateVoiceTypingProvider: (String) -> Unit
+    onUpdateVoiceTypingProvider: (String) -> Unit,
+    onUpdateVoiceSpokenPunctuation: (Boolean) -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val colors = LocalSettingsColors.current
@@ -83,8 +84,15 @@ fun VoiceTypingScreen(
                 subtitle = "Show microphone voice key on keyboard toolbar for dictation",
                 icon = Icons.Outlined.Mic,
                 checked = preferences.voiceTypingEnabled,
-                position = GroupPosition.ALONE,
+                position = GroupPosition.TOP,
                 onCheckedChange = onUpdateVoiceTypingEnabled
+            )
+            SettingsToggleItem(
+                title = "Spoken Punctuation",
+                subtitle = "Pause, then say only দাড়ি, কমা, কোলন, সেমিকোলন, প্রশ্নবোধক or বিস্ময়বোধক to type the mark",
+                checked = preferences.voiceSpokenPunctuation,
+                position = GroupPosition.BOTTOM,
+                onCheckedChange = onUpdateVoiceSpokenPunctuation
             )
         }
 

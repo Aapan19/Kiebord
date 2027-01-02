@@ -91,6 +91,7 @@ import com.codepotro.borno.feature.ime.ui.suggestion.SuggestionCandidate
 import com.codepotro.borno.feature.ime.ui.textedit.TextAction
 import com.codepotro.borno.feature.ime.ui.toolbar.ToolbarAction
 import com.codepotro.borno.feature.ime.voice.VoiceInputManager
+import com.codepotro.borno.feature.ime.voice.VoicePunctuation
 import com.codepotro.borno.feature.ime.voice.VoiceSessionTracker
 import com.codepotro.borno.feature.ime.voice.VoiceTextEdit
 import com.codepotro.borno.theme.GradientType
@@ -618,7 +619,12 @@ class KiebordService : InputMethodService() {
                 applyVoiceEdit(edit)
             }
             onFinalResult = { text ->
-                val edit = voiceSessionTracker.onFinalResult(text, ::readTextBeforeCursorForVoice)
+                val mark = if (preferencesState.voiceSpokenPunctuation) VoicePunctuation.markFor(text) else null
+                val edit = if (mark != null) {
+                    voiceSessionTracker.onPunctuation(mark, ::readTextBeforeCursorForVoice)
+                } else {
+                    voiceSessionTracker.onFinalResult(text, ::readTextBeforeCursorForVoice)
+                }
                 applyVoiceEdit(edit)
                 updateSuggestions()
             }

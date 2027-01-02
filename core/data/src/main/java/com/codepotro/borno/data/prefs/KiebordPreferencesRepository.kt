@@ -240,6 +240,7 @@ class KiebordPreferencesRepository private constructor(
         val DRAWER_TOOLS = stringPreferencesKey("pref_drawer_tools")
         val VOICE_TYPING_ENABLED = booleanPreferencesKey("pref_voice_typing_enabled")
         val VOICE_TYPING_PROVIDER = stringPreferencesKey("pref_voice_typing_provider")
+        val VOICE_SPOKEN_PUNCTUATION = booleanPreferencesKey("pref_voice_spoken_punctuation")
         val AUTO_DELETE_RECENT_CLIPS = booleanPreferencesKey("pref_auto_delete_recent_clips")
         val AUTO_DELETE_RECENT_CLIPS_DURATION_HOURS = intPreferencesKey("pref_auto_delete_recent_clips_duration_hours")
         val SETUP_COMPLETED = booleanPreferencesKey("pref_setup_completed")
@@ -400,6 +401,7 @@ class KiebordPreferencesRepository private constructor(
                         coreActionNames.filter { it !in pinnedSet }).distinct()
                 },
                 voiceTypingEnabled = prefs[PreferencesKeys.VOICE_TYPING_ENABLED] ?: true,
+                voiceSpokenPunctuation = prefs[PreferencesKeys.VOICE_SPOKEN_PUNCTUATION] ?: true,
                 voiceTypingProvider = prefs[PreferencesKeys.VOICE_TYPING_PROVIDER] ?: KiebordPreferences.VOICE_PROVIDER_GOOGLE,
                 autoDeleteRecentClips = prefs[PreferencesKeys.AUTO_DELETE_RECENT_CLIPS] ?: fastCache.getBoolean("auto_delete_recent_clips", true),
                 autoDeleteRecentClipsDurationHours = prefs[PreferencesKeys.AUTO_DELETE_RECENT_CLIPS_DURATION_HOURS] ?: fastCache.getInt("auto_delete_recent_clips_duration_hours", 48),
@@ -854,6 +856,10 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateVoiceTypingEnabled(enabled: Boolean) {
         context.kiebordDataStore.edit { it[PreferencesKeys.VOICE_TYPING_ENABLED] = enabled }
+    }
+
+    suspend fun updateVoiceSpokenPunctuation(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.VOICE_SPOKEN_PUNCTUATION] = enabled }
     }
 
     suspend fun updateVoiceTypingProvider(provider: String) {

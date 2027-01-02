@@ -111,6 +111,28 @@ class VoiceSessionTracker {
     }
 
     /**
+     * A spoken punctuation name: the mark replaces the word shown while speaking and sits directly
+     * after the previous word, followed by one space.
+     */
+    fun onPunctuation(
+        mark: String,
+        textBeforeCursorProvider: (Int) -> String?
+    ): VoiceTextEdit {
+        val spoken = activeUtterance
+        reset()
+        val window = spoken.length + SPACE_WINDOW
+        val before = textBeforeCursorProvider(window)
+        val insert = "$mark "
+        if (before == null) return VoiceTextEdit(spoken.length, insert)
+        // The editor changed under us: never delete what was not dictated.
+        if (!before.endsWith(spoken)) return VoiceTextEdit(0, insert)
+        val earlier = before.dropLast(spoken.length)
+        val kept = earlier.trimEnd(' ')
+        val spaces = if (kept.isEmpty() || kept.last() == '\n') 0 else earlier.length - kept.length
+        return VoiceTextEdit(spoken.length + spaces, insert)
+    }
+
+    /**
      * Resets tracking without deleting text already committed in the editor.
      */
     fun reset() {
@@ -163,6 +185,7 @@ class VoiceSessionTracker {
     }
 
     companion object {
+        private const val SPACE_WINDOW = 8
         private const val OPENING_PUNCTUATION = "([{\"'“‘«"
 
         internal fun needsLeadingSpace(textBeforeCursor: String?): Boolean {

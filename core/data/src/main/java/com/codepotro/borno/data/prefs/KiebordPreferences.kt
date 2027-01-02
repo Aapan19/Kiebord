@@ -99,6 +99,7 @@ data class KiebordPreferences(
 
     // Voice Typing
     val voiceTypingEnabled: Boolean = true,
+    val voiceSpokenPunctuation: Boolean = true,
     val voiceTypingProvider: String = VOICE_PROVIDER_GOOGLE,
 
     val autoDeleteRecentClips: Boolean = true,
