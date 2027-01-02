@@ -37,6 +37,23 @@ class VoicePunctuationTest {
     }
 
     @Test
+    fun manySpellingsOfQuestionMark() {
+        for (heard in listOf("কোশ্চেন মার্ক", "কুশ্চেন মার্ক", "কুশন মার্ক", "কোয়েশ্চন মার্ক", "কুয়েশ্চেন মার্ক", "কোশচেন মার্ক")) {
+            assertEquals(heard, "?", VoicePunctuation.markFor(heard))
+        }
+        assertEquals("!", VoicePunctuation.markFor("এক্সক্ল্যামেশন মার্ক"))
+        assertNull(VoicePunctuation.markFor("পরীক্ষার মার্ক"))
+    }
+
+    @Test
+    fun unmistakableNamesAlsoCountAtTheEnd() {
+        assertEquals(VoicePunctuation.Spoken("তুমি যাবে", "?"), VoicePunctuation.split("তুমি যাবে কুশন মার্ক"))
+        assertEquals(VoicePunctuation.Spoken("I am here", "."), VoicePunctuation.split("I am here full stop"))
+        assertEquals(VoicePunctuation.Spoken("তার লম্বা দাড়ি", null), VoicePunctuation.split("তার লম্বা দাড়ি"))
+        assertEquals(VoicePunctuation.Spoken("দাম কমা", null), VoicePunctuation.split("দাম কমা"))
+    }
+
+    @Test
     fun ordinarySpeechIsLeftAlone() {
         assertNull(VoicePunctuation.markFor("দাম কমা"))
         assertNull(VoicePunctuation.markFor("তার দাড়ি"))

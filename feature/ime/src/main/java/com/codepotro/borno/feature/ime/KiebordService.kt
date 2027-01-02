@@ -619,13 +619,15 @@ class KiebordService : InputMethodService() {
                 applyVoiceEdit(edit)
             }
             onFinalResult = { text ->
-                val mark = if (preferencesState.voiceSpokenPunctuation) VoicePunctuation.markFor(text) else null
-                val edit = if (mark != null) {
-                    voiceSessionTracker.onPunctuation(mark, ::readTextBeforeCursorForVoice)
+                val spoken = if (preferencesState.voiceSpokenPunctuation) {
+                    VoicePunctuation.split(text)
                 } else {
-                    voiceSessionTracker.onFinalResult(text, ::readTextBeforeCursorForVoice)
+                    VoicePunctuation.Spoken(text, null)
                 }
-                applyVoiceEdit(edit)
+                if (spoken.mark == null || spoken.text.isNotEmpty()) {
+                    applyVoiceEdit(voiceSessionTracker.onFinalResult(spoken.text, ::readTextBeforeCursorForVoice))
+                }
+                spoken.mark?.let { applyVoiceEdit(voiceSessionTracker.onPunctuation(it, ::readTextBeforeCursorForVoice)) }
                 updateSuggestions()
             }
             onSpeechDismissed = {
