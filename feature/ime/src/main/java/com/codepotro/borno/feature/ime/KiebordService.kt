@@ -4847,7 +4847,13 @@ class KiebordService : InputMethodService() {
                 SwadhinSmartMatchCore.Result(null, emptyList())
             }
             // Listed stem + ending (amarta -> আমারটা). It leads only when nothing else is a real word.
-            val composed = SwadhinSuffixes.compose(raw) { SwadhinLexicon.lookup(it) }
+            // A stem the lists lack still counts when the engine's spelling of it is a real word.
+            val composed = SwadhinSuffixes.compose(raw) { stem ->
+                SwadhinLexicon.lookup(stem).ifEmpty {
+                    val word = if (listed.isEmpty() && stem.length >= 4) manager?.engineTransliterationFor(stem).orEmpty() else ""
+                    if (word.isNotEmpty() && SwadhinSmartMatch.isKnown(word)) listOf(word) else emptyList()
+                }
+            }
             if (rest.isEmpty() && listed.isEmpty() && smart.primary == null && !SwadhinSmartMatch.isKnown(base)) {
                 composed.firstOrNull { it.clear }?.let { rest.add(it.word) }
             }

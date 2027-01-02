@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - upstream-sync-1229
+      - fonts-emoji-swadhin
       - release-v110
       - fix-swadhin-oi-ending
       - safety-fixes-before-release
