@@ -47,16 +47,26 @@ object OfflineVoiceModel {
         OfflineLanguage("ar", "Arabic", AR),
         OfflineLanguage("ur", "Urdu", HI_UR),
         OfflineLanguage("hi", "Hindi", HI_UR),
+        OfflineLanguage("mr", "Marathi", HI_UR),
         OfflineLanguage("as", "Assamese", AS),
+        OfflineLanguage("gu", "Gujarati", AS),
+        OfflineLanguage("pa", "Punjabi", AS),
+        OfflineLanguage("si", "Sinhala", AS),
+        OfflineLanguage("or", "Odia", AS),
         OfflineLanguage("es", "Spanish", ES),
+        OfflineLanguage("it", "Italian", ES),
+        OfflineLanguage("pt", "Portuguese", ES),
         OfflineLanguage("zh", "Chinese", ZH, "zh-Hans"),
         OfflineLanguage("fa", "Persian (Farsi)", FA),
         OfflineLanguage("fr", "French", FR_DE),
         OfflineLanguage("de", "German", FR_DE),
         OfflineLanguage("ms", "Malay", MS),
+        OfflineLanguage("id", "Indonesian", MS),
         OfflineLanguage("ja", "Japanese", JA),
         OfflineLanguage("tr", "Turkish", TR),
-        OfflineLanguage("ru", "Russian", EN_RU)
+        OfflineLanguage("az", "Azerbaijani", TR),
+        OfflineLanguage("ru", "Russian", EN_RU),
+        OfflineLanguage("uk", "Ukrainian", EN_RU)
     )
 
     data class State(
