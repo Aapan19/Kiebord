@@ -93,12 +93,12 @@ class VoiceSessionTracker {
         if (activeUtterance.isEmpty()) {
             val beforeOne = textBeforeCursorProvider(1)
             val prefix = if (needsLeadingSpace(beforeOne)) " " else ""
-            val target = "$prefix$normalized "
+            val target = prefix + normalized + spaceAfter(normalized)
             reset()
             return VoiceTextEdit(deleteBeforeCursor = 0, textToInsert = target)
         }
 
-        val target = "$utterancePrefix$normalized "
+        val target = utterancePrefix + normalized + spaceAfter(normalized)
         val edit = computeVerifiedEdit(
             target = target,
             normalizedBody = normalized,
@@ -108,6 +108,32 @@ class VoiceSessionTracker {
         )
         reset()
         return edit
+    }
+
+    /**
+     * A spoken punctuation name: the mark replaces the word shown while speaking and sits directly
+     * after the previous word, followed by one space.
+     */
+    fun onPunctuation(
+        mark: String,
+        replacePrevious: Boolean = false,
+        textBeforeCursorProvider: (Int) -> String?
+    ): VoiceTextEdit {
+        val spoken = activeUtterance
+        reset()
+        val window = spoken.length + SPACE_WINDOW
+        val before = textBeforeCursorProvider(window)
+        // a hyphen, dash or slash joins the words on both sides
+        val insert = if (mark in JOINING_MARKS) mark else "$mark "
+        if (before == null) return VoiceTextEdit(spoken.length, insert)
+        // The editor changed under us: never delete what was not dictated.
+        if (!before.endsWith(spoken)) return VoiceTextEdit(0, insert)
+        val earlier = before.dropLast(spoken.length)
+        val kept = earlier.trimEnd(' ')
+        val spaces = if (kept.isEmpty() || kept.last() == '\n') 0 else earlier.length - kept.length
+        // [replacePrevious]: the mark said aloud takes the place of one the recognizer had guessed.
+        val guessed = if (replacePrevious && kept.isNotEmpty() && kept.last() in GUESSED_MARKS) 1 else 0
+        return VoiceTextEdit(spoken.length + spaces + guessed, insert)
     }
 
     /**
@@ -141,7 +167,7 @@ class VoiceSessionTracker {
 
         // Editor text no longer ends with `activeUtterance` (e.g. user moved cursor,
         // manually backspaced, or cleared the field). Never delete blindly; recover safely.
-        val bodyWithTrailing = if (appendTrailingSpace) "$normalizedBody " else normalizedBody
+        val bodyWithTrailing = if (appendTrailingSpace) normalizedBody + spaceAfter(normalizedBody) else normalizedBody
         val overlap = findSuffixPrefixOverlap(actualBefore, bodyWithTrailing)
         if (overlap > 0) {
             val insertRemainder = bodyWithTrailing.substring(overlap)
@@ -163,12 +189,21 @@ class VoiceSessionTracker {
     }
 
     companion object {
-        private const val OPENING_PUNCTUATION = "([{\"'“‘«"
+        private const val SPACE_WINDOW = 8
+        private const val GUESSED_MARKS = "।.,?!;:"
+        private val JOINING_MARKS = setOf("-", "—", "/")
+        private const val OPENING_PUNCTUATION = "([{\"'“‘«-—/"
+
+        /** Chinese and Japanese are written without spaces. */
+        private fun isUnspaced(c: Char) = c in '\u3000'..'\u30FF' || c in '\u3400'..'\u9FFF' || c in '\uFF00'..'\uFF65'
+
+        private fun spaceAfter(text: String) = if (text.isNotEmpty() && isUnspaced(text.last())) "" else " "
 
         internal fun needsLeadingSpace(textBeforeCursor: String?): Boolean {
             if (textBeforeCursor.isNullOrEmpty()) return false
             val last = textBeforeCursor.last()
             if (last.isWhitespace()) return false
+            if (isUnspaced(last)) return false
             if (last in OPENING_PUNCTUATION) return false
             return true
         }

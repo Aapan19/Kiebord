@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - fonts-emoji-swadhin
+      - tinyasr-voice
       - release-v110
       - fix-swadhin-oi-ending
       - safety-fixes-before-release
@@ -100,6 +100,9 @@ jobs:
       - name: Run Rust transliteration tests
         run: cargo test --manifest-path native/borno-engine/Cargo.toml
 
+      - name: Test offline speech bridge
+        run: cargo test --locked --manifest-path native/tinyasr-jni/Cargo.toml
+
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
@@ -115,6 +118,7 @@ jobs:
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSuffixesTest"
           --tests "com.codepotro.borno.feature.ime.ui.suggestion.SuggestionFontsTest"
           --tests "com.codepotro.borno.feature.ime.ui.toolbar.ToolbarDropTest"
+          --tests "com.codepotro.borno.feature.ime.voice.VoicePunctuationTest"
           --tests "com.codepotro.borno.feature.ime.action.AutoSpaceUtilsTest"
           --tests "com.codepotro.borno.feature.ime.action.ComposingWordUtilsTest"
           --tests "com.codepotro.borno.feature.ime.translit.SwadhinSmartMatchCoreTest"

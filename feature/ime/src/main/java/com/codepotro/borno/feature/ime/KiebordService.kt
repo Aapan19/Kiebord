@@ -91,6 +91,7 @@ import com.codepotro.borno.feature.ime.ui.suggestion.SuggestionCandidate
 import com.codepotro.borno.feature.ime.ui.textedit.TextAction
 import com.codepotro.borno.feature.ime.ui.toolbar.ToolbarAction
 import com.codepotro.borno.feature.ime.voice.VoiceInputManager
+import com.codepotro.borno.feature.ime.voice.VoicePunctuation
 import com.codepotro.borno.feature.ime.voice.VoiceSessionTracker
 import com.codepotro.borno.feature.ime.voice.VoiceTextEdit
 import com.codepotro.borno.theme.GradientType
@@ -613,13 +614,27 @@ class KiebordService : InputMethodService() {
         avroSuggestionChoiceRepo = SwadhinSuggestionChoiceRepository.getAvroInstance(this)
         personalDictionaryRepo = PersonalDictionaryRepository.getInstance(this)
         voiceInputManager = VoiceInputManager(this).apply {
+            preferOffline = { preferencesState.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE }
+            offlineLanguageChoice = { preferencesState.voiceOfflineLanguage }
+            offlineAutoPunctuation = { preferencesState.voiceAutoPunctuation }
             onPartialResult = { text ->
                 val edit = voiceSessionTracker.onPartialResult(text, ::readTextBeforeCursorForVoice)
                 applyVoiceEdit(edit)
             }
             onFinalResult = { text ->
-                val edit = voiceSessionTracker.onFinalResult(text, ::readTextBeforeCursorForVoice)
-                applyVoiceEdit(edit)
+                val spoken = if (preferencesState.voiceSpokenPunctuation) {
+                    VoicePunctuation.split(text)
+                } else {
+                    VoicePunctuation.Spoken(text, null)
+                }
+                if (spoken.mark == null || spoken.text.isNotEmpty()) {
+                    applyVoiceEdit(voiceSessionTracker.onFinalResult(spoken.text, ::readTextBeforeCursorForVoice))
+                }
+                spoken.mark?.let { mark ->
+                    // with its automatic punctuation on, the offline model has guessed a mark already
+                    val replaceGuess = voiceInputManager.isOfflineSession && preferencesState.voiceAutoPunctuation
+                    applyVoiceEdit(voiceSessionTracker.onPunctuation(mark, replaceGuess, ::readTextBeforeCursorForVoice))
+                }
                 updateSuggestions()
             }
             onSpeechDismissed = {

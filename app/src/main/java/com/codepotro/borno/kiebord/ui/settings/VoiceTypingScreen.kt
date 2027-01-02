@@ -1,5 +1,9 @@
 ﻿package com.codepotro.borno.kiebord.ui.settings
 
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.codepotro.borno.feature.ime.voice.OfflineVoiceModel
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -47,7 +51,10 @@ import com.codepotro.borno.data.prefs.KiebordPreferences
 fun VoiceTypingScreen(
     preferences: KiebordPreferences,
     onUpdateVoiceTypingEnabled: (Boolean) -> Unit,
-    onUpdateVoiceTypingProvider: (String) -> Unit
+    onUpdateVoiceTypingProvider: (String) -> Unit,
+    onUpdateVoiceSpokenPunctuation: (Boolean) -> Unit = {},
+    onUpdateVoiceOfflineLanguage: (String) -> Unit = {},
+    onUpdateVoiceAutoPunctuation: (Boolean) -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val colors = LocalSettingsColors.current
@@ -83,8 +90,15 @@ fun VoiceTypingScreen(
                 subtitle = "Show microphone voice key on keyboard toolbar for dictation",
                 icon = Icons.Outlined.Mic,
                 checked = preferences.voiceTypingEnabled,
-                position = GroupPosition.ALONE,
+                position = GroupPosition.TOP,
                 onCheckedChange = onUpdateVoiceTypingEnabled
+            )
+            SettingsToggleItem(
+                title = "Spoken Punctuation",
+                subtitle = "Pause, then say only a mark's name: দাড়ি, কমা, কোলন, সেমিকোলন, প্রশ্নবোধক, বিস্ময়বোধক, হাইফেন, ড্যাশ, স্ল্যাশ, or full stop, question mark, exclamation mark",
+                checked = preferences.voiceSpokenPunctuation,
+                position = GroupPosition.BOTTOM,
+                onCheckedChange = onUpdateVoiceSpokenPunctuation
             )
         }
 
@@ -98,22 +112,37 @@ fun VoiceTypingScreen(
                 title = "Google Speech Recognizer",
                 subtitle = "Default speech recognition engine with live continuous dictation",
                 selected = preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_GOOGLE,
-                position = GroupPosition.TOP,
+                position = if (OfflineVoiceModel.supported) GroupPosition.TOP else GroupPosition.ALONE,
                 onSelect = { onUpdateVoiceTypingProvider(KiebordPreferences.VOICE_PROVIDER_GOOGLE) }
             )
 
-            SettingsRadioOption(
-                title = "Offline models (Coming Soon)",
-                subtitle = "",
-                selected = false,
-                position = GroupPosition.BOTTOM,
-                onSelect = {
-                    // Coming soon notice
-                }
-            )
+            if (OfflineVoiceModel.supported) {
+                SettingsRadioOption(
+                    title = "Offline (experimental)",
+                    subtitle = "Telegram TinyASR on your phone. Google is used for languages without a model.",
+                    selected = preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE,
+                    position = GroupPosition.BOTTOM,
+                    onSelect = { onUpdateVoiceTypingProvider(KiebordPreferences.VOICE_PROVIDER_OFFLINE) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+
+        if (OfflineVoiceModel.supported && preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE) {
+            SettingsGroup {
+                SettingsToggleItem(
+                    title = "Automatic Punctuation (offline)",
+                    subtitle = "Off: a mark is typed only when you say its name",
+                    checked = preferences.voiceAutoPunctuation,
+                    position = GroupPosition.ALONE,
+                    onCheckedChange = onUpdateVoiceAutoPunctuation
+                )
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            OfflineModelCard(preferences.voiceOfflineLanguage, onUpdateVoiceOfflineLanguage)
+            Spacer(modifier = Modifier.height(20.dp))
+        }
 
         // 3. Microphone Permission Status Card
         SettingsCategoryHeader(title = "Microphone Permission")
@@ -186,5 +215,91 @@ fun VoiceTypingScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+    }
+}
+
+/** The offline speech models: which language to speak, and download or removal of each. */
+@Composable
+private fun OfflineModelCard(chosen: String, onChoose: (String) -> Unit) {
+    val context = LocalContext.current
+    val colors = LocalSettingsColors.current
+    val state by OfflineVoiceModel.state.collectAsState()
+    var showMore by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { OfflineVoiceModel.refresh(context) }
+
+    val all = OfflineVoiceModel.LANGUAGES
+    val downloaded = all.filter { it.pack.id in state.ready }
+    // a chosen language whose model was deleted behaves like "follow the keyboard"
+    val current = chosen.takeIf { code -> downloaded.any { it.code == code } }.orEmpty()
+
+    SettingsCategoryHeader(title = "Offline Voice Language")
+    SettingsGroup {
+        SettingsRadioOption(
+            title = "Follow the keyboard layout",
+            subtitle = "Speak the language of the layout in use",
+            selected = current.isEmpty(),
+            position = if (downloaded.isEmpty()) GroupPosition.ALONE else GroupPosition.TOP,
+            onSelect = { onChoose("") }
+        )
+        downloaded.forEachIndexed { index, language ->
+            SettingsRadioOption(
+                title = language.label,
+                subtitle = "",
+                selected = current == language.code,
+                position = if (index == downloaded.lastIndex) GroupPosition.BOTTOM else GroupPosition.MIDDLE,
+                onSelect = { onChoose(language.code) }
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(20.dp))
+    SettingsCategoryHeader(title = "Offline Models")
+    SettingsGroup {
+        SettingsItemCard(position = GroupPosition.ALONE) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
+                Text(
+                    text = "Each model is downloaded once from GitHub and works without internet.",
+                    fontSize = 13.sp,
+                    color = colors.textSecondary
+                )
+                // languages in one file are one row: they are downloaded and deleted together
+                val rows = all.groupBy { it.pack.id }.values.toList()
+                val shown = if (showMore) rows else rows.filter { row ->
+                    row.any { it.code == "bn" } || row.first().pack.id in state.ready
+                }
+                shown.forEach { row ->
+                    val pack = row.first().pack
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = row.joinToString { it.label }, fontSize = 14.sp, color = colors.textPrimary)
+                            Text(
+                                text = when {
+                                    state.failed == pack.id -> "Failed: ${state.error}"
+                                    else -> "${(pack.size + 500_000) / 1_000_000} MB"
+                                },
+                                fontSize = 12.sp,
+                                color = colors.textSecondary
+                            )
+                        }
+                        when {
+                            state.downloading == pack.id -> Text("${state.percent}%", fontSize = 13.sp, color = colors.accent)
+                            pack.id in state.ready -> TextButton(onClick = { OfflineVoiceModel.delete(context, pack) }) {
+                                Text("Delete")
+                            }
+                            else -> TextButton(
+                                enabled = state.downloading == null,
+                                onClick = { OfflineVoiceModel.download(context, pack) }
+                            ) { Text("Download") }
+                        }
+                    }
+                }
+                TextButton(onClick = { showMore = !showMore }) {
+                    Text(if (showMore) "Show less" else "More Languages")
+                }
+            }
+        }
     }
 }

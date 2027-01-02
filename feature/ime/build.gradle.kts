@@ -85,8 +85,26 @@ val buildRustCore = tasks.register<Exec>("buildRustCore") {
     outputs.dir(jniLibsDir)
 }
 
+// Offline speech recognizer (native/tinyasr), arm64 only.
+val buildTinyAsr = tasks.register<Exec>("buildTinyAsr") {
+    val crate = repoRootDir.resolve("native/tinyasr-jni")
+    val jniLibsDir = file("${projectDir}/src/main/jniLibs")
+    val userHome = System.getProperty("user.home")
+    val cargo = listOf("$userHome/.cargo/bin/cargo.exe", "$userHome/.cargo/bin/cargo")
+        .firstOrNull { file(it).exists() } ?: "cargo"
+
+    workingDir = crate
+    commandLine(cargo, "ndk", "-t", "arm64-v8a", "-o", jniLibsDir.absolutePath, "build", "--release", "--locked")
+
+    inputs.dir(crate.resolve("src"))
+    inputs.dir(repoRootDir.resolve("native/tinyasr/src"))
+    inputs.file(crate.resolve("Cargo.lock"))
+    outputs.file(jniLibsDir.resolve("arm64-v8a/libtinyasr_jni.so"))
+    mustRunAfter(buildRustCore)
+}
+
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
-    dependsOn(buildRustCore)
+    dependsOn(buildRustCore, buildTinyAsr)
 }
 
 // Compile .combined dictionaries into binary .dict assets

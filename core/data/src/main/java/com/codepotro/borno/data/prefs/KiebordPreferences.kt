@@ -99,6 +99,9 @@ data class KiebordPreferences(
 
     // Voice Typing
     val voiceTypingEnabled: Boolean = true,
+    val voiceSpokenPunctuation: Boolean = true,
+    val voiceOfflineLanguage: String = "",
+    val voiceAutoPunctuation: Boolean = false,
     val voiceTypingProvider: String = VOICE_PROVIDER_GOOGLE,
 
     val autoDeleteRecentClips: Boolean = true,
@@ -153,6 +156,7 @@ data class KiebordPreferences(
         val EMOJI_SIZE_SCALES = floatArrayOf(0.8f, 0.9f, 1.0f, 1.15f, 1.3f, 1.5f)
 
         const val VOICE_PROVIDER_GOOGLE = "google"
+        const val VOICE_PROVIDER_OFFLINE = "tinyasr"
 
         const val THEME_DEFAULT_DARK = "default_dark"
         const val THEME_AMOLED_BLACK = "amoled_black"
