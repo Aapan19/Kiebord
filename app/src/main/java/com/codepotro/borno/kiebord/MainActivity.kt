@@ -65,6 +65,7 @@ import com.codepotro.borno.kiebord.ui.settings.BackupRestoreScreen
 import com.codepotro.borno.kiebord.ui.settings.ClipboardSettingsScreen
 import com.codepotro.borno.kiebord.ui.settings.ClipboardManagerScreen
 import com.codepotro.borno.kiebord.ui.settings.CorrectionsSuggestionsScreen
+import com.codepotro.borno.kiebord.ui.settings.FontsEmojiScreen
 import com.codepotro.borno.kiebord.ui.settings.PersonalDictionaryScreen
 import com.codepotro.borno.kiebord.ui.settings.DarkSettingsColors
 import com.codepotro.borno.kiebord.ui.settings.KeyboardLayoutsScreen
@@ -619,23 +620,38 @@ fun KiebordSettingsApp(
                         )
                     }
 
+                    is SettingsScreen.FontsEmoji -> {
+                        FontsEmojiScreen(
+                            preferences = preferences,
+                            onUpdateEmojiSizeStep = { step ->
+                                scope.launch { preferencesRepo.updateEmojiSizeStep(step) }
+                            },
+                            onUpdateEmojiInSymbols = { enabled ->
+                                scope.launch { preferencesRepo.updateEmojiInSymbols(enabled) }
+                            },
+                            onUpdateSuggestionFont = { choice ->
+                                scope.launch { preferencesRepo.updateSuggestionFont(choice) }
+                            },
+                            onUpdateSuggestionSizeStep = { step ->
+                                scope.launch { preferencesRepo.updateSuggestionSizeStep(step) }
+                            },
+                            onUpdateFontOnKeys = { enabled ->
+                                scope.launch { preferencesRepo.updateFontOnKeys(enabled) }
+                            }
+                        )
+                    }
+
                     is SettingsScreen.Preferences -> {
                         PreferencesScreen(
                             preferences = preferences,
                             onUpdateMultilingualTyping = { enabled ->
                                 scope.launch { preferencesRepo.updateMultilingualTyping(enabled) }
                             },
-                            onUpdateEmojiSizeStep = { step ->
-                                scope.launch { preferencesRepo.updateEmojiSizeStep(step) }
-                            },
                             onUpdateSplitKeyboard = { enabled ->
                                 scope.launch { preferencesRepo.updateSplitKeyboard(enabled) }
                             },
                             onUpdateSplitGapStep = { step ->
                                 scope.launch { preferencesRepo.updateSplitGapStep(step) }
-                            },
-                            onUpdateEmojiInSymbols = { enabled ->
-                                scope.launch { preferencesRepo.updateEmojiInSymbols(enabled) }
                             },
                             onUpdateAnimations = { enabled ->
                                 scope.launch { preferencesRepo.updateAnimationsEnabled(enabled) }
@@ -750,15 +766,6 @@ fun KiebordSettingsApp(
                     is SettingsScreen.CorrectionsSuggestions -> {
                         CorrectionsSuggestionsScreen(
                             preferences = preferences,
-                            onUpdateSuggestionFont = { choice ->
-                                scope.launch { preferencesRepo.updateSuggestionFont(choice) }
-                            },
-                            onUpdateFontOnKeys = { enabled ->
-                                scope.launch { preferencesRepo.updateFontOnKeys(enabled) }
-                            },
-                            onUpdateSuggestionSizeStep = { step ->
-                                scope.launch { preferencesRepo.updateSuggestionSizeStep(step) }
-                            },
                             onUpdateSuggestionsEnabled = { enabled ->
                                 scope.launch { preferencesRepo.updateSuggestionsEnabled(enabled) }
                             },
