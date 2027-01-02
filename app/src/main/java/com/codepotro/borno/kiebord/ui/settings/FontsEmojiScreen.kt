@@ -2,16 +2,21 @@ package com.codepotro.borno.kiebord.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codepotro.borno.data.prefs.KiebordPreferences
@@ -49,10 +54,19 @@ fun FontsEmojiScreen(
                 value = preferences.emojiSizeStep.toFloat(),
                 valueRange = 0f..(KiebordPreferences.EMOJI_SIZE_SCALES.size - 1).toFloat(),
                 steps = KiebordPreferences.EMOJI_SIZE_SCALES.size - 2,
-                valueLabel = when (preferences.emojiSizeStep) {
-                    KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP -> "Default"
-                    in 0 until KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP -> "Smaller"
-                    else -> "Bigger"
+                valueLabel = "",
+                trailing = {
+                    // Same as the suggestion size card: only offered once the size has been changed.
+                    if (preferences.emojiSizeStep != KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP) {
+                        FilledTonalButton(
+                            onClick = { onUpdateEmojiSizeStep(KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP) },
+                            shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text("Default", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                    }
                 },
                 position = GroupPosition.BOTTOM,
                 onValueChange = { onUpdateEmojiSizeStep(it.roundToInt()) }
@@ -69,13 +83,6 @@ fun FontsEmojiScreen(
                 Text(text = it, fontSize = (22f * preferences.emojiSizeScale).sp)
             }
         }
-        if (preferences.emojiSizeStep != KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP) {
-            androidx.compose.material3.TextButton(
-                onClick = { onUpdateEmojiSizeStep(KiebordPreferences.DEFAULT_EMOJI_SIZE_STEP) },
-                modifier = Modifier.padding(horizontal = 16.dp)
-            ) { Text("Use default") }
-        }
-
         SuggestionAppearanceSection(preferences, onUpdateSuggestionFont, onUpdateSuggestionSizeStep, onUpdateFontOnKeys)
     }
 }

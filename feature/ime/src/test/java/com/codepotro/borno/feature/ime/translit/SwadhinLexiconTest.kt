@@ -186,6 +186,7 @@ class SwadhinLexiconTest {
         assertEquals("ডিএক্টিভেট", index.primary("deactivate"))
         assertEquals("ডিএক্টিভেট", index.primary("deactivet"))
         assertEquals("লাইনটা", index.primary("lainta"))
+        assertEquals("এনক্রিপশন", index.primary("enkripshon"))
     }
 
     @Test
