@@ -15,6 +15,9 @@ class VoicePunctuationTest {
         assertEquals(":", VoicePunctuation.markFor("কোলন।"))
         assertEquals(";", VoicePunctuation.markFor("সেমিকোলন"))
         assertEquals("?", VoicePunctuation.markFor("Question mark"))
+        assertEquals("!", VoicePunctuation.markFor("বিস্ময় বোধক"))
+        assertEquals("!", VoicePunctuation.markFor("বিস্ময়-বোধক চিহ্ন।"))
+        assertEquals("?", VoicePunctuation.markFor("প্রশ্ন বোধক"))
     }
 
     @Test

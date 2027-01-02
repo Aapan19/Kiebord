@@ -175,6 +175,21 @@ class SwadhinLexiconTest {
     }
 
     @Test
+    fun activateDeactivateAndLineAreInTheShippedList() {
+        val index = SwadhinLexiconIndex()
+        java.io.File("src/main/assets/dictionaries/swadhin_extra_common.tsv").readLines()
+            .mapNotNull { SwadhinLexicon.parseMappingLine(it) }
+            .forEach { (raw, word) -> index.addBanglishMapping(raw, word) }
+
+        assertEquals("এক্টিভেট", index.primary("activate"))
+        assertEquals("এক্টিভেট", index.primary("Activet"))
+        assertEquals("ডিএক্টিভেট", index.primary("deactivate"))
+        assertEquals("ডিএক্টিভেট", index.primary("deactivet"))
+        assertEquals("লাইনটা", index.primary("lainta"))
+        assertEquals("এনক্রিপশন", index.primary("enkripshon"))
+    }
+
+    @Test
     fun mappingParserSkipsCommentsAndMalformedRows() {
         assertNull(SwadhinLexicon.parseMappingLine("# comment"))
         assertNull(SwadhinLexicon.parseMappingLine("malformed"))

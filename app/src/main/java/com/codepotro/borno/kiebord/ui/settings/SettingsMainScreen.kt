@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Spellcheck
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Key
@@ -159,6 +160,13 @@ fun SettingsMainScreen(
                 icon = Icons.Outlined.Palette,
                 position = GroupPosition.TOP,
                 onClick = { onNavigate(SettingsScreen.AppearanceThemes) }
+            )
+
+            SettingsNavigationItem(
+                title = "Fonts & Emoji",
+                icon = Icons.Outlined.TextFields,
+                position = GroupPosition.MIDDLE,
+                onClick = { onNavigate(SettingsScreen.FontsEmoji) }
             )
 
             SettingsNavigationItem(

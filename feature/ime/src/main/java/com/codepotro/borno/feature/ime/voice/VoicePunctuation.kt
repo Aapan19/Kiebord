@@ -11,7 +11,8 @@ object VoicePunctuation {
         "কোলন" to ":",
         "সেমিকোলন" to ";", "সেমি কোলন" to ";", "সেমি-কোলন" to ";",
         "প্রশ্নবোধক" to "?", "প্রশ্নবোধক চিহ্ন" to "?",
-        "বিস্ময়বোধক" to "!", "বিস্ময়বোধক চিহ্ন" to "!", "আশ্চর্যবোধক চিহ্ন" to "!"
+        "বিস্ময়বোধক" to "!", "বিস্ময়বোধক চিহ্ন" to "!", "বিস্ময়সূচক" to "!", "বিস্ময়সূচক চিহ্ন" to "!",
+        "আশ্চর্যবোধক" to "!", "আশ্চর্যবোধক চিহ্ন" to "!"
     )
     private val ENGLISH = mapOf(
         "comma" to ",",
@@ -27,8 +28,10 @@ object VoicePunctuation {
     fun markFor(utterance: String): String? =
         MARKS[normalize(utterance.trim().trimEnd('.', '।').trim())]
 
-    // The recognizer may send ড় and য় as one code point or as letter + nukta.
+    // Recognizers split compound names ("বিস্ময় বোধক") and may send ড় and য় as one code point
+    // or as letter + nukta, so spaces, hyphens and that difference are ignored.
     private fun normalize(text: String): String = text
+        .filterNot { it.isWhitespace() || it == '-' || it == '\u200C' || it == '\u200D' }
         .replace("\u09DC", "\u09A1\u09BC")
         .replace("\u09DF", "\u09AF\u09BC")
         .lowercase()

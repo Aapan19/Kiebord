@@ -50,9 +50,6 @@ import kotlin.math.roundToInt
 fun CorrectionsSuggestionsScreen(
     preferences: KiebordPreferences,
     onUpdateSuggestionsEnabled: (Boolean) -> Unit,
-    onUpdateSuggestionFont: (String) -> Unit = {},
-    onUpdateSuggestionSizeStep: (Int) -> Unit = {},
-    onUpdateFontOnKeys: (Boolean) -> Unit = {},
     onUpdateNextWordPrediction: (Boolean) -> Unit,
     onUpdatePhoneticAutoCorrect: (Boolean) -> Unit = {},
     onUpdateUndoCorrectionOnBackspace: (Boolean) -> Unit = {},
@@ -228,8 +225,6 @@ fun CorrectionsSuggestionsScreen(
                     onSelect = { onUpdateSuggestionBarMode(KiebordPreferences.SUGGESTION_BAR_MODE_NORMAL) }
                 )
             }
-
-            SuggestionAppearanceSection(preferences, onUpdateSuggestionFont, onUpdateSuggestionSizeStep, onUpdateFontOnKeys)
         }
 
         Spacer(modifier = Modifier.height(8.dp))

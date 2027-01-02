@@ -9,6 +9,7 @@ sealed class SettingsScreen {
     data class ThemeDesigner(val editingThemeId: String? = null) : SettingsScreen()
     data object KeyboardLayouts : SettingsScreen()
     data object LanguageExtensions : SettingsScreen()
+    data object FontsEmoji : SettingsScreen()
     data object Preferences : SettingsScreen()
     data object SmartGestures : SettingsScreen()
     data object CorrectionsSuggestions : SettingsScreen()
