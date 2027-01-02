@@ -53,7 +53,8 @@ fun VoiceTypingScreen(
     onUpdateVoiceTypingEnabled: (Boolean) -> Unit,
     onUpdateVoiceTypingProvider: (String) -> Unit,
     onUpdateVoiceSpokenPunctuation: (Boolean) -> Unit = {},
-    onUpdateVoiceOfflineLanguage: (String) -> Unit = {}
+    onUpdateVoiceOfflineLanguage: (String) -> Unit = {},
+    onUpdateVoiceAutoPunctuation: (Boolean) -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val colors = LocalSettingsColors.current
@@ -94,7 +95,7 @@ fun VoiceTypingScreen(
             )
             SettingsToggleItem(
                 title = "Spoken Punctuation",
-                subtitle = "Pause, then say only দাড়ি, কমা, কোলন, সেমিকোলন, প্রশ্নবোধক or বিস্ময়বোধক to type the mark",
+                subtitle = "Pause, then say only a mark's name: দাড়ি, কমা, কোলন, সেমিকোলন, প্রশ্নবোধক, বিস্ময়বোধক, হাইফেন, ড্যাশ, স্ল্যাশ, or full stop, question mark, exclamation mark",
                 checked = preferences.voiceSpokenPunctuation,
                 position = GroupPosition.BOTTOM,
                 onCheckedChange = onUpdateVoiceSpokenPunctuation
@@ -129,6 +130,16 @@ fun VoiceTypingScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         if (OfflineVoiceModel.supported && preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE) {
+            SettingsGroup {
+                SettingsToggleItem(
+                    title = "Automatic Punctuation (offline)",
+                    subtitle = "Off: a mark is typed only when you say its name",
+                    checked = preferences.voiceAutoPunctuation,
+                    position = GroupPosition.ALONE,
+                    onCheckedChange = onUpdateVoiceAutoPunctuation
+                )
+            }
+            Spacer(modifier = Modifier.height(20.dp))
             OfflineModelCard(preferences.voiceOfflineLanguage, onUpdateVoiceOfflineLanguage)
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -251,22 +262,23 @@ private fun OfflineModelCard(chosen: String, onChoose: (String) -> Unit) {
                     fontSize = 13.sp,
                     color = colors.textSecondary
                 )
-                val shown = if (showMore) all else all.filter { it.code == "bn" || it.pack.id in state.ready }
-                shown.forEach { language ->
-                    val pack = language.pack
-                    // languages in one file are downloaded and deleted together
-                    val partners = all.filter { it.pack.id == pack.id && it !== language }
+                // languages in one file are one row: they are downloaded and deleted together
+                val rows = all.groupBy { it.pack.id }.values.toList()
+                val shown = if (showMore) rows else rows.filter { row ->
+                    row.any { it.code == "bn" } || row.first().pack.id in state.ready
+                }
+                shown.forEach { row ->
+                    val pack = row.first().pack
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(text = language.label, fontSize = 14.sp, color = colors.textPrimary)
+                            Text(text = row.joinToString { it.label }, fontSize = 14.sp, color = colors.textPrimary)
                             Text(
                                 text = when {
                                     state.failed == pack.id -> "Failed: ${state.error}"
-                                    else -> "${(pack.size + 500_000) / 1_000_000} MB" +
-                                        if (partners.isEmpty()) "" else ", same file as ${partners.joinToString { it.label }}"
+                                    else -> "${(pack.size + 500_000) / 1_000_000} MB"
                                 },
                                 fontSize = 12.sp,
                                 color = colors.textSecondary

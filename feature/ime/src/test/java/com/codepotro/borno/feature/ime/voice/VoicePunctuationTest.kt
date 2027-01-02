@@ -21,6 +21,22 @@ class VoicePunctuationTest {
     }
 
     @Test
+    fun englishNamesAndJoiningMarks() {
+        assertEquals(".", VoicePunctuation.markFor("Full stop."))
+        assertEquals("!", VoicePunctuation.markFor("exclamation mark"))
+        assertEquals("?", VoicePunctuation.markFor("কোয়েশ্চন মার্ক"))
+        assertEquals("!", VoicePunctuation.markFor("এক্সক্লেমেশন মার্ক"))
+        assertEquals("-", VoicePunctuation.markFor("হাইফেন"))
+        assertEquals("—", VoicePunctuation.markFor("Dash"))
+        assertEquals("/", VoicePunctuation.markFor("স্ল্যাশ"))
+        val tracker = VoiceSessionTracker()
+        var text = "আমি "
+        text = apply(text, tracker.onPunctuation("-") { n -> text.takeLast(n) })
+        text = apply(text, tracker.onFinalResult("তুমি") { n -> text.takeLast(n) })
+        assertEquals("আমি-তুমি ", text)
+    }
+
+    @Test
     fun ordinarySpeechIsLeftAlone() {
         assertNull(VoicePunctuation.markFor("দাম কমা"))
         assertNull(VoicePunctuation.markFor("তার দাড়ি"))
@@ -58,6 +74,13 @@ class VoicePunctuationTest {
         assertEquals("কেমন আছ? ভালো।", OfflineTranscript.clean("কেমন আছ?. ভালো."))
         assertEquals("I paid 2.5 taka.", OfflineTranscript.clean("I paid 2.5 taka."))
         assertEquals(emptyList<OfflineTranscript.Piece>(), OfflineTranscript.parse("C\t.\n"))
+    }
+
+    @Test
+    fun guessedMarksCanBeLeftOut() {
+        assertEquals("আমি যাই", OfflineTranscript.unpunctuated("আমি যাই।"))
+        assertEquals("Hello how are you", OfflineTranscript.unpunctuated("Hello, how are you?"))
+        assertEquals("I paid 2.5 at 10:30 I'm done", OfflineTranscript.unpunctuated("I paid 2.5 at 10:30, I'm done."))
     }
 
     @Test

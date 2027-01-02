@@ -48,6 +48,9 @@ class VoiceInputManager(private val context: Context) {
     /** The language the user chose to speak offline; empty follows the keyboard. */
     var offlineLanguageChoice: () -> String = { "" }
 
+    /** Keep the marks the offline model guesses at pauses. */
+    var offlineAutoPunctuation: () -> Boolean = { false }
+
     /** True while the words come from the offline recognizer. */
     var isOfflineSession = false
         private set
@@ -204,7 +207,9 @@ class VoiceInputManager(private val context: Context) {
             override fun onPiece(piece: OfflineTranscript.Piece) {
                 if (!isListeningActive) return
                 _state.value = VoiceInputState.Listening("Listening...")
-                if (piece.final) onFinalResult?.invoke(piece.text) else onPartialResult?.invoke(piece.text)
+                val text = if (offlineAutoPunctuation()) piece.text else OfflineTranscript.unpunctuated(piece.text)
+                if (text.isEmpty()) return
+                if (piece.final) onFinalResult?.invoke(text) else onPartialResult?.invoke(text)
             }
 
             override fun onFailed(message: String) {

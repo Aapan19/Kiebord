@@ -123,7 +123,8 @@ class VoiceSessionTracker {
         reset()
         val window = spoken.length + SPACE_WINDOW
         val before = textBeforeCursorProvider(window)
-        val insert = "$mark "
+        // a hyphen, dash or slash joins the words on both sides
+        val insert = if (mark in JOINING_MARKS) mark else "$mark "
         if (before == null) return VoiceTextEdit(spoken.length, insert)
         // The editor changed under us: never delete what was not dictated.
         if (!before.endsWith(spoken)) return VoiceTextEdit(0, insert)
@@ -190,7 +191,8 @@ class VoiceSessionTracker {
     companion object {
         private const val SPACE_WINDOW = 8
         private const val GUESSED_MARKS = "।.,?!;:"
-        private const val OPENING_PUNCTUATION = "([{\"'“‘«"
+        private val JOINING_MARKS = setOf("-", "—", "/")
+        private const val OPENING_PUNCTUATION = "([{\"'“‘«-—/"
 
         /** Chinese and Japanese are written without spaces. */
         private fun isUnspaced(c: Char) = c in '\u3000'..'\u30FF' || c in '\u3400'..'\u9FFF' || c in '\uFF00'..'\uFF65'

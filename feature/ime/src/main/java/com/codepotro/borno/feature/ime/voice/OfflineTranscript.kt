@@ -17,6 +17,19 @@ object OfflineTranscript {
         .replace(STOP_BEFORE_DARI, "")
         .replace(FULL_STOP_AFTER_INDIC, "।")
 
+    // marks of scripts that are never part of a word or a number
+    private val SCRIPT_MARKS = Regex("[।॥۔。？！、，؟،؛…¿¡]+")
+    // these also sit inside numbers (2.5, 10:30, 1,000), so only the ones ending a word go
+    private val END_MARKS = Regex("[.,?!;:]+(?=[\\s\"'”’»)\\]]|$)")
+    private val SPACES = Regex(" {2,}")
+
+    /** The words without the marks the model guessed, for those who dictate their own. */
+    fun unpunctuated(text: String): String = text
+        .replace(SCRIPT_MARKS, "")
+        .replace(END_MARKS, "")
+        .replace(SPACES, " ")
+        .trim()
+
     fun parse(events: String): List<Piece> = events.lineSequence().mapNotNull { line ->
         val final = when {
             line.startsWith("C\t") -> true

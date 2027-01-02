@@ -242,6 +242,7 @@ class KiebordPreferencesRepository private constructor(
         val VOICE_TYPING_PROVIDER = stringPreferencesKey("pref_voice_typing_provider")
         val VOICE_SPOKEN_PUNCTUATION = booleanPreferencesKey("pref_voice_spoken_punctuation")
         val VOICE_OFFLINE_LANGUAGE = stringPreferencesKey("pref_voice_offline_language")
+        val VOICE_AUTO_PUNCTUATION = booleanPreferencesKey("pref_voice_auto_punctuation")
         val AUTO_DELETE_RECENT_CLIPS = booleanPreferencesKey("pref_auto_delete_recent_clips")
         val AUTO_DELETE_RECENT_CLIPS_DURATION_HOURS = intPreferencesKey("pref_auto_delete_recent_clips_duration_hours")
         val SETUP_COMPLETED = booleanPreferencesKey("pref_setup_completed")
@@ -404,6 +405,7 @@ class KiebordPreferencesRepository private constructor(
                 voiceTypingEnabled = prefs[PreferencesKeys.VOICE_TYPING_ENABLED] ?: true,
                 voiceSpokenPunctuation = prefs[PreferencesKeys.VOICE_SPOKEN_PUNCTUATION] ?: true,
                 voiceOfflineLanguage = prefs[PreferencesKeys.VOICE_OFFLINE_LANGUAGE] ?: "",
+                voiceAutoPunctuation = prefs[PreferencesKeys.VOICE_AUTO_PUNCTUATION] ?: false,
                 voiceTypingProvider = prefs[PreferencesKeys.VOICE_TYPING_PROVIDER] ?: KiebordPreferences.VOICE_PROVIDER_GOOGLE,
                 autoDeleteRecentClips = prefs[PreferencesKeys.AUTO_DELETE_RECENT_CLIPS] ?: fastCache.getBoolean("auto_delete_recent_clips", true),
                 autoDeleteRecentClipsDurationHours = prefs[PreferencesKeys.AUTO_DELETE_RECENT_CLIPS_DURATION_HOURS] ?: fastCache.getInt("auto_delete_recent_clips_duration_hours", 48),
@@ -862,6 +864,10 @@ class KiebordPreferencesRepository private constructor(
 
     suspend fun updateVoiceSpokenPunctuation(enabled: Boolean) {
         context.kiebordDataStore.edit { it[PreferencesKeys.VOICE_SPOKEN_PUNCTUATION] = enabled }
+    }
+
+    suspend fun updateVoiceAutoPunctuation(enabled: Boolean) {
+        context.kiebordDataStore.edit { it[PreferencesKeys.VOICE_AUTO_PUNCTUATION] = enabled }
     }
 
     suspend fun updateVoiceOfflineLanguage(code: String) {
