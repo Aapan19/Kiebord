@@ -116,8 +116,8 @@ class VoiceSessionTracker {
      */
     fun onPunctuation(
         mark: String,
-        textBeforeCursorProvider: (Int) -> String?,
-        replacePrevious: Boolean = false
+        replacePrevious: Boolean = false,
+        textBeforeCursorProvider: (Int) -> String?
     ): VoiceTextEdit {
         val spoken = activeUtterance
         reset()

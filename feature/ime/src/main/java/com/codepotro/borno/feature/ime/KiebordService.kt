@@ -623,7 +623,7 @@ class KiebordService : InputMethodService() {
                 val mark = if (preferencesState.voiceSpokenPunctuation) VoicePunctuation.markFor(text) else null
                 val edit = if (mark != null) {
                     // the offline model punctuates by itself, so a spoken mark replaces its guess
-                    voiceSessionTracker.onPunctuation(mark, ::readTextBeforeCursorForVoice, voiceInputManager.isOfflineSession)
+                    voiceSessionTracker.onPunctuation(mark, voiceInputManager.isOfflineSession, ::readTextBeforeCursorForVoice)
                 } else {
                     voiceSessionTracker.onFinalResult(text, ::readTextBeforeCursorForVoice)
                 }
