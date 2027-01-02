@@ -93,12 +93,12 @@ class VoiceSessionTracker {
         if (activeUtterance.isEmpty()) {
             val beforeOne = textBeforeCursorProvider(1)
             val prefix = if (needsLeadingSpace(beforeOne)) " " else ""
-            val target = "$prefix$normalized "
+            val target = prefix + normalized + spaceAfter(normalized)
             reset()
             return VoiceTextEdit(deleteBeforeCursor = 0, textToInsert = target)
         }
 
-        val target = "$utterancePrefix$normalized "
+        val target = utterancePrefix + normalized + spaceAfter(normalized)
         val edit = computeVerifiedEdit(
             target = target,
             normalizedBody = normalized,
@@ -166,7 +166,7 @@ class VoiceSessionTracker {
 
         // Editor text no longer ends with `activeUtterance` (e.g. user moved cursor,
         // manually backspaced, or cleared the field). Never delete blindly; recover safely.
-        val bodyWithTrailing = if (appendTrailingSpace) "$normalizedBody " else normalizedBody
+        val bodyWithTrailing = if (appendTrailingSpace) normalizedBody + spaceAfter(normalizedBody) else normalizedBody
         val overlap = findSuffixPrefixOverlap(actualBefore, bodyWithTrailing)
         if (overlap > 0) {
             val insertRemainder = bodyWithTrailing.substring(overlap)
@@ -192,10 +192,16 @@ class VoiceSessionTracker {
         private const val GUESSED_MARKS = "।.,?!;:"
         private const val OPENING_PUNCTUATION = "([{\"'“‘«"
 
+        /** Chinese and Japanese are written without spaces. */
+        private fun isUnspaced(c: Char) = c in '\u3000'..'\u30FF' || c in '\u3400'..'\u9FFF' || c in '\uFF00'..'\uFF65'
+
+        private fun spaceAfter(text: String) = if (text.isNotEmpty() && isUnspaced(text.last())) "" else " "
+
         internal fun needsLeadingSpace(textBeforeCursor: String?): Boolean {
             if (textBeforeCursor.isNullOrEmpty()) return false
             val last = textBeforeCursor.last()
             if (last.isWhitespace()) return false
+            if (isUnspaced(last)) return false
             if (last in OPENING_PUNCTUATION) return false
             return true
         }

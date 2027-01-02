@@ -615,6 +615,7 @@ class KiebordService : InputMethodService() {
         personalDictionaryRepo = PersonalDictionaryRepository.getInstance(this)
         voiceInputManager = VoiceInputManager(this).apply {
             preferOffline = { preferencesState.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE }
+            offlineLanguageChoice = { preferencesState.voiceOfflineLanguage }
             onPartialResult = { text ->
                 val edit = voiceSessionTracker.onPartialResult(text, ::readTextBeforeCursorForVoice)
                 applyVoiceEdit(edit)

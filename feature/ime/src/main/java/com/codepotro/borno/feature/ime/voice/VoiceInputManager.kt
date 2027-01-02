@@ -45,6 +45,9 @@ class VoiceInputManager(private val context: Context) {
     /** The user chose offline recognition. */
     var preferOffline: () -> Boolean = { false }
 
+    /** The language the user chose to speak offline; empty follows the keyboard. */
+    var offlineLanguageChoice: () -> String = { "" }
+
     /** True while the words come from the offline recognizer. */
     var isOfflineSession = false
         private set
@@ -145,11 +148,16 @@ class VoiceInputManager(private val context: Context) {
             return
         }
 
-        // Offline has a Bengali model only; other languages keep using the system recognizer.
-        isOfflineSession = preferOffline() && layoutLanguage.startsWith("bn") &&
-            OfflineVoiceModel.supported && OfflineVoiceModel.isReady(context)
-        if (isOfflineSession) {
-            startOffline()
+        // Languages without a downloaded offline model keep using the system recognizer.
+        val offlineLanguage = if (preferOffline() && OfflineVoiceModel.supported) {
+            OfflineVoiceModel.language(offlineLanguageChoice().ifEmpty { layoutLanguage })
+                ?.takeIf { OfflineVoiceModel.isReady(context, it) }
+        } else {
+            null
+        }
+        isOfflineSession = offlineLanguage != null
+        if (offlineLanguage != null) {
+            startOffline(offlineLanguage)
             return
         }
 
@@ -184,11 +192,11 @@ class VoiceInputManager(private val context: Context) {
         initAndStart(intent)
     }
 
-    private fun startOffline() {
+    private fun startOffline(language: OfflineLanguage) {
         isListeningActive = true
         _state.value = VoiceInputState.Listening("Loading offline model...")
         val recognizer = offline ?: OfflineRecognizer(context.applicationContext).also { offline = it }
-        recognizer.start(object : OfflineRecognizer.Listener {
+        recognizer.start(language, object : OfflineRecognizer.Listener {
             override fun onReady() {
                 _state.value = VoiceInputState.Listening("Speak now")
             }

@@ -52,7 +52,8 @@ fun VoiceTypingScreen(
     preferences: KiebordPreferences,
     onUpdateVoiceTypingEnabled: (Boolean) -> Unit,
     onUpdateVoiceTypingProvider: (String) -> Unit,
-    onUpdateVoiceSpokenPunctuation: (Boolean) -> Unit = {}
+    onUpdateVoiceSpokenPunctuation: (Boolean) -> Unit = {},
+    onUpdateVoiceOfflineLanguage: (String) -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     val colors = LocalSettingsColors.current
@@ -116,8 +117,8 @@ fun VoiceTypingScreen(
 
             if (OfflineVoiceModel.supported) {
                 SettingsRadioOption(
-                    title = "Offline বাংলা (experimental)",
-                    subtitle = "Telegram TinyASR on your phone. English layouts still use Google.",
+                    title = "Offline (experimental)",
+                    subtitle = "Telegram TinyASR on your phone. Google is used for languages without a model.",
                     selected = preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE,
                     position = GroupPosition.BOTTOM,
                     onSelect = { onUpdateVoiceTypingProvider(KiebordPreferences.VOICE_PROVIDER_OFFLINE) }
@@ -128,7 +129,7 @@ fun VoiceTypingScreen(
         Spacer(modifier = Modifier.height(20.dp))
 
         if (OfflineVoiceModel.supported && preferences.voiceTypingProvider == KiebordPreferences.VOICE_PROVIDER_OFFLINE) {
-            OfflineModelCard()
+            OfflineModelCard(preferences.voiceOfflineLanguage, onUpdateVoiceOfflineLanguage)
             Spacer(modifier = Modifier.height(20.dp))
         }
 
@@ -206,35 +207,85 @@ fun VoiceTypingScreen(
     }
 }
 
-/** Download, progress and removal of the offline speech model. */
+/** The offline speech models: which language to speak, and download or removal of each. */
 @Composable
-private fun OfflineModelCard() {
+private fun OfflineModelCard(chosen: String, onChoose: (String) -> Unit) {
     val context = LocalContext.current
     val colors = LocalSettingsColors.current
     val state by OfflineVoiceModel.state.collectAsState()
+    var showMore by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { OfflineVoiceModel.refresh(context) }
 
+    val all = OfflineVoiceModel.LANGUAGES
+    val downloaded = all.filter { it.pack.id in state.ready }
+    // a chosen language whose model was deleted behaves like "follow the keyboard"
+    val current = chosen.takeIf { code -> downloaded.any { it.code == code } }.orEmpty()
+
+    SettingsCategoryHeader(title = "Offline Voice Language")
+    SettingsGroup {
+        SettingsRadioOption(
+            title = "Follow the keyboard layout",
+            subtitle = "Speak the language of the layout in use",
+            selected = current.isEmpty(),
+            position = if (downloaded.isEmpty()) GroupPosition.ALONE else GroupPosition.TOP,
+            onSelect = { onChoose("") }
+        )
+        downloaded.forEachIndexed { index, language ->
+            SettingsRadioOption(
+                title = language.label,
+                subtitle = "",
+                selected = current == language.code,
+                position = if (index == downloaded.lastIndex) GroupPosition.BOTTOM else GroupPosition.MIDDLE,
+                onSelect = { onChoose(language.code) }
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(20.dp))
+    SettingsCategoryHeader(title = "Offline Models")
     SettingsGroup {
         SettingsItemCard(position = GroupPosition.ALONE) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp)) {
                 Text(
-                    text = when (val current = state) {
-                        OfflineVoiceModel.State.Missing -> "Bengali model: about 36 MB, downloaded once from GitHub. Until then Google is used."
-                        is OfflineVoiceModel.State.Downloading -> "Downloading... ${current.percent}%"
-                        OfflineVoiceModel.State.Ready -> "Bengali model is ready. It works without internet."
-                        is OfflineVoiceModel.State.Failed -> "Download failed: ${current.message}"
-                    },
+                    text = "Each model is downloaded once from GitHub and works without internet.",
                     fontSize = 13.sp,
                     color = colors.textSecondary
                 )
-                when (state) {
-                    OfflineVoiceModel.State.Ready -> TextButton(onClick = { OfflineVoiceModel.delete(context) }) {
-                        Text("Delete model")
+                val shown = if (showMore) all else all.filter { it.code == "bn" || it.pack.id in state.ready }
+                shown.forEach { language ->
+                    val pack = language.pack
+                    // languages in one file are downloaded and deleted together
+                    val partners = all.filter { it.pack.id == pack.id && it !== language }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = language.label, fontSize = 14.sp, color = colors.textPrimary)
+                            Text(
+                                text = when {
+                                    state.failed == pack.id -> "Failed: ${state.error}"
+                                    else -> "${(pack.size + 500_000) / 1_000_000} MB" +
+                                        if (partners.isEmpty()) "" else ", same file as ${partners.joinToString { it.label }}"
+                                },
+                                fontSize = 12.sp,
+                                color = colors.textSecondary
+                            )
+                        }
+                        when {
+                            state.downloading == pack.id -> Text("${state.percent}%", fontSize = 13.sp, color = colors.accent)
+                            pack.id in state.ready -> TextButton(onClick = { OfflineVoiceModel.delete(context, pack) }) {
+                                Text("Delete")
+                            }
+                            else -> TextButton(
+                                enabled = state.downloading == null,
+                                onClick = { OfflineVoiceModel.download(context, pack) }
+                            ) { Text("Download") }
+                        }
                     }
-                    is OfflineVoiceModel.State.Downloading -> Unit
-                    else -> TextButton(onClick = { OfflineVoiceModel.download(context) }) {
-                        Text("Download model")
-                    }
+                }
+                TextButton(onClick = { showMore = !showMore }) {
+                    Text(if (showMore) "Show less" else "More Languages")
                 }
             }
         }

@@ -890,6 +890,9 @@ fun KiebordSettingsApp(
                             },
                             onUpdateVoiceSpokenPunctuation = { enabled ->
                                 scope.launch { preferencesRepo.updateVoiceSpokenPunctuation(enabled) }
+                            },
+                            onUpdateVoiceOfflineLanguage = { code ->
+                                scope.launch { preferencesRepo.updateVoiceOfflineLanguage(code) }
                             }
                         )
                     }

@@ -25,12 +25,13 @@ internal class OfflineRecognizer(private val context: Context) {
     private val worker = Executors.newSingleThreadExecutor()
     @Volatile private var generation = 0
     private var models = 0L // worker thread only
+    private var loadedPack = "" // worker thread only
     private val release = Runnable { worker.execute { freeModels() } }
 
-    fun start(listener: Listener) {
+    fun start(language: OfflineLanguage, listener: Listener) {
         val mine = ++generation
         main.removeCallbacks(release)
-        worker.execute { listen(mine, listener) }
+        worker.execute { listen(mine, language, listener) }
     }
 
     fun stop() {
@@ -57,18 +58,20 @@ internal class OfflineRecognizer(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission") // VoiceInputManager checks RECORD_AUDIO before starting
-    private fun listen(mine: Int, listener: Listener) {
+    private fun listen(mine: Int, language: OfflineLanguage, listener: Listener) {
         if (mine != generation) return
         var recorder: AudioRecord? = null
         var session = 0L
         try {
+            if (loadedPack != language.pack.id) freeModels() // one model in memory at a time
             if (models == 0L) {
                 models = TinyAsrNative.load(
-                    OfflineVoiceModel.modelFile(context).path,
+                    OfflineVoiceModel.modelFile(context, language.pack).path,
                     OfflineVoiceModel.vadFile(context).path
                 )
+                loadedPack = language.pack.id
             }
-            session = if (models == 0L) 0L else TinyAsrNative.start(models)
+            session = if (models == 0L) 0L else TinyAsrNative.start(models, language.recognizerCode)
             check(session != 0L) { "Offline model could not be loaded. Delete it and download again." }
 
             val minimum = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)

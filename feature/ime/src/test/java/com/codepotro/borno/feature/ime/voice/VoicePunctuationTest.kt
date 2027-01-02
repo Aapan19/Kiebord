@@ -52,6 +52,21 @@ class VoicePunctuationTest {
     }
 
     @Test
+    fun aSentenceGetsOneEndMark() {
+        assertEquals("আমি যাই।", OfflineTranscript.clean("আমি যাই।."))
+        assertEquals("আমি যাই।", OfflineTranscript.clean("আমি যাই.।"))
+        assertEquals("কেমন আছ? ভালো।", OfflineTranscript.clean("কেমন আছ?. ভালো."))
+        assertEquals("I paid 2.5 taka.", OfflineTranscript.clean("I paid 2.5 taka."))
+        assertEquals(emptyList<OfflineTranscript.Piece>(), OfflineTranscript.parse("C\t.\n"))
+    }
+
+    @Test
+    fun chineseIsNotSpaced() {
+        val tracker = VoiceSessionTracker()
+        assertEquals("你好。", apply("", tracker.onFinalResult("你好。") { "" }))
+    }
+
+    @Test
     fun aMarkWithoutAShownWordStillJoins() {
         val tracker = VoiceSessionTracker()
         assertEquals("ভাই, ", apply("ভাই ", tracker.onPunctuation(",") { n -> "ভাই ".takeLast(n) }))

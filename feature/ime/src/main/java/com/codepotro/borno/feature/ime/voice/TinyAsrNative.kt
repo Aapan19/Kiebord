@@ -16,7 +16,7 @@ internal object TinyAsrNative {
 
     external fun load(model: String, vad: String): Long
     external fun free(models: Long)
-    external fun start(models: Long): Long
+    external fun start(models: Long, language: String): Long
     external fun push(session: Long, samples: ShortArray, length: Int): String?
     external fun end(session: Long)
 }

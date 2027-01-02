@@ -117,13 +117,17 @@ pub extern "system" fn Java_com_codepotro_borno_feature_ime_voice_TinyAsrNative_
 
 #[no_mangle]
 pub extern "system" fn Java_com_codepotro_borno_feature_ime_voice_TinyAsrNative_start(
-    _env: JNIEnv,
+    mut env: JNIEnv,
     _class: JClass,
     models: jlong,
+    language: JString,
 ) -> jlong {
     if models == 0 {
         return 0;
     }
+    let Some(language) = path(&mut env, &language) else {
+        return 0;
+    };
     // SAFETY: the models outlive every session (Kotlin frees sessions first).
     let models: &'static Models = unsafe { &*(models as *const Models) };
     catch_unwind(AssertUnwindSafe(|| {
@@ -133,7 +137,7 @@ pub extern "system" fn Java_com_codepotro_borno_feature_ime_voice_TinyAsrNative_
             low_cpu: true,
             ..Options::default()
         };
-        match Session::new(models, "bn", options) {
+        match Session::new(models, &language, options) {
             Ok(session) => Box::into_raw(Box::new(session)) as jlong,
             Err(_) => 0,
         }
